@@ -1,0 +1,32 @@
+# Flutter/Dart/Pub related
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+
+# IntelliJ related
+**/.idea/
+**/.dart_tool/
+.idea
+*.iml
+
+# Android Studio Gradle cache
+.gradle
+/local.properties
+
+# Xcode related
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/ios/.generated/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/App.framework
+**/ios/Flutter/FlutterPluginRegistrant/
+ios/Podfile.lock
+
+# Others
+.DS_Store
+/build/
