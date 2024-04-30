@@ -92,8 +92,18 @@ class DeviceScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            IconButton(icon: Icon(Icons.home), onPressed: () {}),
-            IconButton(icon: Icon(Icons.play_arrow), onPressed: () {}),
+            IconButton(icon: Icon(Icons.home), onPressed: () {
+              Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => DeviceScreen()),
+                    );
+            }),
+            IconButton(icon: Icon(Icons.play_arrow), onPressed: () {
+              Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => CastingScreen()),
+                    );
+            }),
             IconButton(icon: Icon(Icons.info_outline), onPressed: () {}),
             IconButton(icon: Icon(Icons.person), onPressed: () {}),
           ],
