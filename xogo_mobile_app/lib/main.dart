@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/casting_screen.dart';
+import 'package:xogo_mobile_app/top_app_bar.dart';
 
 void main() {
   runApp(MyApp());
@@ -21,14 +23,7 @@ class DeviceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        title: Image.asset(
-          'assets/images/xogo-logo.png',
-          //fit: BoxFit.cover,
-          width: 70,
-        ),
-      ),
+      appBar: TopAppBar(),
       body: Column(
         children: [
           Container(
@@ -48,7 +43,15 @@ class DeviceScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.play_circle_fill, size: 50)
+                IconButton(
+                  icon: Icon(Icons.play_circle_fill, size: 50),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => CastingScreen()),
+                    );
+                  },
+                )
               ],
             ),
           ),
