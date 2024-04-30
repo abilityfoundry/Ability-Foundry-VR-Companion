@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:collection';
 import 'package:flutter/material.dart';
 
 class UDPImageStream extends StatefulWidget {
@@ -13,15 +14,22 @@ class UDPImageStream extends StatefulWidget {
 class _UDPImageStreamState extends State<UDPImageStream> {
   late RawDatagramSocket udpSocket;
   Uint8List? displayImage;
-  List<int> imageData = [];  // This will now only be used for display
-  List<int> bufferData = [];  // New buffer to accumulate incoming data
+  Queue<Uint8List> imageQueue = Queue<Uint8List>();
   DateTime? lastUpdateTime;
+  Timer? _displayTimer;
   Timer? _noDataTimer;
 
   @override
   void initState() {
     super.initState();
     setupUDP();
+    _displayTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (imageQueue.isNotEmpty) {
+        setState(() {
+          displayImage = imageQueue.removeFirst();
+        });
+      }
+    });
   }
 
   void setupUDP() async {
@@ -32,7 +40,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
           Datagram? dg = udpSocket.receive();
           if (dg != null) {
             processData(dg.data);
-            resetNoDataTimeout();  // Reset the timeout timer each time data is received
+            resetNoDataTimeout();
           }
         }
       });
@@ -42,38 +50,40 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   void processData(Uint8List data) {
-    bufferData.addAll(data);
-    if (isCompleteImage(bufferData)) {
-      if (lastUpdateTime == null || DateTime.now().difference(lastUpdateTime!) > Duration(milliseconds: 50)) {
-        Uint8List imageToShow = Uint8List.fromList(bufferData);
-        setState(() {
-          displayImage = imageToShow;
-          lastUpdateTime = DateTime.now();
-        });
-        imageData = List.from(bufferData);
-        bufferData.clear();
-      }
+    // Assuming each packet might be a complete image
+    if (isCompleteImage(data)) {
+      imageQueue.add(data);
     }
   }
 
   bool isCompleteImage(List<int> data) {
-    return data.length >= 3500;  // Adjust based on actual image size
+    // Adjust this method if possible to check for image completion more accurately
+    return data.length >= 4500;
   }
 
   void resetNoDataTimeout() {
     _noDataTimer?.cancel();
-    _noDataTimer = Timer(Duration(seconds: 3), () {  // Change duration as needed
+    _noDataTimer = Timer(const Duration(seconds: 3), () {
       setState(() {
-        displayImage = null;  // Hide the image and show the progress indicator
+        displayImage = null;
       });
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: displayImage != null ? Image.memory(displayImage!) : CircularProgressIndicator(),
+    return SizedBox(width: 400, height: 320,
+      child: Center(
+        child: displayImage != null 
+          ? Image.memory(displayImage!) 
+          : Container(
+              width: 400,
+              height: 300,
+              color: Colors.grey[300],
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
       ),
     );
   }
@@ -81,7 +91,8 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   @override
   void dispose() {
     udpSocket.close();
-    _noDataTimer?.cancel();  // Make sure to cancel the timer on dispose
+    _displayTimer?.cancel();
+    _noDataTimer?.cancel();
     super.dispose();
   }
 }

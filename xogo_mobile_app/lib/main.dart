@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
+import 'package:xogo_mobile_app/xogo_bottom_app_bar.dart';
 
 void main() {
   runApp(MyApp());
@@ -88,27 +89,7 @@ class DeviceScreen extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: BottomAppBar(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            IconButton(icon: Icon(Icons.home), onPressed: () {
-              Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => DeviceScreen()),
-                    );
-            }),
-            IconButton(icon: Icon(Icons.play_arrow), onPressed: () {
-              Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => CastingScreen()),
-                    );
-            }),
-            IconButton(icon: Icon(Icons.info_outline), onPressed: () {}),
-            IconButton(icon: Icon(Icons.person), onPressed: () {}),
-          ],
-        ),
-      ),
+      bottomNavigationBar: XogoBottomAppBar(currentScreen: 'home',),
     );
   }
 }
