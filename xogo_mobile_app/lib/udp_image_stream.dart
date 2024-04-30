@@ -16,6 +16,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   List<int> imageData = [];  // This will now only be used for display
   List<int> bufferData = [];  // New buffer to accumulate incoming data
   DateTime? lastUpdateTime;
+  Timer? _noDataTimer;
 
   @override
   void initState() {
@@ -31,6 +32,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
           Datagram? dg = udpSocket.receive();
           if (dg != null) {
             processData(dg.data);
+            resetNoDataTimeout();  // Reset the timeout timer each time data is received
           }
         }
       });
@@ -42,20 +44,29 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   void processData(Uint8List data) {
     bufferData.addAll(data);
     if (isCompleteImage(bufferData)) {
-      if (lastUpdateTime == null || DateTime.now().difference(lastUpdateTime!) > Duration(milliseconds: 50)) {  // Throttle the updates
+      if (lastUpdateTime == null || DateTime.now().difference(lastUpdateTime!) > Duration(milliseconds: 50)) {
         Uint8List imageToShow = Uint8List.fromList(bufferData);
         setState(() {
-          displayImage = imageToShow;  // Display the image from the buffer
+          displayImage = imageToShow;
           lastUpdateTime = DateTime.now();
         });
-        imageData = List.from(bufferData);  // Transfer buffer to display data
-        bufferData.clear();  // Clear buffer after transferring
+        imageData = List.from(bufferData);
+        bufferData.clear();
       }
     }
   }
 
   bool isCompleteImage(List<int> data) {
     return data.length >= 3500;  // Adjust based on actual image size
+  }
+
+  void resetNoDataTimeout() {
+    _noDataTimer?.cancel();
+    _noDataTimer = Timer(Duration(seconds: 3), () {  // Change duration as needed
+      setState(() {
+        displayImage = null;  // Hide the image and show the progress indicator
+      });
+    });
   }
 
   @override
@@ -70,6 +81,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   @override
   void dispose() {
     udpSocket.close();
+    _noDataTimer?.cancel();  // Make sure to cancel the timer on dispose
     super.dispose();
   }
 }
