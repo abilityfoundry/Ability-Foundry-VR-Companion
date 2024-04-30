@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:xogo_mobile_app/main.dart';
+import 'package:xogo_mobile_app/expandable_icon_button.dart';
+import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
 import 'package:xogo_mobile_app/udp_image_stream.dart';
 import 'package:xogo_mobile_app/xogo_bottom_app_bar.dart';
@@ -10,18 +11,19 @@ class CastingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: TopAppBar(),
+      appBar: const TopAppBar(),
       body: Column(
         children: [
           Row(
             children: [
               SizedBox(width: 20,),
-              Text('xxx\'s device: playing ....'),
+              const Text('xxx\'s device: playing ....'),
               Spacer(), // This widget will push the IconButton to the far right
-              IconButton(
-                icon: Icon(Icons.widgets),
-                onPressed: () {},
-              ),
+              // IconButton(
+              //   icon: Icon(Icons.widgets),
+              //   onPressed: () {},
+              // ),
+              PopupIconButton(),
             ],
           ),
           const UDPImageStream(),
