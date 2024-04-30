@@ -13,6 +13,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        fontFamily: 'Arial', // Example font
+      ),
       home: DeviceScreen(),
     );
   }
@@ -28,7 +32,17 @@ class DeviceScreen extends StatelessWidget {
       body: Column(
         children: [
           Container(
-            color: Colors.blue.shade300,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade300,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 2,
+                  blurRadius: 5,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
             padding: EdgeInsets.all(16.0),
             child: Row(
               children: [
@@ -39,7 +53,7 @@ class DeviceScreen extends StatelessWidget {
                       Text('Connected: XXX\'s Oculus',
                           style: TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 20)),
-                      Text('currently Playing:',
+                      Text('currently Playing:  ....',
                           style: TextStyle(color: Colors.black)),
                     ],
                   ),
@@ -73,7 +87,17 @@ class DeviceScreen extends StatelessWidget {
             ),
           ),
           Container(
-            color: Colors.blue.shade300,
+            decoration: BoxDecoration(
+              color: Colors.blue.shade300,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 2,
+                  blurRadius: 5,
+                  offset: Offset(0, -3),  // Negative spread direction
+                ),
+              ],
+            ),
             padding: EdgeInsets.all(16.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -111,6 +135,7 @@ class DeviceTile extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
           ),
+          elevation: 5,  // Added elevation
         ),
       ),
     );
