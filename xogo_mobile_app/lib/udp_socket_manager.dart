@@ -20,7 +20,7 @@ Future<void> bindSocket() async {
         closeSocket();
     }
     //print("Binding socket...");
-    udpSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8052);
+    udpSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8051);
     print("Socket bound");
 }
 

@@ -15,6 +15,7 @@ The Xogo mobile app revolutionizes the VR gaming experience for individuals with
 
 ## Documentation
 For more detailed information, see the documentation:
+- [Prototype on Figma](https://www.figma.com/file/nhhVOLlsAqRhgnqD12GqPj/Untitled?type=design&node-id=0%3A1&mode=design&t=yHyn3tZKeMX8IIrc-1)
 - [Mobile App Guidance](Documentation/Mobile_app.md)
 - [Unity Files Guidance](Documentation/Unity_file.md)
 - [To Do List](Documentation/development_log.md)

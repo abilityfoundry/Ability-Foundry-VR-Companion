@@ -55,8 +55,8 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   bool isCompleteImage(List<int> data) {
-    print(data.length);
-    return data.length >= 3000; // Simplified check for data completeness
+    // print(data.length);
+    return data.length >= 2000; // Simplified check for data completeness
   }
 
   void resetNoDataTimeout() {
