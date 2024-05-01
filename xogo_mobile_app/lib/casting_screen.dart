@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/bottom_sheet_menu.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles.dart';
+import 'package:xogo_mobile_app/bottom_sheet_save.dart';
 
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 
@@ -11,9 +12,9 @@ class CastingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return const Column(
       children: [
-        const Row(
+        Row(
           children: [
             SizedBox(
               width: 20,
@@ -27,20 +28,20 @@ class CastingScreen extends StatelessWidget {
             PopupIconButton(),
           ],
         ),
-        const UDPImageStream(),
+        UDPImageStream(),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            IconButton(icon: const Icon(Icons.add_circle), onPressed: () {}),
-            const BottomSheetMenu(),
-            const BottomSheetProfiles(),
+            BottomSheetSave(),
+            BottomSheetMenu(),
+            BottomSheetProfiles(),
           ],
         ),
-        const SizedBox(
+        SizedBox(
           height: 40,
         ),
-        const Row(
-          children: [Text('hausdhahsud')],
+        Row(
+          children: [Text('game control area')],
         )
       ],
     );

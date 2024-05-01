@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:xogo_mobile_app/casting_screen.dart';
 
 class DeviceScreen extends StatelessWidget {
   const DeviceScreen({super.key, required this.onItemTapped});
@@ -24,7 +23,7 @@ final Function(int) onItemTapped;
             padding: EdgeInsets.all(16.0),
             child: Row(
               children: [
-                Expanded(
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -43,15 +42,15 @@ final Function(int) onItemTapped;
               ],
             ),
           ),
-          SizedBox(height: 10),
-          Align(
+          const SizedBox(height: 10),
+          const Align(
             alignment: Alignment.centerLeft,
             child: Text('Detected device: ',
                 style: TextStyle(color: Colors.black)),
           ),
           Expanded(
             child: ListView(
-              children: [
+              children: const [
                 DeviceTile(deviceName: 'yyy\'s Oculus'),
                 DeviceTile(deviceName: 'zzz\'s Oculus'),
                 DeviceTile(deviceName: 'aaa\'s Oculus'),
@@ -75,7 +74,7 @@ final Function(int) onItemTapped;
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Searching for devices on: WiFi_name',
+                const Text('Searching for devices on: WiFi_name',
                     style: TextStyle(color: Colors.white)),
                 IconButton(
                   icon: Icon(Icons.refresh),
