@@ -11,34 +11,38 @@ class CastingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: const TopAppBar(),
-      body: Column(
-        children: [
-          Row(
-            children: [
-              SizedBox(width: 20,),
-              const Text('xxx\'s device: playing ....'),
-              Spacer(), // This widget will push the IconButton to the far right
-              // IconButton(
-              //   icon: Icon(Icons.widgets),
-              //   onPressed: () {},
-              // ),
-              PopupIconButton(),
-            ],
-          ),
-          const UDPImageStream(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,children: [
+    return Column(
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 20,
+            ),
+            const Text('xxx\'s device: playing ....'),
+            Spacer(), // This widget will push the IconButton to the far right
+            // IconButton(
+            //   icon: Icon(Icons.widgets),
+            //   onPressed: () {},
+            // ),
+            PopupIconButton(),
+          ],
+        ),
+         UDPImageStream(),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
             IconButton(icon: const Icon(Icons.add_circle), onPressed: () {}),
             IconButton(icon: const Icon(Icons.menu), onPressed: () {}),
             BottomSheetProfiles(),
-          ],),
-          SizedBox(height: 40,),
-          Row(children: [Text('hausdhahsud')],)
-        ],
-      ),
-      bottomNavigationBar: XogoBottomAppBar(currentScreen: 'play'),
+          ],
+        ),
+        SizedBox(
+          height: 40,
+        ),
+        Row(
+          children: [Text('hausdhahsud')],
+        )
+      ],
     );
   }
 }

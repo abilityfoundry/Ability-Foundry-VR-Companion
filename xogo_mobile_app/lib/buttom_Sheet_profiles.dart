@@ -24,28 +24,32 @@ class BottomSheetProfiles extends StatelessWidget {
                               fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                     SizedBox(
-  width: 500,
-  height: 350, // Fixed height for the scrollable list
-  child: SingleChildScrollView(
-    child: Column(
-      children: List.generate(10, (index) { // Assuming you might have up to 10 profiles
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20), // Adds horizontal padding around each button
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blueAccent, // Button color
-              foregroundColor: Colors.white, // Text color
-              minimumSize: Size.fromHeight(40), // Sets the minimum height of the button
-            ),
-            child: Text('Profile ${index + 1}'),
-            onPressed: () => Navigator.pop(context),
-          ),
-        );
-      }),
-    ),
-  ),
-),
-
+                      width: 500,
+                      height: 350, // Fixed height for the scrollable list
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: List.generate(10, (index) {
+                            // Assuming you might have up to 10 profiles
+                            return Padding(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal:
+                                      20), // Adds horizontal padding around each button
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      Colors.blueAccent, // Button color
+                                  foregroundColor: Colors.white, // Text color
+                                  minimumSize: Size.fromHeight(
+                                      40), // Sets the minimum height of the button
+                                ),
+                                child: Text('Profile ${index + 1}'),
+                                onPressed: () => Navigator.pop(context),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    ),
                   ],
                 ));
           },

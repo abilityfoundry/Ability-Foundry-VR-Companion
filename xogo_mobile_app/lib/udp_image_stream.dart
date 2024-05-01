@@ -1,8 +1,10 @@
 import 'dart:io';
-import 'dart:async';
 import 'dart:typed_data';
+import 'dart:async';
 import 'dart:collection';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart'; // Required for compute()
+import 'package:xogo_mobile_app/udp_socket_manager.dart';
 
 class UDPImageStream extends StatefulWidget {
   const UDPImageStream({super.key});
@@ -12,10 +14,8 @@ class UDPImageStream extends StatefulWidget {
 }
 
 class _UDPImageStreamState extends State<UDPImageStream> {
-  late RawDatagramSocket udpSocket;
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
-  DateTime? lastUpdateTime;
   Timer? _displayTimer;
   Timer? _noDataTimer;
 
@@ -23,21 +23,20 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   void initState() {
     super.initState();
     setupUDP();
-    _displayTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+    _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {  // Improved to update at 60fps
       if (imageQueue.isNotEmpty) {
-        setState(() {
-          displayImage = imageQueue.removeFirst();
-        });
+        updateDisplayImage(imageQueue.removeFirst());
       }
     });
   }
 
   void setupUDP() async {
+    final manager = UDPSocketManager();
     try {
-      udpSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8051);
-      udpSocket.listen((RawSocketEvent event) {
+      await manager.bindSocket();
+      manager.udpSocket?.listen((RawSocketEvent event) {
         if (event == RawSocketEvent.read) {
-          Datagram? dg = udpSocket.receive();
+          Datagram? dg = manager.udpSocket?.receive();
           if (dg != null) {
             processData(dg.data);
             resetNoDataTimeout();
@@ -45,20 +44,19 @@ class _UDPImageStreamState extends State<UDPImageStream> {
         }
       });
     } catch (e) {
-      print('Failed to bind socket: $e');
+      print("Error binding socket: $e");
     }
   }
 
   void processData(Uint8List data) {
-    // Assuming each packet might be a complete image
     if (isCompleteImage(data)) {
       imageQueue.add(data);
     }
   }
 
   bool isCompleteImage(List<int> data) {
-    // Adjust this method if possible to check for image completion more accurately
-    return data.length >= 4500;
+    print(data.length);
+    return data.length >= 3000; // Simplified check for data completeness
   }
 
   void resetNoDataTimeout() {
@@ -70,12 +68,29 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     });
   }
 
+  void updateDisplayImage(Uint8List imageData) {
+    // Decode the image in the background isolate
+    compute(decodeImage, imageData).then((decodedImage) {
+      setState(() {
+        displayImage = decodedImage;
+      });
+    });
+  }
+
+  // Simulated function for image decoding, replace with actual decoding logic
+  static Uint8List decodeImage(Uint8List data) {
+    // Placeholder for image decoding logic
+    return data;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(width: 400, height: 320,
+    return SizedBox(
+      width: 400,
+      height: 320,
       child: Center(
         child: displayImage != null 
-          ? Image.memory(displayImage!) 
+          ? Image.memory(displayImage!)
           : Container(
               width: 400,
               height: 300,
@@ -90,7 +105,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
   @override
   void dispose() {
-    udpSocket.close();
+    UDPSocketManager().closeSocket();
     _displayTimer?.cancel();
     _noDataTimer?.cancel();
     super.dispose();

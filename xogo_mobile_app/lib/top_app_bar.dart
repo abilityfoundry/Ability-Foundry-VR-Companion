@@ -15,5 +15,5 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight); // default AppBar height
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight); // default AppBar height
 }

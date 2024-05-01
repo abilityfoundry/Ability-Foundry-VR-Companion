@@ -16,7 +16,7 @@ class XogoBottomAppBar extends StatelessWidget {
             IconButton(icon: const Icon(Icons.home), onPressed: currentScreen == 'home' ? null : () {
               Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => DeviceScreen()),
+                      MaterialPageRoute(builder: (context) => HomeScreen()),
                     );
             }),
             IconButton(icon: const Icon(Icons.play_arrow), onPressed: currentScreen == 'play' ? null : () {
