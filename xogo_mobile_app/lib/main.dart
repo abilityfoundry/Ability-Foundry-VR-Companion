@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped),
       CastingScreen(),
-      Text('Notifications Page'),
+      Text('Info Page'),
       Text('Profile Page'),
     ];
   }
