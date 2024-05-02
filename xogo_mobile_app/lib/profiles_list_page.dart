@@ -12,7 +12,14 @@ class _ProfilesListPageState extends State<ProfilesListPage> {
   @override
   void initState() {
     super.initState();
-    _profileNames = DatabaseHelper.instance.getProfiles();
+    _loadProfiles();
+  }
+
+  void _loadProfiles() {
+    setState(() {
+          _profileNames = DatabaseHelper.instance.getProfiles();
+    });
+
   }
 
   @override
@@ -43,7 +50,45 @@ class _ProfilesListPageState extends State<ProfilesListPage> {
       itemBuilder: (context, index) {
         return ListTile(
           title: Text(profiles[index]),
-          trailing: Icon(Icons.person),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: Icon(Icons.delete),
+                onPressed: () {
+                  _deleteProfile(profiles[index]);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _deleteProfile(String name) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Delete Profile'),
+          content: Text('Are you sure you want to delete this profile?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+            TextButton(
+              child: Text('Delete'),
+              onPressed: () async {
+                await DatabaseHelper.instance.deleteProfile(name);
+                Navigator.of(context).pop(); // Close the dialog
+                _loadProfiles(); // Refresh the list
+              },
+            ),
+          ],
         );
       },
     );

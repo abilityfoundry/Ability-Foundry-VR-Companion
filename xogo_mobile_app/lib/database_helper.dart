@@ -47,6 +47,15 @@ CREATE TABLE profiles (
     return names;
   }
 
+  Future<int> deleteProfile(String name) async {
+    final db = await database;
+    return await db.delete(
+      'profiles',
+      where: 'name = ?',
+      whereArgs: [name],
+    );
+  }
+
   Future close() async {
     final db = await instance.database;
     db.close();
