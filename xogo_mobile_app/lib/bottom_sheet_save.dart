@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/database_helper.dart';
 
 class BottomSheetSave extends StatelessWidget {
   const BottomSheetSave({super.key});
@@ -63,35 +64,34 @@ class BottomSheetSave extends StatelessWidget {
     );
   }
 
-  void _showCreateProfileDialog(BuildContext context) {
-    TextEditingController _profileNameController = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text("Create New Profile"),
-          content: TextField(
-            controller: _profileNameController,
-            decoration: const InputDecoration(hintText: "Enter profile name"),
+void _showCreateProfileDialog(BuildContext context) {
+  TextEditingController _profileNameController = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text("Create New Profile"),
+        content: TextField(
+          controller: _profileNameController,
+          decoration: const InputDecoration(hintText: "Enter profile name"),
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          actions: <Widget>[
-            TextButton(
-              child: const Text('Cancel'),
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-            ),
-            TextButton(
-              child: const Text('Save'),
-              onPressed: () {
-                // Here you can add the code to save the profile
-                print("Saving profile: ${_profileNameController.text}");
-                Navigator.of(context).pop(); // Close the dialog
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
+          TextButton(
+            child: const Text('Save'),
+            onPressed: () async {
+              await DatabaseHelper.instance.createProfile(_profileNameController.text);
+              print("Profile saved: ${_profileNameController.text}");
+              Navigator.of(context).pop();
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
 }

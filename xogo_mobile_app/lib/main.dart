@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen.dart';
+import 'package:xogo_mobile_app/profiles_list_page.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
 
 
@@ -38,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
       DeviceScreen(onItemTapped: onItemTapped),
       CastingScreen(),
       Text('Info Page'),
-      Text('Profile Page'),
+      ProfilesListPage(),
     ];
   }
 
