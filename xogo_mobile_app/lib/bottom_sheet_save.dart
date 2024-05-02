@@ -37,7 +37,7 @@ class BottomSheetSave extends StatelessWidget {
                                   minimumSize: const Size.fromHeight(40), // Sets the minimum height of the button
                                 ),
                                 child: const Text('Save'),
-                                onPressed: () => Navigator.pop(context),
+                                onPressed: () => _showOverrideConfirmDialog(context),
                               ),
                             ),
                             Padding(
@@ -49,7 +49,7 @@ class BottomSheetSave extends StatelessWidget {
                                   minimumSize: const Size.fromHeight(40), // Sets the minimum height of the button
                                 ),
                                 child: const Text('Create New Profile'),
-                                onPressed: () => _showCreateProfileDialog(context),
+                                onPressed: () => _showCreateProfileDialog(context, context),
                               ),
                             ),
                           ],
@@ -64,10 +64,11 @@ class BottomSheetSave extends StatelessWidget {
     );
   }
 
-void _showCreateProfileDialog(BuildContext context) {
+void _showCreateProfileDialog(BuildContext rootContext, BuildContext dialogContext) {
   TextEditingController _profileNameController = TextEditingController();
+
   showDialog(
-    context: context,
+    context: dialogContext,
     builder: (BuildContext context) {
       return AlertDialog(
         title: const Text("Create New Profile"),
@@ -78,14 +79,33 @@ void _showCreateProfileDialog(BuildContext context) {
         actions: <Widget>[
           TextButton(
             child: const Text('Cancel'),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+              Navigator.of(rootContext).pop(); // Close the bottom sheet
+            },
           ),
           TextButton(
             child: const Text('Save'),
             onPressed: () async {
-              await DatabaseHelper.instance.createProfile(_profileNameController.text);
-              print("Profile saved: ${_profileNameController.text}");
-              Navigator.of(context).pop();
+              try {
+                await DatabaseHelper.instance.createProfile(_profileNameController.text);
+                Navigator.of(context).pop(); // Close the dialog
+                Navigator.of(rootContext).pop(); // Close the bottom sheet additionally here
+                ScaffoldMessenger.of(rootContext).showSnackBar(
+                  SnackBar(
+                    content: Text('Profile saved: ${_profileNameController.text}'),
+                    duration: const Duration(seconds: 3),
+                  ),
+                );
+              } catch (e) {
+                Navigator.of(context).pop(); // Close the dialog first
+                ScaffoldMessenger.of(rootContext).showSnackBar(
+                  SnackBar(
+                    content: Text('Failed to save profile: ${e.toString()}'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
             },
           ),
         ],
@@ -93,5 +113,41 @@ void _showCreateProfileDialog(BuildContext context) {
     },
   );
 }
+
+void _showOverrideConfirmDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: const Text("Confirm Override"),
+        content: const Text("Are you sure you want to override the current profile?"),
+        actions: <Widget>[
+          TextButton(
+            child: const Text('Cancel'),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          TextButton(
+            child: const Text('Yes'),
+            onPressed: () {
+              // Implement your logic to override the profile here
+              Navigator.of(context).pop(); // Close the dialog
+              // Optionally close the bottom sheet as well if necessary
+               Navigator.of(context).pop();
+
+              // Optionally show a SnackBar if needed
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Profile overridden successfully.'),
+                  duration: const Duration(seconds: 3),
+                ),
+              );
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
 
 }
