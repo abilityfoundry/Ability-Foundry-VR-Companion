@@ -1,72 +1,134 @@
 import 'package:flutter/material.dart';
 import 'database_helper.dart'; // Make sure this import is correct
 
-class BottomSheetProfiles extends StatelessWidget {
+class BottomSheetProfiles extends StatefulWidget {
   const BottomSheetProfiles({super.key});
 
   @override
+  State<BottomSheetProfiles> createState() => _BottomSheetProfilesState();
+}
+
+class _BottomSheetProfilesState extends State<BottomSheetProfiles> {
+  final TextEditingController _searchController = TextEditingController();
+  List<String> profiles = [];
+  List<String> filteredProfiles = [];
+  bool isAscending = true;
+  String? selectedProfile;  // Variable to store the currently selected profile
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(_filterProfiles);
+  }
+
+  @override
+  void dispose() {
+    _searchController.removeListener(_filterProfiles);
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _filterProfiles() {
+    String searchQuery = _searchController.text.toLowerCase();
+    setState(() {
+      filteredProfiles = profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList();
+    });
+  }
+
+  void _sortProfiles() {
+    setState(() {
+      filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
+      isAscending = !isAscending;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.people_alt),
-      onPressed: () {
-        showModalBottomSheet<void>(
-          context: context,
-          builder: (BuildContext context) {
-            return FutureBuilder<List<String>>(
-              future: DatabaseHelper.instance.getProfiles(),
-              builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) {
-                if (snapshot.connectionState == ConnectionState.done) {
-                  if (snapshot.hasError) {
-                    return Center(child: Text('Error: ${snapshot.error}'));
-                  }
-                  return _buildProfilesList(context, snapshot.data ?? []);
-                } else {
-                  return const Center(child: CircularProgressIndicator());
-                }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.people_alt),
+          onPressed: () async {
+            // Fetch profiles each time before showing the bottom sheet
+            profiles = await DatabaseHelper.instance.getProfiles();
+            _filterProfiles(); // Ensure filteredProfiles is also updated
+
+            showModalBottomSheet<void>(
+              context: context,
+              builder: (BuildContext context) {
+                return StatefulBuilder(
+                  builder: (BuildContext context, StateSetter setModalState) {
+                    return Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: _searchController,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Search Profiles',
+                                    suffixIcon: Icon(Icons.search),
+                                  ),
+                                  onChanged: (value) {
+                                    setModalState(() {
+                                      _filterProfiles();
+                                    }); // Update UI in real-time as text changes
+                                  },
+                                ),
+                              ),
+                              IconButton(
+                                icon: Icon(isAscending ? Icons.sort_by_alpha : Icons.sort_by_alpha_rounded),
+                                onPressed: () {
+                                  _sortProfiles();
+                                  setModalState(() {}); // Also refresh the modal's state when sorting
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(child: _buildProfilesList(context, setModalState)),
+                      ],
+                    );
+                  },
+                );
               },
             );
           },
-        );
-      },
+        ),
+        if (selectedProfile != null) Text(selectedProfile!)  // Display the currently selected profile
+      ],
     );
   }
 
-  Widget _buildProfilesList(BuildContext context, List<String> profiles) {
+  Widget _buildProfilesList(BuildContext context, StateSetter setModalState) {
     return Container(
       height: 400, // Total height of the bottom sheet
-      color: Color.fromARGB(255, 225, 245, 254), // Light background color for better visibility
-      child: Column(
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 20.0),
-            child: Text('Select a Profile',
-                style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold)),
-          ),
-          SizedBox(
-            width: 500,
-            height: 350, // Fixed height for the scrollable list
-            child: SingleChildScrollView(
-              child: Column(
-                children: List.generate(profiles.length, (index) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 10), // Adds horizontal and vertical padding around each button
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blueAccent, // Button color
-                        foregroundColor: Colors.white, // Text color
-                        minimumSize: Size.fromHeight(40), // Sets the minimum height of the button
-                      ),
-                      child: Text(profiles[index]), // Display profile name
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  );
-                }),
+      color: const Color.fromARGB(255, 225, 245, 254), // Light background color for better visibility
+      child: SingleChildScrollView(
+        child: Column(
+          children: List.generate(filteredProfiles.length, (index) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent, // Button color
+                  foregroundColor: Colors.white, // Text color
+                  minimumSize: const Size.fromHeight(40), // Sets the minimum height of the button
+                ),
+                child: Text(filteredProfiles[index]), // Display profile name
+                onPressed: () {
+                  setState(() {
+                    selectedProfile = filteredProfiles[index]; // Update the selected profile
+                    Navigator.pop(context);  // Close the bottom sheet
+                  });
+                },
               ),
-            ),
-          ),
-        ],
+            );
+          }),
+        ),
       ),
     );
   }
