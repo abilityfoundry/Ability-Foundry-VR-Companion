@@ -12,17 +12,18 @@ class GameData extends ChangeNotifier {
   GameData(
       {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
       this.currentPlaying = "Game 2", // Default game currently playing
-      this.defaultBindings = const {
-        "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
-        "Game 2": {"Stop": "Space", "Rain": "Ctrl"},
-        "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-      }, // Default bindings
-      this.currentBindings = const {
-        "Game 1": {"Jump": "A", "Fire": "D"},
-        "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
-        "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-      } // Default current bindings
-      });
+    Map<String, Map<String, String>>? defaultBindings,
+    Map<String, Map<String, String>>? currentBindings,
+  })  : this.defaultBindings = defaultBindings ?? {
+          "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
+          "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
+          "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+        },
+        this.currentBindings = currentBindings ?? {
+          "Game 1": {"Jump": "A", "Fire": "D"},
+          "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
+          "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+        };
 
   void updateCurrentGame(String game) {
     currentPlaying = game;
@@ -31,6 +32,13 @@ class GameData extends ChangeNotifier {
 
   Map<String, String>? getCurrentBindings() {
     return currentBindings[currentPlaying];
+  }
+
+  void updateKeyBinding(String controlName, String newBinding) {
+    if (currentBindings[currentPlaying] != null) {
+      currentBindings[currentPlaying]!.update(controlName, (value) => newBinding, ifAbsent: () => newBinding);
+      notifyListeners();  // Notify listeners to rebuild widgets that depend on GameData.
+    }
   }
 
   // Convert GameData to a Map

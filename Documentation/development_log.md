@@ -9,8 +9,8 @@
   - Expected delivery: Documentations, GitHub, Streaming from Unity3D game to a desktop app (UDP).
 
 ## Week 2: Frontend Development - Basic UI
-- [ ] Sketch UI wireframes for the screen monitoring feature and other basic functionalities using Figma/FlutterFlow.
-- [ ] Develop basic UI components in Flutter.
+- [X] Sketch UI wireframes for the screen monitoring feature and other basic functionalities using Figma/FlutterFlow.
+- [X] Develop basic UI components in Flutter.
   - Key UI elements:
     - Recenter
     - Change settings
@@ -21,8 +21,8 @@
 
 ## Week 3: Backend Development - Core features: Connection
 - [X] Establish a communication channel UDP for casting.
-- [ ] Establish a communication channel TCP for sending commands.
-- [ ] Basic two-way communication between Oculus and the mobile app.
+- [X] Establish a communication channel TCP for sending commands.
+- [X] Basic two-way communication between Oculus and the mobile app.
 - [ ] Streaming from Unity VR game (which supports Chee’s game) to a custom website or a desktop app.
   - Expected deliverables: Communication channel prototype, two devices can send basic commands and messages through the same WiFi connection.
 
@@ -38,8 +38,8 @@
   - Expected deliverables: Pressing the button on the mobile app will send a command to the connected device.
 
 ## Week 6: Backend Development - Core Features: Profiles Stored Locally
-- [ ] Create functionality within the app to manage user profiles, including adding, removing, and switching profiles.
-- [ ] Use database and SQLite to store/switch different profiles and settings.
+- [X] Create functionality within the app to manage user profiles, including adding, removing, and switching profiles.
+- [X] Use database and SQLite to store/switch different profiles and settings.
   - Expected deliverables: Settings are dynamically adjustable and stored locally on the device.
 
 
