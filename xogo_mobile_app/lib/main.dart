@@ -1,13 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/profiles_list_page.dart';
 import 'package:xogo_mobile_app/tcp_client_sample.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
 
 
+
 void main() {
-  runApp(MyApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => GameData(),
+      child: MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

@@ -1,84 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 
 class GameControlArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // Accessing GameData here
+    final gameData = Provider.of<GameData>(context);
+    final currentBindings = gameData.getCurrentBindings() ?? {};
+
+    double horizontalPadding =
+        currentBindings.length <= 2 ? 8 : 4; // Less padding if more buttons
+    print(currentBindings.length);
+List<Widget> buttons = currentBindings.entries.map((entry) {
+  return Padding(
+    padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+    child: Container(
+      width: 100,  // Control the width precisely here
+      child: ElevatedButton(
+        onPressed: () => print('${entry.key} button pressed'),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.blueAccent.shade700,
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.symmetric(vertical: 20, horizontal: 10),
+          textStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        ),
+        child: Text(entry.key),
+      ),
+    ),
+  );
+}).toList();
+
+
+    List<Widget> keyBindings = currentBindings.entries.map((entry) {
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => print('Key binding ${entry.value} tapped'),
+          child: Text(
+            'Key: ${entry.value}', // Display the key binding
+            style: TextStyle(
+                fontSize: 16,
+                color: Colors.blueGrey,
+                decoration: TextDecoration.underline),
+            textAlign: TextAlign.center, // Center the text
+          ),
+        ),
+      );
+    }).toList();
+
     return Container(
-      padding: EdgeInsets.all(20), // Add padding around the buttons
+      padding: EdgeInsets.all(20),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Center the buttons horizontally
-            children: <Widget>[
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10), // Space between buttons
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Add what happens when the left button is pressed
-                      print('Left button pressed');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueAccent.shade700, // Adjusted for better contrast
-                      foregroundColor: Colors.white, // Text color
-                      padding: EdgeInsets.symmetric(vertical: 20), // Button padding
-                      textStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), // Adjusted text style
-                      shape: RoundedRectangleBorder( // Rounded corners
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: Text('LEFT'),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10), // Space between buttons
-                  child: ElevatedButton(
-                    onPressed: () {
-                      // Add what happens when the right button is pressed
-                      print('Right button pressed');
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent.shade700, // Adjusted for better contrast
-                      foregroundColor: Colors.white, // Text color
-                      padding: EdgeInsets.symmetric(vertical: 20), // Button padding
-                      textStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold), // Adjusted text style
-                      shape: RoundedRectangleBorder( // Rounded corners
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: Text('RIGHT'),
-                  ),
-                ),
-              ),
-            ],
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: buttons,
           ),
-          SizedBox(height: 20), // Space between the buttons and the text
+          SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: <Widget>[
-              GestureDetector(
-                onTap: () {
-                  // Add what happens when the left binding text is tapped
-                  print('Left binding text tapped');
-                },
-                child: Text(
-                  'Key: A', // Dummy text for left key binding
-                  style: TextStyle(fontSize: 16, color: Colors.blueGrey, decoration: TextDecoration.underline),
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  // Add what happens when the right binding text is tapped
-                  print('Right binding text tapped');
-                },
-                child: Text(
-                  'Key: D', // Dummy text for right key binding
-                  style: TextStyle(fontSize: 16, color: Colors.blueGrey, decoration: TextDecoration.underline),
-                ),
-              ),
-            ],
+            children: keyBindings,
           ),
         ],
       ),

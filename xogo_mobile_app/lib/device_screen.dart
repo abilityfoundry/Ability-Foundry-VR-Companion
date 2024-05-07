@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'game_data.dart';
 
 class DeviceScreen extends StatelessWidget {
   const DeviceScreen({super.key, required this.onItemTapped});
@@ -6,6 +9,7 @@ class DeviceScreen extends StatelessWidget {
 final Function(int) onItemTapped;
   @override
   Widget build(BuildContext context) {
+    final gameData = Provider.of<GameData>(context);
     return Column(
         children: [
           Container(
@@ -23,14 +27,14 @@ final Function(int) onItemTapped;
             padding: EdgeInsets.all(16.0),
             child: Row(
               children: [
-                const Expanded(
+                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Connected: XXX\'s Oculus',
                           style: TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 20)),
-                      Text('currently Playing:  ....',
+                      Text(gameData.currentPlaying,  //current playing game's name 
                           style: TextStyle(color: Colors.black)),
                     ],
                   ),

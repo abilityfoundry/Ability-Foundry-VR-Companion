@@ -1,0 +1,67 @@
+import 'dart:typed_data'; // Import this for Uint8List
+import 'package:flutter/material.dart';
+import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
+
+class GameData extends ChangeNotifier {
+  List<String> games;
+  String currentPlaying;
+  Map<String, Map<String, String>> defaultBindings;
+  Map<String, Map<String, String>> currentBindings;
+
+  // Provide default values directly in the constructor
+  GameData(
+      {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
+      this.currentPlaying = "Game 2", // Default game currently playing
+      this.defaultBindings = const {
+        "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
+        "Game 2": {"Stop": "Space", "Rain": "Ctrl"},
+        "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+      }, // Default bindings
+      this.currentBindings = const {
+        "Game 1": {"Jump": "A", "Fire": "D"},
+        "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
+        "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+      } // Default current bindings
+      });
+
+  void updateCurrentGame(String game) {
+    currentPlaying = game;
+    notifyListeners(); // Notifies all listening widgets to rebuild.
+  }
+
+  Map<String, String>? getCurrentBindings() {
+    return currentBindings[currentPlaying];
+  }
+
+  // Convert GameData to a Map
+  Map<String, dynamic> toMap() {
+    return {
+      'games': games,
+      'currentPlaying': currentPlaying,
+      'defaultBindings': defaultBindings,
+      'currentBindings': currentBindings,
+    };
+  }
+
+  // // Static method to create a GameData instance from a Map
+  // static GameData fromMap(Map<String, dynamic> map) {
+  //   return GameData(
+  //     List<String>.from(map['games']),
+  //     map['currentPlaying'],
+  //     map.map((key, value) => MapEntry(key, Map<String, String>.from(value))),
+  //     map.map((key, value) => MapEntry(key, Map<String, String>.from(value))),
+  //   );
+  // }
+
+  // // Serialize GameData to MessagePack format
+  // Uint8List serialize() {
+  //   final map = toMap();
+  //   return msgpack.serialize(map); // This returns Uint8List
+  // }
+
+  // // Deserialize MessagePack data to a GameData instance
+  // static GameData deserialize(Uint8List bytes) {
+  //   Map<String, dynamic> map = msgpack.deserialize(bytes);
+  //   return fromMap(map);
+  // }
+}

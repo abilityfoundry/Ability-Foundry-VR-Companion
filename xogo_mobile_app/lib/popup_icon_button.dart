@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 
 class PopupIconButton extends StatefulWidget {
   const PopupIconButton({super.key});
@@ -12,7 +14,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
 
   void _showOverlay(BuildContext context) {
     _overlayEntry = _createOverlayEntry(context);
-    Overlay.of(context).insert(_overlayEntry!);
+    Overlay.of(context)?.insert(_overlayEntry!);
   }
 
   void _removeOverlay() {
@@ -24,12 +26,13 @@ class _PopupIconButtonState extends State<PopupIconButton> {
     RenderBox renderBox = context.findRenderObject() as RenderBox;
     var size = renderBox.size;
     var offset = renderBox.localToGlobal(Offset.zero);
+    var gameData = Provider.of<GameData>(context, listen: false);  // Access GameData
 
     return OverlayEntry(
       builder: (context) => Container(
-        color: Color.fromARGB(180, 0, 0, 0), // More opaque background
+        color: Color.fromARGB(180, 0, 0, 0),
         child: GestureDetector(
-          onTap: _removeOverlay, // Set the tap event on the container, outside the grid
+          onTap: _removeOverlay,
           behavior: HitTestBehavior.opaque,
           child: Stack(
             children: [
@@ -39,26 +42,31 @@ class _PopupIconButtonState extends State<PopupIconButton> {
                 width: size.width + 300,
                 height: 400,
                 child: GestureDetector(
-                  // Prevent taps on the grid from propagating to the container
                   onTap: () {},
                   child: Material(
-                    elevation: 8.0, // Higher elevation for better shadow
-                    borderRadius: BorderRadius.circular(12), // Rounded corners for Material
+                    elevation: 8.0,
+                    borderRadius: BorderRadius.circular(12),
                     child: GridView.count(
                       crossAxisCount: 2,
                       childAspectRatio: 3 / 2,
-                      mainAxisSpacing: 8, // Space between rows
-                      crossAxisSpacing: 8, // Space between columns
-                      padding: EdgeInsets.all(10), // Padding inside the grid
-                      children: List.generate(14, (index) {
-                        return Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8), // Rounded corners for grid items
-                            border: Border.all(color: Colors.grey[300]!),
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      padding: EdgeInsets.all(10),
+                      children: List.generate(gameData.games.length, (index) {
+                        return GestureDetector(
+                          onTap: () {
+                            gameData.updateCurrentGame(gameData.games[index]);
+                            _removeOverlay();
+                          },
+                          child: Container(
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.grey[300]!),
+                            ),
+                            child: Text('Game ${index + 1}', style: TextStyle(color: Colors.black)),
                           ),
-                          child: Text('Game ${index + 1}', style: TextStyle(color: Colors.black)),
                         );
                       }),
                     ),
