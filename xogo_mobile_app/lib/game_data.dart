@@ -5,6 +5,8 @@ import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 class GameData extends ChangeNotifier {
   List<String> games;
   String currentPlaying;
+  List<String> profiles;
+  String currentProfiles;
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
 
@@ -12,6 +14,8 @@ class GameData extends ChangeNotifier {
   GameData(
       {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
       this.currentPlaying = "Game 2", // Default game currently playing
+      this.profiles = const ["Ray", "Chee","Sara", "Jim"],
+      this.currentProfiles = "Ray",
     Map<String, Map<String, String>>? defaultBindings,
     Map<String, Map<String, String>>? currentBindings,
   })  : this.defaultBindings = defaultBindings ?? {
