@@ -1,13 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/profiles_list_page.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/tcp_client_sample.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
-
-
 
 void main() {
   runApp(
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        fontFamily: 'Arial', // Example font
+        fontFamily: 'Arial',
       ),
       home: HomeScreen(),
     );
@@ -35,25 +36,51 @@ class MyApp extends StatelessWidget {
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+  @override
   _HomeScreenState createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-    late final List<Widget> _widgetOptions;
+  late final List<Widget> _widgetOptions;
+  late TcpClientHelper _tcpClient;
+  Timer? _reconnectTimer;
+
   @override
   void initState() {
     super.initState();
+    _tcpClient = TcpClientHelper();
+    _connectToServer();
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped),
-      CastingScreen(),
+      CastingScreen(tcpClient: _tcpClient,),
       TCPClientPage(),
       ProfilesListPage(),
     ];
   }
 
+  void _connectToServer() {
+    _tcpClient.connect('10.0.0.115', 8052).catchError((error) {
+      _scheduleReconnect();
+    });
+  }
+
+  void _scheduleReconnect() {
+    if (_reconnectTimer != null && _reconnectTimer!.isActive) return;
+    _reconnectTimer = Timer(Duration(seconds: 5), () {
+      print("tcp client reconnecting..");
+      _connectToServer();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tcpClient.dispose();
+    _reconnectTimer?.cancel();
+    super.dispose();
+  }
+
   void onItemTapped(int index) {
-     print("onItemTapped called with index: $index");
     setState(() {
       _selectedIndex = index;
     });
@@ -94,4 +121,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-

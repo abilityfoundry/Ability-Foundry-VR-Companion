@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';  // Import the TCP client
 
 class PopupIconButton extends StatefulWidget {
-  const PopupIconButton({super.key});
+  final TcpClientHelper tcpClient;  // Dependency injection of the TCP client
+
+  const PopupIconButton({Key? key, required this.tcpClient}) : super(key: key);
 
   @override
   _PopupIconButtonState createState() => _PopupIconButtonState();
@@ -22,35 +25,33 @@ class _PopupIconButtonState extends State<PopupIconButton> {
     _overlayEntry = null;
   }
 
-void _confirmGameChange(BuildContext context, GameData gameData, String selectedGame) {
-  _removeOverlay();  // Move the overlay removal here, before the dialog
-  
-  showDialog(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text('Confirm Game Switch'),
-        content: Text('Are you sure you want to switch to "$selectedGame"?'),
-        actions: <Widget>[
-          TextButton(
-            child: Text('Cancel'),
-            onPressed: () {
-              Navigator.of(context).pop();  // Close the dialog only
-            },
-          ),
-          TextButton(
-            child: Text('Confirm'),
-            onPressed: () {
-              Navigator.of(context).pop();  // Close the dialog
-              gameData.updateCurrentGame(selectedGame);  // Update the game
-            },
-          ),
-        ],
-      );
-    },
-  );
-}
+  void _confirmGameChange(BuildContext context, GameData gameData, String selectedGame) {
+    _removeOverlay();  // Remove the overlay before showing the dialog
 
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Game Switch'),
+          content: Text('Are you sure you want to switch to "$selectedGame"?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            TextButton(
+              child: Text('Confirm'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                gameData.updateCurrentGame(selectedGame);  // Update the game
+                widget.tcpClient.sendGameSwitchCommand(selectedGame);  // Send TCP message
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   OverlayEntry _createOverlayEntry(BuildContext context) {
     RenderBox renderBox = context.findRenderObject() as RenderBox;

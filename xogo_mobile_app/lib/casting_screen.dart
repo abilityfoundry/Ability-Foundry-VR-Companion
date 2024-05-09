@@ -7,11 +7,14 @@ import 'package:xogo_mobile_app/game_control_area.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 import 'package:xogo_mobile_app/popup_icon_button.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
+import 'package:xogo_mobile_app/tcp_client_sample.dart';
 
 import 'package:xogo_mobile_app/udp_image_stream.dart';
 
 class CastingScreen extends StatelessWidget {
-  const CastingScreen({super.key});
+  const CastingScreen({super.key, required this.tcpClient});
+  final TcpClientHelper tcpClient; 
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +32,17 @@ class CastingScreen extends StatelessWidget {
             //   icon: Icon(Icons.widgets),
             //   onPressed: () {},
             // ),
-            PopupIconButton(),
+            PopupIconButton(tcpClient: tcpClient,),
           ],
         ),
         const UDPImageStream(),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             BottomSheetSave(),
-            BottomSheetMenu(),
+            BottomSheetMenu(tcpClient: tcpClient,),
             //BottomSheetProfiles(),
-            BottomSheetProfilesUpdated()
+            BottomSheetProfilesUpdated(tcpClient: tcpClient,)
           ],
         ),
         SizedBox(

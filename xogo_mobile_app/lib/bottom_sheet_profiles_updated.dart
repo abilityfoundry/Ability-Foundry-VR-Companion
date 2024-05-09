@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';  // Import the TCP client
 
 class BottomSheetProfilesUpdated extends StatefulWidget {
-  const BottomSheetProfilesUpdated({super.key});
+  final TcpClientHelper tcpClient;  // Add tcpClient as a parameter
+
+  const BottomSheetProfilesUpdated({super.key, required this.tcpClient});
 
   @override
   State<BottomSheetProfilesUpdated> createState() => _BottomSheetProfilesState();
@@ -15,21 +18,20 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   List<String> filteredProfiles = [];
   bool isAscending = true;
 
-@override
-void initState() {
+  @override
+  void initState() {
     super.initState();
     _searchController.addListener(_filterProfiles);
     
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
-          profiles = List.from(Provider.of<GameData>(context, listen: false).profiles);  // Ensure modifiable
-          filteredProfiles = List.from(profiles);  // Copy to filteredProfiles
+          profiles = List.from(Provider.of<GameData>(context, listen: false).profiles);
+          filteredProfiles = List.from(profiles);
         });
       }
     });
-}
-
+  }
 
   @override
   void dispose() {
@@ -38,24 +40,19 @@ void initState() {
     super.dispose();
   }
 
-void _filterProfiles() {
+  void _filterProfiles() {
     String searchQuery = _searchController.text.toLowerCase();
     setState(() {
-      filteredProfiles = List.from(profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList());
+      filteredProfiles = profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList();
     });
-}
+  }
 
-
-void _sortProfiles() {
+  void _sortProfiles() {
     setState(() {
-        if (filteredProfiles.isNotEmpty) {
-            filteredProfiles = List.from(filteredProfiles); // Ensure the list is modifiable
-            filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
-            isAscending = !isAscending;
-        }
+      filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
+      isAscending = !isAscending;
     });
-}
-
+  }
 
   void _confirmProfileChange(BuildContext context, GameData gameData, String profile) {
     showDialog(
@@ -78,6 +75,7 @@ void _sortProfiles() {
                 gameData.currentProfiles = profile; // Update the current profile
                 gameData.notifyListeners(); // Notify that the current profile has changed
                 Navigator.pop(context); // Close the bottom sheet
+                widget.tcpClient.sendProfileSwitchCommand(profile);  // Send the TCP command
               },
             ),
           ],
