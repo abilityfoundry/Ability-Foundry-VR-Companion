@@ -15,13 +15,21 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   List<String> filteredProfiles = [];
   bool isAscending = true;
 
-  @override
-  void initState() {
+@override
+void initState() {
     super.initState();
     _searchController.addListener(_filterProfiles);
-    profiles = context.read<GameData>().profiles; // Initial fetch from GameData
-    filteredProfiles = List.from(profiles); // Initialize with all profiles
-  }
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          profiles = List.from(Provider.of<GameData>(context, listen: false).profiles);  // Ensure modifiable
+          filteredProfiles = List.from(profiles);  // Copy to filteredProfiles
+        });
+      }
+    });
+}
+
 
   @override
   void dispose() {
@@ -30,18 +38,52 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
     super.dispose();
   }
 
-  void _filterProfiles() {
+void _filterProfiles() {
     String searchQuery = _searchController.text.toLowerCase();
     setState(() {
-      filteredProfiles = profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList();
+      filteredProfiles = List.from(profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList());
     });
-  }
+}
 
-  void _sortProfiles() {
+
+void _sortProfiles() {
     setState(() {
-      filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
-      isAscending = !isAscending;
+        if (filteredProfiles.isNotEmpty) {
+            filteredProfiles = List.from(filteredProfiles); // Ensure the list is modifiable
+            filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
+            isAscending = !isAscending;
+        }
     });
+}
+
+
+  void _confirmProfileChange(BuildContext context, GameData gameData, String profile) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Confirm Profile Switch'),
+          content: Text('Are you sure you want to switch to profile "$profile"?'),
+          actions: <Widget>[
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();  // Close the dialog only
+              },
+            ),
+            TextButton(
+              child: Text('Confirm'),
+              onPressed: () {
+                Navigator.of(context).pop();  // Close the dialog
+                gameData.currentProfiles = profile; // Update the current profile
+                gameData.notifyListeners(); // Notify that the current profile has changed
+                Navigator.pop(context); // Close the bottom sheet
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -70,7 +112,9 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
                                   labelText: 'Search Profiles',
                                   suffixIcon: Icon(Icons.search),
                                 ),
-                                onChanged: (value) => setModalState(() {}),
+                                onChanged: (value) => setModalState(() {
+                                  _filterProfiles();
+                                }),
                               ),
                             ),
                             IconButton(
@@ -104,7 +148,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
         child: Column(
           children: List.generate(filteredProfiles.length, (index) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical:10),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blueAccent,
@@ -112,11 +156,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
                   minimumSize: const Size.fromHeight(40),
                 ),
                 child: Text(filteredProfiles[index]),
-                onPressed: () {
-                  gameData.currentProfiles = filteredProfiles[index]; // Update the current profile
-                  gameData.notifyListeners(); // Notify that the current profile has changed
-                  Navigator.pop(context); // Close the bottom sheet
-                },
+                onPressed: () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
               ),
             );
           }),

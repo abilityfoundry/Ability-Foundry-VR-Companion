@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/bottom_sheet_menu.dart';
-import 'package:xogo_mobile_app/bottom_sheet_profiles.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
 import 'package:xogo_mobile_app/bottom_sheet_save.dart';
 import 'package:xogo_mobile_app/game_control_area.dart';
