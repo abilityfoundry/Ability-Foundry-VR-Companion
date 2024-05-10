@@ -1,17 +1,24 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/src/widgets/framework.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
+
 class TcpClientHelper {
   late Socket _socket;
   final _decoder = Utf8Decoder();
+  final Function(Map<String, dynamic>, BuildContext) onDataReceived;
 
-  Future<void> connect(String address, int port) async {
+  TcpClientHelper(this.onDataReceived);
+
+  Future<void> connect(String address, int port, BuildContext context) async {
     try {
       _socket = await Socket.connect(address, port);
       print('Connected to: ${_socket.remoteAddress.address}:${_socket.remotePort}');
 
       _socket.listen(
-        (data) => dataHandler(data),
+        (data) => dataHandler(data, context),
         onError: errorHandler,
         onDone: doneHandler,
         cancelOnError: false
@@ -23,11 +30,16 @@ class TcpClientHelper {
     }
   }
 
-  void dataHandler(List<int> data) {
+  void dataHandler(List<int> data, BuildContext context) {
     String receivedData = _decoder.convert(data).trim();
-    var message = jsonDecode(receivedData);
-    print("Received data: $message");
+    try {
+      var message = jsonDecode(receivedData) as Map<String, dynamic>;
+      onDataReceived(message, context); // Call the callback with context
+    } catch (e) {
+      print("Error parsing incoming data: $e");
+    }
   }
+
 
   void errorHandler(error, StackTrace trace) {
     print("Error: $error");

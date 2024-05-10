@@ -49,27 +49,31 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _tcpClient = TcpClientHelper();
-    _connectToServer();
+    _tcpClient = TcpClientHelper(
+  (data, context) {
+    Provider.of<GameData>(context, listen: false).updateFromMap(data);
+  });
+    _connectToServer(context);
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped),
       CastingScreen(tcpClient: _tcpClient,),
-      TCPClientPage(),
+      Text('data'),
       ProfilesListPage(),
     ];
   }
 
-  void _connectToServer() {
-    _tcpClient.connect('10.0.0.115', 8052).catchError((error) {
-      _scheduleReconnect();
-    });
-  }
+void _connectToServer(BuildContext context) {
+  _tcpClient.connect('10.0.0.115', 8052, context).catchError((error) {
+    print('Connection Error: $error');
+    _scheduleReconnect();
+  });
+}
 
   void _scheduleReconnect() {
     if (_reconnectTimer != null && _reconnectTimer!.isActive) return;
     _reconnectTimer = Timer(Duration(seconds: 5), () {
       print("tcp client reconnecting..");
-      _connectToServer();
+      _connectToServer(context);
     });
   }
 

@@ -55,6 +55,46 @@ class GameData extends ChangeNotifier {
     };
   }
 
+  void updateFromMap(Map<String, dynamic> map) {
+  // Update games list if it exists in the map
+  if (map.containsKey('Games') && map['Games'] is List) {
+    print("updated games");
+    games = List<String>.from(map['Games']);
+  }
+
+  // Update current playing game if it exists in the map
+  if (map.containsKey('CurrentPlaying') && map['CurrentPlaying'] is String) {
+    print("updated CurrentPlaying");
+    currentPlaying = map['CurrentPlaying'];
+  }
+
+  // Update profiles list if it exists in the map
+  if (map.containsKey('Profiles') && map['Profiles'] is List) {
+     print("updated Profiles");
+    profiles = List<String>.from(map['Profiles']);
+  }
+
+  // Update current profile if it exists in the map
+  if (map.containsKey('CurrentProfiles') && map['CurrentProfiles'] is String) {
+    print("updated CurrentProfiles");
+    currentProfiles = map['CurrentProfiles'];
+  }
+
+  // Optionally update bindings if they are included in the message
+  if (map.containsKey('DefaultBindings') && map['DefaultBindings'] is Map) {
+    defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>((key, value) =>
+        MapEntry(key, Map<String, String>.from(value)));
+  }
+
+  if (map.containsKey('CurrentBindings') && map['CurrentBindings'] is Map) {
+    currentBindings = map['CurrentBindings'].map<String, Map<String, String>>((key, value) =>
+        MapEntry(key, Map<String, String>.from(value)));
+  }
+
+  notifyListeners(); // Notifies all listening widgets to rebuild.
+}
+
+
   // // Static method to create a GameData instance from a Map
   // static GameData fromMap(Map<String, dynamic> map) {
   //   return GameData(
