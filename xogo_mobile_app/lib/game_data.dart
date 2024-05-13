@@ -16,11 +16,12 @@ class GameData extends ChangeNotifier {
       {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
       this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
       this.currentPlaying = "Game 2", // Default game currently playing
-      this.profiles = const ["Ray", "Chee","Sara", "Jim"],
+      this.profiles = const ["Ray", "Chee", "Sara", "Jim"],
       this.currentProfiles = "Ray",
-    Map<String, Map<String, String>>? defaultBindings,
-    Map<String, Map<String, String>>? currentBindings,
-  })  : this.defaultBindings = defaultBindings ?? {
+      Map<String, Map<String, String>>? defaultBindings,
+      Map<String, Map<String, String>>? currentBindings,
+      })
+      : this.defaultBindings = defaultBindings ?? {
           "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
           "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
           "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
@@ -32,10 +33,10 @@ class GameData extends ChangeNotifier {
         };
 
   void updateCurrentGame(String game) {
-if (currentPlaying != game) {
-    currentPlaying = game;
-    notifyListeners(); // Ensure this is called to update listeners
-  }
+    if (currentPlaying != game) {
+      currentPlaying = game;
+      notifyListeners(); // Ensure this is called to update listeners
+    }
   }
 
   Map<String, String>? getCurrentBindings() {
@@ -44,7 +45,8 @@ if (currentPlaying != game) {
 
   void updateKeyBinding(String controlName, String newBinding) {
     if (currentBindings[currentPlaying] != null) {
-      currentBindings[currentPlaying]!.update(controlName, (value) => newBinding, ifAbsent: () => newBinding);
+      currentBindings[currentPlaying]!.update(controlName, (value) => newBinding,
+          ifAbsent: () => newBinding);
       notifyListeners();  // Notify listeners to rebuild widgets that depend on GameData.
     }
   }
@@ -53,71 +55,72 @@ if (currentPlaying != game) {
   Map<String, dynamic> toMap() {
     return {
       'games': games,
+      'controls': controls,
       'currentPlaying': currentPlaying,
       'defaultBindings': defaultBindings,
       'currentBindings': currentBindings,
     };
   }
 
-  void updateFromMap(Map<String, dynamic> map) {
+void updateFromMap(Map<String, dynamic> map) {
   // Update games list if it exists in the map
   if (map.containsKey('Games') && map['Games'] is List) {
     print("updated games");
     games = List<String>.from(map['Games']);
+  } else {
+    print("Games key is missing or is not a List.");
   }
 
   // Update current playing game if it exists in the map
   if (map.containsKey('CurrentPlaying') && map['CurrentPlaying'] is String) {
     print("updated CurrentPlaying");
     currentPlaying = map['CurrentPlaying'];
+  } else {
+    print("CurrentPlaying key is missing or is not a String.");
   }
 
   // Update profiles list if it exists in the map
   if (map.containsKey('Profiles') && map['Profiles'] is List) {
-     print("updated Profiles");
+    print("updated Profiles");
     profiles = List<String>.from(map['Profiles']);
+  } else {
+    print("Profiles key is missing or is not a List.");
   }
 
   // Update current profile if it exists in the map
   if (map.containsKey('CurrentProfiles') && map['CurrentProfiles'] is String) {
     print("updated CurrentProfiles");
     currentProfiles = map['CurrentProfiles'];
+  } else {
+    print("CurrentProfiles key is missing or is not a String.");
   }
+
+    // Update controls if it exists in the map
+    if (map.containsKey('Controls') && map['Controls'] is List) {
+      print("updated Controls");
+      controls = (map['Controls'] as List)
+          .map<List<String>>((control) => List<String>.from(control['Keys']))
+          .toList();
+    } else {
+      print("Controls key is missing or is not a List.");
+    }
 
   // Optionally update bindings if they are included in the message
   if (map.containsKey('DefaultBindings') && map['DefaultBindings'] is Map) {
-    defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>((key, value) =>
-        MapEntry(key, Map<String, String>.from(value)));
+    defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>(
+        (key, value) => MapEntry(key, Map<String, String>.from(value)));
+  } else {
+    print("DefaultBindings key is missing or is not a Map.");
   }
 
   if (map.containsKey('CurrentBindings') && map['CurrentBindings'] is Map) {
-    currentBindings = map['CurrentBindings'].map<String, Map<String, String>>((key, value) =>
-        MapEntry(key, Map<String, String>.from(value)));
+    currentBindings = map['CurrentBindings'].map<String, Map<String, String>>(
+        (key, value) => MapEntry(key, Map<String, String>.from(value)));
+  } else {
+    print("CurrentBindings key is missing or is not a Map.");
   }
 
   notifyListeners(); // Notifies all listening widgets to rebuild.
 }
 
-
-  // // Static method to create a GameData instance from a Map
-  // static GameData fromMap(Map<String, dynamic> map) {
-  //   return GameData(
-  //     List<String>.from(map['games']),
-  //     map['currentPlaying'],
-  //     map.map((key, value) => MapEntry(key, Map<String, String>.from(value))),
-  //     map.map((key, value) => MapEntry(key, Map<String, String>.from(value))),
-  //   );
-  // }
-
-  // // Serialize GameData to MessagePack format
-  // Uint8List serialize() {
-  //   final map = toMap();
-  //   return msgpack.serialize(map); // This returns Uint8List
-  // }
-
-  // // Deserialize MessagePack data to a GameData instance
-  // static GameData deserialize(Uint8List bytes) {
-  //   Map<String, dynamic> map = msgpack.deserialize(bytes);
-  //   return fromMap(map);
-  // }
 }

@@ -8,29 +8,29 @@ class GameControlArea extends StatelessWidget {
 
   final TcpClientHelper tcpClient;
 
-  void _showBindingChangeDialog(BuildContext context, String controlName) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Change Key Binding for $controlName'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <String>['Single Tap', 'Double Tap', 'Long Press']
-                .map((String option) => ListTile(
-                      title: Text(option),
-                      onTap: () {
-                        Navigator.of(context).pop(); // Close the dialog
-                        Provider.of<GameData>(context, listen: false)
-                            .updateKeyBinding(controlName, option);
-                      },
-                    ))
-                .toList(),
-          ),
-        );
-      },
-    );
-  }
+  // void _showBindingChangeDialog(BuildContext context, String controlName) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: Text('Change Key Binding for $controlName'),
+  //         content: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: <String>['Single Tap', 'Double Tap', 'Long Press']
+  //               .map((String option) => ListTile(
+  //                     title: Text(option),
+  //                     onTap: () {
+  //                       Navigator.of(context).pop(); // Close the dialog
+  //                       Provider.of<GameData>(context, listen: false)
+  //                           .updateKeyBinding(controlName, option);
+  //                     },
+  //                   ))
+  //               .toList(),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -61,21 +61,21 @@ class GameControlArea extends StatelessWidget {
       );
     }).toList();
 
-    List<Widget> keyBindings = currentBindings.entries.map((entry) {
-      return Expanded(
-        child: GestureDetector(
-          onTap: () => _showBindingChangeDialog(context, entry.key),
-          child: Text(
-            'Key: ${entry.value}',
-            style: TextStyle(
-                fontSize: 16,
-                color: Colors.blueGrey,
-                decoration: TextDecoration.underline),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      );
-    }).toList();
+    // List<Widget> keyBindings = currentBindings.entries.map((entry) {
+    //   return Expanded(
+    //     child: GestureDetector(
+    //       onTap: () => _showBindingChangeDialog(context, entry.key),
+    //       child: Text(
+    //         'Key: ${entry.value}',
+    //         style: TextStyle(
+    //             fontSize: 16,
+    //             color: Colors.blueGrey,
+    //             decoration: TextDecoration.underline),
+    //         textAlign: TextAlign.center,
+    //       ),
+    //     ),
+    //   );
+    // }).toList();
 
     return Container(
       padding: EdgeInsets.all(20),
