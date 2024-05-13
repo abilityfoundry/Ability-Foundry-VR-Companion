@@ -4,6 +4,7 @@ import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 
 class GameData extends ChangeNotifier {
   List<String> games;
+  List<List<String>> controls;
   String currentPlaying;
   List<String> profiles;
   String currentProfiles;
@@ -13,6 +14,7 @@ class GameData extends ChangeNotifier {
   // Provide default values directly in the constructor
   GameData(
       {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
+      this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
       this.currentPlaying = "Game 2", // Default game currently playing
       this.profiles = const ["Ray", "Chee","Sara", "Jim"],
       this.currentProfiles = "Ray",
@@ -30,8 +32,10 @@ class GameData extends ChangeNotifier {
         };
 
   void updateCurrentGame(String game) {
+if (currentPlaying != game) {
     currentPlaying = game;
-    notifyListeners(); // Notifies all listening widgets to rebuild.
+    notifyListeners(); // Ensure this is called to update listeners
+  }
   }
 
   Map<String, String>? getCurrentBindings() {

@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/bottom_sheet_menu.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
 import 'package:xogo_mobile_app/bottom_sheet_save.dart';
+import 'package:xogo_mobile_app/bottom_sheet_save_updated.dart';
 import 'package:xogo_mobile_app/game_control_area.dart';
+import 'package:xogo_mobile_app/game_control_area_updated.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-import 'package:xogo_mobile_app/tcp_client_sample.dart';
 
 import 'package:xogo_mobile_app/udp_image_stream.dart';
 
@@ -39,7 +40,7 @@ class CastingScreen extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            BottomSheetSave(),
+            BottomSheetSaveUpdated(tcpClient: tcpClient,),
             BottomSheetMenu(tcpClient: tcpClient,),
             //BottomSheetProfiles(),
             BottomSheetProfilesUpdated(tcpClient: tcpClient,)
@@ -48,7 +49,8 @@ class CastingScreen extends StatelessWidget {
         SizedBox(
           height: 50,
         ),
-        GameControlArea(),
+        GameControlArea(tcpClient: tcpClient,),
+       // GameControlAreaUpdated(tcpClient: tcpClient,),
       ],
     );
   }

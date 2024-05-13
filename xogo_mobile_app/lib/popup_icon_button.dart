@@ -89,7 +89,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: Colors.grey[300]!),
                           ),
-                          child: Text('Game ${index + 1}', style: TextStyle(color: Colors.black)),
+                          child: Text(gameData.games[index], style: TextStyle(color: Colors.black)),
                         ),
                       );
                     }),

@@ -68,6 +68,24 @@ class TcpClientHelper {
     send(json);
   }
 
+   void sendOverrideProfileCommand() {
+    String json = jsonEncode({"command": "override_profile"});
+    send(json);
+  }
+
+  void sendRecalibrateCommand() {
+    String json = jsonEncode({"command": "recalibrate"});
+    send(json);
+  }
+
+  
+  
+
+  void sendProfileCreateCommand(String profileName) {
+    String json = jsonEncode({"command": "create_profile", "profile_name": profileName});
+    send(json);
+  }
+
    void sendPauseCommand() {
     send(jsonEncode({"command": "pause_game"}));
   }
@@ -78,6 +96,21 @@ class TcpClientHelper {
 
   void sendExitCommand() {
     send(jsonEncode({"command": "exit_game"}));
+  }
+
+  void sendControlCommand(String game, String control) {
+    // This method sends a control command to the server
+    String command = jsonEncode({
+      "command": "control_action",
+      "game": game,
+      "control": control
+    });
+    try {
+      _socket.write(command + "\n");
+      print("Command sent: $command");
+    } catch (e) {
+      print("Error sending control command: $e");
+    }
   }
 
   void dispose() {

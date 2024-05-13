@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class GameControlArea extends StatelessWidget {
+  const GameControlArea({super.key, required this.tcpClient});
+
+  final TcpClientHelper tcpClient;
+
   void _showBindingChangeDialog(BuildContext context, String controlName) {
     showDialog(
       context: context,
@@ -31,15 +36,18 @@ class GameControlArea extends StatelessWidget {
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
     final currentBindings = gameData.getCurrentBindings() ?? {};
+    final int gameIndex = gameData.games.indexOf(gameData.currentPlaying);
+    final List<String> currentGameControls = gameData.controls[gameIndex];
 
-    double horizontalPadding = currentBindings.length <= 2 ? 8 : 4;
-    List<Widget> buttons = currentBindings.entries.map((entry) {
+    double horizontalPadding = currentGameControls.length <= 2 ? 8 : 4;
+    List<Widget> buttons = currentGameControls.map((entry) {
       return Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         child: Container(
           width: 100,
           child: ElevatedButton(
-            onPressed: () => print('${entry.key} button pressed'),
+            onPressed: () {print('${entry} button pressed');
+            tcpClient.sendControlCommand(gameData.currentPlaying, entry);} ,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blueAccent.shade700,
               foregroundColor: Colors.white,
@@ -47,7 +55,7 @@ class GameControlArea extends StatelessWidget {
               textStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             ),
-            child: Text(entry.key),
+            child: Text(entry),
           ),
         ),
       );
@@ -77,11 +85,11 @@ class GameControlArea extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: buttons,
           ),
-          SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: keyBindings,
-          ),
+          // SizedBox(height: 20),
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          //   children: keyBindings,
+          // ),
         ],
       ),
     );
