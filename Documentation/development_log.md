@@ -3,7 +3,7 @@
 # Phase 1
 
 ## Week 1: Planning and Initial Setup
-- [ ] Create a detailed project plan (Notion) documentation, outlining specific functional and non-functional requirements.
+- [X] Create a detailed project plan (Notion) documentation, outlining specific functional and non-functional requirements.
 - [X] Set up the development environment for iOS using Xcode, Flutter, Unity, GitHub.
 - [x] Build basic streaming protocol for testing purposes on Unity:
   - Expected delivery: Documentations, GitHub, Streaming from Unity3D game to a desktop app (UDP).
@@ -27,13 +27,13 @@
   - Expected deliverables: Communication channel prototype, two devices can send basic commands and messages through the same WiFi connection.
 
 ## Week 4: Backend Development - Core features: Buttons
-- [ ] Develop algorithm and logistics for customizing and saving settings.
-- [ ] Integrate setting customization feature to UI.
+- [X] Develop algorithm and logistics for customizing and saving settings.
+- [X] Integrate setting customization feature to UI.
   - Expected deliverables: Keybinding system on mobile app, change settings locally on the mobile app with UI.
 
 ## Week 5: Backend Development - API (need to work with Chee)
-- [ ] Develop API and functions that will connect button functions on the app to the Oculus.
-- [ ] Allow users to send setting and key binding commands directly within the app.
+- [X] Develop API and functions that will connect button functions on the app to the Oculus.
+- [X] Allow users to send setting and key binding commands directly within the app.
 - [X] Display the stream on the mobile app instead of the desktop.
   - Expected deliverables: Pressing the button on the mobile app will send a command to the connected device.
 
@@ -54,7 +54,7 @@
 - [ ] Add UI for this feature.
 
 ## Week 3: Auto-update UI and Buttons (need to work with Chee)
-- [ ] The UI for game selections or the keybindings on the mobile app will automatically change based on updates in the game.
+- [X] The UI for game selections or the keybindings on the mobile app will automatically change based on updates in the game.
 
 ## Week 4: Assistive and Communication Technology (need to work with Chee)
 - [ ] Receive messages/requests sent from the headset.

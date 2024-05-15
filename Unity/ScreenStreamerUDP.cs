@@ -58,7 +58,7 @@ public class ScreenStreamerUDP : MonoBehaviour
         // Encode the texture into JPEG format with specified quality
         byte[] bytes = ImageConversion.EncodeToJPG(capturedTexture, jpegQuality);
 
-        Debug.Log("Sending data, length: " + bytes.Length);
+        //Debug.Log("Sending data, length: " + bytes.Length);
 
         // Send the image data over UDP asynchronously
         udpClient.SendAsync(bytes, bytes.Length, "255.255.255.255", port);

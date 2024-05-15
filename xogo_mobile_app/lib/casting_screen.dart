@@ -49,8 +49,8 @@ class CastingScreen extends StatelessWidget {
         SizedBox(
           height: 50,
         ),
-        GameControlArea(tcpClient: tcpClient,),
-       // GameControlAreaUpdated(tcpClient: tcpClient,),
+        //GameControlArea(tcpClient: tcpClient,),
+        GameControlAreaUpdated(tcpClient: tcpClient,),
       ],
     );
   }
