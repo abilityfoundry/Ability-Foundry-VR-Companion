@@ -6,6 +6,7 @@ class UDPSocketManager {
   static final UDPSocketManager _instance = UDPSocketManager._internal();
 
   RawDatagramSocket? udpSocket;
+  Function(Uint8List data)? onDataReceived;
 
   factory UDPSocketManager() {
     return _instance;
@@ -13,23 +14,29 @@ class UDPSocketManager {
 
   UDPSocketManager._internal();
 
-
-Future<void> bindSocket() async {
+  Future<void> bindSocket() async {
     if (udpSocket != null) {
-        print("Socket already bound, closing...");
-        closeSocket();
+      print("Socket already bound, closing...");
+      closeSocket();
     }
-    //print("Binding socket...");
     udpSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 8051);
     print("Socket bound");
-}
 
-void closeSocket() {
+    udpSocket?.listen((RawSocketEvent event) {
+      if (event == RawSocketEvent.read) {
+        Datagram? dg = udpSocket?.receive();
+        if (dg != null && onDataReceived != null) {
+          onDataReceived!(dg.data);
+        }
+      }
+    });
+  }
+
+  void closeSocket() {
     if (udpSocket != null) {
-        //print("Closing socket...");
-        udpSocket!.close();
-        udpSocket = null;
-        print("Socket closed");
+      udpSocket!.close();
+      udpSocket = null;
+      print("Socket closed");
     }
-}
+  }
 }

@@ -5,6 +5,7 @@ import 'dart:collection';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'; // Required for compute()
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
+import 'package:image/image.dart' as img; // Add image package for decoding
 
 class UDPImageStream extends StatefulWidget {
   const UDPImageStream({super.key});
@@ -19,11 +20,14 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   Timer? _displayTimer;
   Timer? _noDataTimer;
 
+  Map<int, Uint8List> packetBuffer = {};
+  int? totalPackets;
+
   @override
   void initState() {
     super.initState();
     setupUDP();
-    _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {  // Improved to update at 60fps
+    _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
       if (imageQueue.isNotEmpty) {
         updateDisplayImage(imageQueue.removeFirst());
       }
@@ -32,31 +36,56 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
   void setupUDP() async {
     final manager = UDPSocketManager();
+    manager.onDataReceived = processData;
+
     try {
       await manager.bindSocket();
-      manager.udpSocket?.listen((RawSocketEvent event) {
-        if (event == RawSocketEvent.read) {
-          Datagram? dg = manager.udpSocket?.receive();
-          if (dg != null) {
-            processData(dg.data);
-            resetNoDataTimeout();
-          }
-        }
-      });
     } catch (e) {
       print("Error binding socket: $e");
     }
   }
 
   void processData(Uint8List data) {
-    if (isCompleteImage(data)) {
-      imageQueue.add(data);
+    if (data.length >= 3) {
+      int packetIndex = data[0];
+      int total = data[1];
+      int marker = data[2];
+
+      if (marker != 1) {
+        return; // Skip packets without the proper marker
+      }
+
+      if (totalPackets == null) {
+        totalPackets = total;
+      }
+
+      packetBuffer[packetIndex] = data.sublist(3);
+
+      if (packetBuffer.length == totalPackets) {
+        reconstructImage();
+      }
     }
   }
 
-  bool isCompleteImage(List<int> data) {
-    // print(data.length);
-    return data.length >= 2000; // Simplified check for data completeness
+  void reconstructImage() {
+    if (totalPackets == null) return;
+
+    List<int> buffer = [];
+    for (int i = 0; i < totalPackets!; i++) {
+      if (packetBuffer[i] != null) {
+        buffer.addAll(packetBuffer[i]!);
+      } else {
+        // Handle missing packets if necessary
+        print("Missing packet $i");
+        return;
+      }
+    }
+
+    Uint8List imageData = Uint8List.fromList(buffer);
+    imageQueue.add(imageData);
+
+    packetBuffer.clear();
+    totalPackets = null;
   }
 
   void resetNoDataTimeout() {
@@ -77,9 +106,12 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     });
   }
 
-  // Simulated function for image decoding, replace with actual decoding logic
+  // Image decoding function
   static Uint8List decodeImage(Uint8List data) {
-    // Placeholder for image decoding logic
+    img.Image? image = img.decodeImage(data);
+    if (image != null) {
+      return Uint8List.fromList(img.encodeJpg(image));
+    }
     return data;
   }
 
@@ -89,16 +121,16 @@ class _UDPImageStreamState extends State<UDPImageStream> {
       width: 400,
       height: 320,
       child: Center(
-        child: displayImage != null 
-          ? Image.memory(displayImage!)
-          : Container(
-              width: 400,
-              height: 300,
-              color: Colors.grey[300],
-              child: const Center(
-                child: CircularProgressIndicator(),
+        child: displayImage != null
+            ? Image.memory(displayImage!)
+            : Container(
+                width: 400,
+                height: 300,
+                color: Colors.grey[300],
+                child: const Center(
+                  child: CircularProgressIndicator(),
+                ),
               ),
-            ),
       ),
     );
   }

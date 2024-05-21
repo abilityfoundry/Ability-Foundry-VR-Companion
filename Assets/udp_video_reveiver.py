@@ -15,7 +15,7 @@ def receive_frames(sock):
 
 # Set up the socket
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.bind(('0.0.0.0', 8051))  # Replace with your port number
+sock.bind(('0.0.0.0', 8057))  # Replace with your port number
 
 # Start the frame receiving thread
 Thread(target=receive_frames, args=(sock,)).start()
