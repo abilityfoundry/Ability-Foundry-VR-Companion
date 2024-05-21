@@ -3,11 +3,16 @@ using UnityEngine;
 using System.Net;
 using System.Net.Sockets;
 using System;
+using System.Text;
 
 public class ScreenStreamerUDP : MonoBehaviour
 {
-    public int port = 8051;
-    private UdpClient udpClient;
+    public int videoPort = 8051;
+    public int discoveryPort = 8888;
+    private UdpClient udpVideoClient;
+    private UdpClient udpDiscoveryClient;
+    private IPEndPoint discoveryEndPoint;
+    private string uniqueIdentifier = "OculusHeadset_1";
     private Texture2D capturedTexture;
     public Camera captureCamera; // Assign this in the Unity Editor
     public float captureInterval = 0.05f; // Capture every 0.05 seconds
@@ -18,9 +23,13 @@ public class ScreenStreamerUDP : MonoBehaviour
     {
         try
         {
-            udpClient = new UdpClient();
-            udpClient.EnableBroadcast = true;
-            Debug.Log("UDP Client initialized");
+            udpVideoClient = new UdpClient();
+            udpDiscoveryClient = new UdpClient();
+            udpDiscoveryClient.EnableBroadcast = true;
+            Debug.Log("UDP Clients initialized");
+
+            discoveryEndPoint = new IPEndPoint(IPAddress.Broadcast, discoveryPort);
+            InvokeRepeating("SendBroadcast", 0f, 10f); // Broadcast every 10 seconds
 
             // Initialize the Texture2D to a reduced size for better performance
             int width = captureCamera.pixelWidth / 2;
@@ -37,8 +46,14 @@ public class ScreenStreamerUDP : MonoBehaviour
         }
         catch (Exception ex)
         {
-            Debug.LogError("Error initializing UDP Client: " + ex.Message);
+            Debug.LogError("Error initializing UDP Clients: " + ex.Message);
         }
+    }
+
+    void SendBroadcast()
+    {
+        byte[] data = Encoding.UTF8.GetBytes(uniqueIdentifier);
+        udpDiscoveryClient.Send(data, data.Length, discoveryEndPoint);
     }
 
     IEnumerator CaptureLoop()
@@ -82,7 +97,7 @@ public class ScreenStreamerUDP : MonoBehaviour
 
                 Array.Copy(bytes, offset, packet, 3, size);
 
-                udpClient.Send(packet, packet.Length, "255.255.255.255", port);
+                udpVideoClient.Send(packet, packet.Length, "255.255.255.255", videoPort);
 
                 Debug.Log($"Sent packet {i + 1}/{totalPackets} with size {packet.Length}");
             }
@@ -100,7 +115,8 @@ public class ScreenStreamerUDP : MonoBehaviour
     void OnDestroy()
     {
         // Clean up
-        udpClient.Close();
+        udpVideoClient.Close();
+        udpDiscoveryClient.Close();
         if (captureCamera.targetTexture != null)
         {
             captureCamera.targetTexture.Release();

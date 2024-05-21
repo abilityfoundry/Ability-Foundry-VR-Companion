@@ -12,6 +12,7 @@ import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 import 'package:xogo_mobile_app/udp_image_stream.dart';
+import 'package:xogo_mobile_app/unity_render_stream.dart';
 
 class CastingScreen extends StatelessWidget {
   const CastingScreen({super.key, required this.tcpClient});
@@ -37,6 +38,8 @@ class CastingScreen extends StatelessWidget {
           ],
         ),
         const UDPImageStream(),
+        //UnityRenderStreamWidget(signalingServerUrl: 'ws://10.0.0.210'),
+
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [

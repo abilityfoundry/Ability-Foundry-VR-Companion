@@ -39,7 +39,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     manager.onDataReceived = processData;
 
     try {
-      await manager.bindSocket();
+      await manager.bindSockets();
     } catch (e) {
       print("Error binding socket: $e");
     }
@@ -137,7 +137,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
   @override
   void dispose() {
-    UDPSocketManager().closeSocket();
+    UDPSocketManager().closeVideoSocket();
     _displayTimer?.cancel();
     _noDataTimer?.cancel();
     super.dispose();

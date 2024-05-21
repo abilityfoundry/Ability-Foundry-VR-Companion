@@ -23,7 +23,7 @@
 - [X] Establish a communication channel UDP for casting.
 - [X] Establish a communication channel TCP for sending commands.
 - [X] Basic two-way communication between Oculus and the mobile app.
-- [ ] Streaming from Unity VR game (which supports Chee’s game) to a custom website or a desktop app.
+- [X] Streaming from Unity VR game (which supports Chee’s game) to a custom website or a desktop app.
   - Expected deliverables: Communication channel prototype, two devices can send basic commands and messages through the same WiFi connection.
 
 ## Week 4: Backend Development - Core features: Buttons
