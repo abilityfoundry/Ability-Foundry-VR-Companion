@@ -10,6 +10,7 @@ import 'package:image/image.dart' as img; // Add image package for decoding
 import 'package:provider/provider.dart';
 import 'game_data.dart';
 
+
 class UDPImageStream extends StatefulWidget {
   const UDPImageStream({super.key});
 
@@ -18,7 +19,7 @@ class UDPImageStream extends StatefulWidget {
 }
 
 class _UDPImageStreamState extends State<UDPImageStream> {
-  final DEVICE_IDENTIFIER_LENGTH = 16; // Ensure this length matches the identifier length
+  static const int deviceIdentifierLength = 16; // Ensure this length matches the identifier length
 
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
@@ -32,11 +33,11 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   void initState() {
     super.initState();
     setupUDP();
-    _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-      if (imageQueue.isNotEmpty) {
-        updateDisplayImage(imageQueue.removeFirst());
-      }
-    });
+    // _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
+    //   if (imageQueue.isNotEmpty) {
+    //     updateDisplayImage();
+    //   }
+    // });
   }
 
   void setupUDP() async {
@@ -45,8 +46,8 @@ class _UDPImageStreamState extends State<UDPImageStream> {
       if (!mounted) return; // Ensure the widget is still mounted
       
       final selectedDevice = Provider.of<GameData>(context, listen: false).selectedDevice;
-      if (selectedDevice != null && data.length > DEVICE_IDENTIFIER_LENGTH + 3) {
-        final identifierBytes = data.sublist(3, 3 + DEVICE_IDENTIFIER_LENGTH);
+      if (selectedDevice != null && data.length > deviceIdentifierLength + 3) {
+        final identifierBytes = data.sublist(3, 3 + deviceIdentifierLength);
         final identifier = utf8.decode(identifierBytes).trim();
         print('Received identifier: "$identifier" selected device: "$selectedDevice"');
         if (identifier == selectedDevice.trim()) {
@@ -83,7 +84,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
         print('Expecting total packets: $totalPackets');
       }
 
-      packetBuffer[packetIndex] = data.sublist(3 + DEVICE_IDENTIFIER_LENGTH);
+      packetBuffer[packetIndex] = data.sublist(3 + deviceIdentifierLength);
       print('Received packet $packetIndex/$total');
 
       if (packetBuffer.length == totalPackets) {
@@ -96,24 +97,25 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     if (!mounted) return; // Ensure the widget is still mounted
     if (totalPackets == null) return;
 
-    List<int> buffer = [];
-    for (int i = 0; i < totalPackets!; i++) {
-      if (packetBuffer[i] != null) {
-        buffer.addAll(packetBuffer[i]!);
-      } else {
-        // Handle missing packets if necessary
-        print("Missing packet $i");
-        return;
-      }
-    }
-
-    Uint8List imageData = Uint8List.fromList(buffer);
-    imageQueue.add(imageData);
-
-    packetBuffer.clear();
+    var moved = packetBuffer;
     totalPackets = null;
+    packetBuffer = {};
 
-    print('Reconstructed image data with length: ${imageData.length}');
+    compute(decodeImagePure, moved).then((jpgOutput) {
+      if (mounted) {
+        setState(() {
+          displayImage = jpgOutput;
+          print('Updated display image with length: ${jpgOutput?.length}');
+        });
+      }
+    });
+    // Uint8List imageData = Uint8List.fromList(buffer);
+    // imageQueue.add(imageData);
+
+    // packetBuffer.clear();
+    // totalPackets = null;
+
+    // print('Reconstructed image data with length: ${imageData.length}');
   }
 
   void resetNoDataTimeout() {
@@ -127,26 +129,32 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     });
   }
 
-  void updateDisplayImage(Uint8List imageData) {
-    print('Updating display image with data length: ${imageData.length}');
-    // Decode the image in the background isolate
-    compute(decodeImage, imageData).then((decodedImage) {
-      if (mounted) {
-        setState(() {
-          displayImage = decodedImage;
-          print('Updated display image with length: ${decodedImage.length}');
-        });
-      }
-    });
-  }
+  // void updateDisplayImage(Uint8List imageData) {
+  //   print('Updating display image with data length: ${imageData.length}');
+  //   // Decode the image in the background isolate
+  //   compute(decodeImage, imageData).then((decodedImage) {
+  //     if (mounted) {
+  //       setState(() {
+  //         displayImage = decodedImage;
+  //         print('Updated display image with length: ${decodedImage.length}');
+  //       });
+  //     }
+  //   });
+  // }
 
   // Image decoding function
-  static Uint8List decodeImage(Uint8List data) {
-    img.Image? image = img.decodeImage(data);
-    if (image != null) {
-      return Uint8List.fromList(img.encodeJpg(image));
+  static Uint8List? decodeImagePure(Map<int, Uint8List> rawData) {
+    var builder = BytesBuilder(copy: false);
+    for (var element in rawData.values) {
+      builder.add(element); 
     }
-    return data;
+    Uint8List concatenated = builder.toBytes();
+    return concatenated;
+    // var decoded = img.decodeImage(concatenated);
+    // print("${decoded?.height}, ${decoded?.width}");
+    // return decoded != null 
+    //   ? img.encodeJpg(decoded) 
+    //   : null;    
   }
 
   @override
@@ -156,7 +164,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
       height: 320,
       child: Center(
         child: displayImage != null
-            ? Image.memory(displayImage!)
+            ? Image.memory(displayImage!, gaplessPlayback: true)
             : Container(
                 width: 400,
                 height: 300,
