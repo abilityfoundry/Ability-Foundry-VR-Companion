@@ -90,7 +90,7 @@ public class ScreenStreamerUDP : MonoBehaviour
             {
                 int offset = i * MaxPacketSize;
                 int size = Mathf.Min(MaxPacketSize, bytes.Length - offset);
-                byte[] packet = new byte[size + 3];
+                byte[] packet = new byte[3 + size];
                 packet[0] = (byte)i; // Packet index
                 packet[1] = (byte)totalPackets; // Total packets
                 packet[2] = (byte)1; // Marker to indicate start of image data

@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 
 class GameData extends ChangeNotifier {
+  List<String> _detectedDevices = [];
+  String? _selectedDevice;
+  List<String> get detectedDevices => _detectedDevices;
+  String? get selectedDevice => _selectedDevice;
+  
   List<String> games;
   List<List<String>> controls;
   String currentPlaying;
@@ -32,6 +37,29 @@ class GameData extends ChangeNotifier {
           "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
         };
 
+
+  void addDevice(String deviceName) {
+    if (!_detectedDevices.contains(deviceName)) {
+      _detectedDevices.add(deviceName);
+      notifyListeners();
+    }
+  }
+
+  void clearDevices() {
+    _detectedDevices.clear();
+    notifyListeners();
+  }
+
+  void selectDevice(String deviceName) {
+    _selectedDevice = deviceName;
+    notifyListeners();
+  }
+
+  void clearSelectedDevice() {
+    _selectedDevice = null;
+    notifyListeners();
+  }
+
   void updateCurrentGame(String game) {
     if (currentPlaying != game) {
       currentPlaying = game;
@@ -42,6 +70,7 @@ class GameData extends ChangeNotifier {
   Map<String, String>? getCurrentBindings() {
     return currentBindings[currentPlaying];
   }
+
 
   void updateKeyBinding(String controlName, String newBinding) {
     if (currentBindings[currentPlaying] != null) {

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:async';
@@ -6,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'; // Required for compute()
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
 import 'package:image/image.dart' as img; // Add image package for decoding
+import 'package:provider/provider.dart';
+import 'game_data.dart';
 
 class UDPImageStream extends StatefulWidget {
   const UDPImageStream({super.key});
@@ -15,6 +18,8 @@ class UDPImageStream extends StatefulWidget {
 }
 
 class _UDPImageStreamState extends State<UDPImageStream> {
+  final DEVICE_IDENTIFIER_LENGTH = 16; // Ensure this length matches the identifier length
+
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
   Timer? _displayTimer;
@@ -36,16 +41,34 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
   void setupUDP() async {
     final manager = UDPSocketManager();
-    manager.onDataReceived = processData;
+    manager.onDataReceived = (data) {
+      if (!mounted) return; // Ensure the widget is still mounted
+      
+      final selectedDevice = Provider.of<GameData>(context, listen: false).selectedDevice;
+      if (selectedDevice != null && data.length > DEVICE_IDENTIFIER_LENGTH + 3) {
+        final identifierBytes = data.sublist(3, 3 + DEVICE_IDENTIFIER_LENGTH);
+        final identifier = utf8.decode(identifierBytes).trim();
+        print('Received identifier: "$identifier" selected device: "$selectedDevice"');
+        if (identifier == selectedDevice.trim()) {
+          print('Processing data from selected device: $selectedDevice');
+          processData(data);
+        } else {
+          print('Ignoring data from identifier: $identifier');
+        }
+      }
+    };
 
     try {
-      await manager.bindSockets();
+      await manager.bindSockets(context);
     } catch (e) {
       print("Error binding socket: $e");
     }
   }
 
   void processData(Uint8List data) {
+    print(mounted);
+    if (!mounted) return; // Ensure the widget is still mounted
+    print(data.length);
     if (data.length >= 3) {
       int packetIndex = data[0];
       int total = data[1];
@@ -57,9 +80,11 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
       if (totalPackets == null) {
         totalPackets = total;
+        print('Expecting total packets: $totalPackets');
       }
 
-      packetBuffer[packetIndex] = data.sublist(3);
+      packetBuffer[packetIndex] = data.sublist(3 + DEVICE_IDENTIFIER_LENGTH);
+      print('Received packet $packetIndex/$total');
 
       if (packetBuffer.length == totalPackets) {
         reconstructImage();
@@ -68,6 +93,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   void reconstructImage() {
+    if (!mounted) return; // Ensure the widget is still mounted
     if (totalPackets == null) return;
 
     List<int> buffer = [];
@@ -86,23 +112,31 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
     packetBuffer.clear();
     totalPackets = null;
+
+    print('Reconstructed image data with length: ${imageData.length}');
   }
 
   void resetNoDataTimeout() {
     _noDataTimer?.cancel();
     _noDataTimer = Timer(const Duration(seconds: 3), () {
-      setState(() {
-        displayImage = null;
-      });
+      if (mounted) {
+        setState(() {
+          displayImage = null;
+        });
+      }
     });
   }
 
   void updateDisplayImage(Uint8List imageData) {
+    print('Updating display image with data length: ${imageData.length}');
     // Decode the image in the background isolate
     compute(decodeImage, imageData).then((decodedImage) {
-      setState(() {
-        displayImage = decodedImage;
-      });
+      if (mounted) {
+        setState(() {
+          displayImage = decodedImage;
+          print('Updated display image with length: ${decodedImage.length}');
+        });
+      }
     });
   }
 
@@ -138,6 +172,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   @override
   void dispose() {
     UDPSocketManager().closeVideoSocket();
+    UDPSocketManager().closeDiscoverySocket();
     _displayTimer?.cancel();
     _noDataTimer?.cancel();
     super.dispose();
