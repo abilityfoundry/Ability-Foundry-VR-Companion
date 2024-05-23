@@ -10,6 +10,33 @@ import 'package:image/image.dart' as img; // Add image package for decoding
 import 'package:provider/provider.dart';
 import 'game_data.dart';
 
+typedef Payload = Uint8List;
+
+
+
+class PacketBuffer {
+  // FIXME: handle the super laggy case
+
+  int count = 0;
+  // final int absoluteId;
+  final List<Payload?> buffers;
+
+  PacketBuffer(int totalPackets) : buffers = List.filled(totalPackets, null);
+
+  void operator []= (int packetIndex, Payload payload) {
+    count ++;
+    buffers[packetIndex] = payload;
+  }
+
+  List<Payload>? getCompletedBuffer() {
+    return (
+      count == buffers.length 
+      ? buffers.cast()
+      : null 
+    );
+  }
+
+}
 
 class UDPImageStream extends StatefulWidget {
   const UDPImageStream({super.key});
@@ -20,14 +47,13 @@ class UDPImageStream extends StatefulWidget {
 
 class _UDPImageStreamState extends State<UDPImageStream> {
   static const int deviceIdentifierLength = 16; // Ensure this length matches the identifier length
-
+  static const int frameBufferLength = 20; 
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
   Timer? _displayTimer;
   Timer? _noDataTimer;
 
-  Map<int, Uint8List> packetBuffer = {};
-  int? totalPackets;
+  List<PacketBuffer?> packetBuffers = List.filled(frameBufferLength, null);
 
   @override
   void initState() {
@@ -49,12 +75,12 @@ class _UDPImageStreamState extends State<UDPImageStream> {
       if (selectedDevice != null && data.length > deviceIdentifierLength + 3) {
         final identifierBytes = data.sublist(3, 3 + deviceIdentifierLength);
         final identifier = utf8.decode(identifierBytes).trim();
-        print('Received identifier: "$identifier" selected device: "$selectedDevice"');
+        //print('Received identifier: "$identifier" selected device: "$selectedDevice"');
         if (identifier == selectedDevice.trim()) {
-          print('Processing data from selected device: $selectedDevice');
+          //print('Processing data from selected device: $selectedDevice');
           processData(data);
         } else {
-          print('Ignoring data from identifier: $identifier');
+          //print('Ignoring data from identifier: $identifier');
         }
       }
     };
@@ -67,39 +93,33 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   void processData(Uint8List data) {
-    print(mounted);
+    //print(mounted);
     if (!mounted) return; // Ensure the widget is still mounted
     print(data.length);
     if (data.length >= 3) {
       int packetIndex = data[0];
-      int total = data[1];
-      int marker = data[2];
+      int totalPackets = data[1];
+      int frameId = data[2];
 
-      if (marker != 1) {
-        return; // Skip packets without the proper marker
-      }
+      var bufferId = frameId  % frameBufferLength;
+      
+      var packetBuffer = packetBuffers[bufferId] ??= PacketBuffer(totalPackets);
 
-      if (totalPackets == null) {
-        totalPackets = total;
-        print('Expecting total packets: $totalPackets');
-      }
-
+      // var packetBuffer = packetBuffers[bufferId]!;
       packetBuffer[packetIndex] = data.sublist(3 + deviceIdentifierLength);
-      print('Received packet $packetIndex/$total');
+      print('Received packet $packetIndex/$totalPackets');
 
-      if (packetBuffer.length == totalPackets) {
-        reconstructImage();
+      var completedBuffer = packetBuffer.getCompletedBuffer();
+      if (completedBuffer != null) {
+        reconstructImage(frameId, completedBuffer);
       }
     }
   }
 
-  void reconstructImage() {
+  void reconstructImage(int frameId, List<Payload> payloads) {
     if (!mounted) return; // Ensure the widget is still mounted
-    if (totalPackets == null) return;
 
-    var moved = packetBuffer;
-    totalPackets = null;
-    packetBuffer = {};
+    packetBuffers = {};
 
     compute(decodeImagePure, moved).then((jpgOutput) {
       if (mounted) {
