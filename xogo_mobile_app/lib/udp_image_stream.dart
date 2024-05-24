@@ -16,12 +16,13 @@ typedef Payload = Uint8List;
 
 class PacketBuffer {
   // FIXME: handle the super laggy case
-
+  final int frameId;
   int count = 0;
   // final int absoluteId;
   final List<Payload?> buffers;
 
-  PacketBuffer(int totalPackets) : buffers = List.filled(totalPackets, null);
+  PacketBuffer(int totalPackets, this.frameId) 
+    : buffers = List.filled(totalPackets, null);
 
   void operator []= (int packetIndex, Payload payload) {
     count ++;
@@ -47,7 +48,8 @@ class UDPImageStream extends StatefulWidget {
 
 class _UDPImageStreamState extends State<UDPImageStream> {
   static const int deviceIdentifierLength = 16; // Ensure this length matches the identifier length
-  static const int frameBufferLength = 20; 
+  static const int frameBufferLength = 256; 
+  int? currentFrameId;
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
   Timer? _displayTimer;
@@ -59,11 +61,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   void initState() {
     super.initState();
     setupUDP();
-    // _displayTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-    //   if (imageQueue.isNotEmpty) {
-    //     updateDisplayImage();
-    //   }
-    // });
+
   }
 
   void setupUDP() async {
@@ -93,7 +91,6 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   void processData(Uint8List data) {
-    //print(mounted);
     if (!mounted) return; // Ensure the widget is still mounted
     print(data.length);
     if (data.length >= 3) {
@@ -101,41 +98,40 @@ class _UDPImageStreamState extends State<UDPImageStream> {
       int totalPackets = data[1];
       int frameId = data[2];
 
-      var bufferId = frameId  % frameBufferLength;
-      
-      var packetBuffer = packetBuffers[bufferId] ??= PacketBuffer(totalPackets);
+      var bufferId = frameId % frameBufferLength;
+      var packetBuffer = (packetBuffers[bufferId] ??= PacketBuffer(totalPackets,frameId));
+      switch (packetBuffer.frameId.compareTo(frameId)) {
+        case < 0:  // current PB is stale, make a new one
+          packetBuffer = packetBuffers[bufferId] = PacketBuffer(totalPackets, frameId);
+        case == 0: // PB and packet are in sync, move on
+          ;
+        case > 0:  // current packet is stale, drop the packet
+          return;
+      }
 
-      // var packetBuffer = packetBuffers[bufferId]!;
       packetBuffer[packetIndex] = data.sublist(3 + deviceIdentifierLength);
       print('Received packet $packetIndex/$totalPackets');
-
+      //print(frameId);
       var completedBuffer = packetBuffer.getCompletedBuffer();
       if (completedBuffer != null) {
-        reconstructImage(frameId, completedBuffer);
+        constructImage(frameId, bufferId, completedBuffer);
       }
     }
   }
 
-  void reconstructImage(int frameId, List<Payload> payloads) {
+  void constructImage(int frameId,int bufferId, List<Payload> payloads) {
     if (!mounted) return; // Ensure the widget is still mounted
-
-    packetBuffers = {};
-
-    compute(decodeImagePure, moved).then((jpgOutput) {
+    packetBuffers[bufferId] = null;
+    compute(decodeImagePure, payloads).then((jpgOutput) {
       if (mounted) {
         setState(() {
+          currentFrameId = frameId;
           displayImage = jpgOutput;
           print('Updated display image with length: ${jpgOutput?.length}');
         });
       }
     });
-    // Uint8List imageData = Uint8List.fromList(buffer);
-    // imageQueue.add(imageData);
 
-    // packetBuffer.clear();
-    // totalPackets = null;
-
-    // print('Reconstructed image data with length: ${imageData.length}');
   }
 
   void resetNoDataTimeout() {
@@ -149,51 +145,39 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     });
   }
 
-  // void updateDisplayImage(Uint8List imageData) {
-  //   print('Updating display image with data length: ${imageData.length}');
-  //   // Decode the image in the background isolate
-  //   compute(decodeImage, imageData).then((decodedImage) {
-  //     if (mounted) {
-  //       setState(() {
-  //         displayImage = decodedImage;
-  //         print('Updated display image with length: ${decodedImage.length}');
-  //       });
-  //     }
-  //   });
-  // }
-
   // Image decoding function
-  static Uint8List? decodeImagePure(Map<int, Uint8List> rawData) {
+  static Uint8List? decodeImagePure(List<Payload> rawData) {
     var builder = BytesBuilder(copy: false);
-    for (var element in rawData.values) {
+    for (var element in rawData) {
       builder.add(element); 
     }
     Uint8List concatenated = builder.toBytes();
     return concatenated;
-    // var decoded = img.decodeImage(concatenated);
-    // print("${decoded?.height}, ${decoded?.width}");
-    // return decoded != null 
-    //   ? img.encodeJpg(decoded) 
-    //   : null;    
+ 
   }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 400,
-      height: 320,
-      child: Center(
-        child: displayImage != null
-            ? Image.memory(displayImage!, gaplessPlayback: true)
-            : Container(
-                width: 400,
-                height: 300,
-                color: Colors.grey[300],
-                child: const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              ),
-      ),
+    return Column(
+      children: [
+        SizedBox(
+          width: 400,
+          height: 320,
+          child: Center(
+            child: displayImage != null
+                ? Image.memory(displayImage!, gaplessPlayback: true)
+                : Container(
+                    width: 400,
+                    height: 300,
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
+          ),
+        ),
+        Text("$currentFrameId"),
+      ],
     );
   }
 
