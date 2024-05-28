@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     //_connectToServer(context);
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped, tcpClient: _tcpClient),
-      CastingScreen(tcpClient: _tcpClient,),
+      CastingScreen(tcpClient: _tcpClient),
       Text('data'),
       ProfilesListPage(),
     ];

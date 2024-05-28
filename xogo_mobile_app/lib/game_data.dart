@@ -2,12 +2,19 @@ import 'dart:typed_data'; // Import this for Uint8List
 import 'package:flutter/material.dart';
 import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 
+
+enum ConnectionTriState {
+  idle, connecting, connected;
+}
+
 class GameData extends ChangeNotifier {
   List<String> _detectedDevices = [];
   String? _selectedDevice;
   List<String> get detectedDevices => _detectedDevices;
   String? get selectedDevice => _selectedDevice;
-  
+
+  ConnectionTriState connectStatus = ConnectionTriState.idle;
+
   List<String> games;
   List<List<String>> controls;
   String currentPlaying;

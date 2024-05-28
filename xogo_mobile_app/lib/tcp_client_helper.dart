@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:js_util';
 
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:provider/provider.dart';
@@ -8,28 +9,52 @@ import 'package:xogo_mobile_app/game_data.dart';
 class TcpClientHelper {
   static const int defaultPort = 8052;
 
-  late Socket _socket;
+  Socket? _socket;
   final _decoder = Utf8Decoder();
   final Function(Map<String, dynamic>, BuildContext) onDataReceived;
 
+  static const int maxReconnectCount = 5;
+
   TcpClientHelper(this.onDataReceived);
 
-
-  Future<void> connect(String address, BuildContext context, {int port = defaultPort}) async {
-    try {
-      print('Connected to: ${_socket.remoteAddress.address}:${_socket.remotePort}');
-
-      _socket.listen(
-        (data) => dataHandler(data, context),
-        onError: errorHandler,
-        onDone: doneHandler,
-        cancelOnError: false
-      );
-    } on SocketException catch (e) {
-      print("Socket Error: $e");
-    } catch (e) {
-      print("General Error: $e");
+  Future<void>? connect(String address, BuildContext context, {int port = defaultPort}) {
+    if (_socket != null) {
+      var socket = _socket!;
+      if (socket.remoteAddress.address != address) {
+        socket.destroy();
+        _socket = null;
+      } else {
+        return null;
+      }
     }
+    return _connect(address, port, context);
+  }
+
+  Future<void> _connect(String address, int port, BuildContext context) async {
+    // TODO: thread safety lock on _socket
+    tryConnect() {
+      SocketException? error;
+      // try to connect to a socket with retries on socket errors.
+      for (int reconnectCount = 0; reconnectCount < maxReconnectCount; reconnectCount++) {
+        try {
+          return Socket.connect(address, port);
+        } on SocketException catch (e) {
+          print("Retry on failure to connect to socket because $e. ");
+          error = e;
+        } catch (e) {
+          print("Unexpected error $e");
+          rethrow;
+        }
+      }
+      throw Exception("Connection cannot be established because $error");
+    }
+
+    var socket = await tryConnect();
+    print('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
+
+    socket.listen((data) => dataHandler(data, context),
+        onError: errorHandler, onDone: doneHandler, cancelOnError: false);
+    _socket = socket;
   }
 
   void dataHandler(List<int> data, BuildContext context) {
@@ -42,19 +67,18 @@ class TcpClientHelper {
     }
   }
 
-
   void errorHandler(error, StackTrace trace) {
     print("Error: $error");
   }
 
   void doneHandler() {
-    _socket.destroy();
+    _socket?.destroy();
     print("Connection has terminated.");
   }
 
   void send(String message) {
     try {
-      _socket.write('$message\n');
+      _socket!.write('$message\n');
     } catch (e) {
       print("Error sending message: $e");
     }
@@ -66,11 +90,12 @@ class TcpClientHelper {
   }
 
   void sendProfileSwitchCommand(String profileName) {
-    String json = jsonEncode({"command": "switch_profile", "profile_name": profileName});
+    String json =
+        jsonEncode({"command": "switch_profile", "profile_name": profileName});
     send(json);
   }
 
-   void sendOverrideProfileCommand() {
+  void sendOverrideProfileCommand() {
     String json = jsonEncode({"command": "override_profile"});
     send(json);
   }
@@ -80,15 +105,13 @@ class TcpClientHelper {
     send(json);
   }
 
-  
-  
-
   void sendProfileCreateCommand(String profileName) {
-    String json = jsonEncode({"command": "create_profile", "profile_name": profileName});
+    String json =
+        jsonEncode({"command": "create_profile", "profile_name": profileName});
     send(json);
   }
 
-   void sendPauseCommand() {
+  void sendPauseCommand() {
     send(jsonEncode({"command": "pause_game"}));
   }
 
@@ -102,13 +125,10 @@ class TcpClientHelper {
 
   void sendControlCommand(String game, String control) {
     // This method sends a control command to the server
-    String command = jsonEncode({
-      "command": "control_action",
-      "game": game,
-      "control": control
-    });
+    String command = jsonEncode(
+        {"command": "control_action", "game": game, "control": control});
     try {
-      _socket.write(command + "\n");
+      _socket!.write(command + "\n");
       print("Command sent: $command");
     } catch (e) {
       print("Error sending control command: $e");
@@ -116,8 +136,6 @@ class TcpClientHelper {
   }
 
   void dispose() {
-    if (_socket != null) {
-      _socket.close();
-    }
+    _socket?.destroy();
   }
 }
