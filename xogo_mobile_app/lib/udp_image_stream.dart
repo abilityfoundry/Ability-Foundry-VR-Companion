@@ -1,3 +1,5 @@
+// udp_image_stream 
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -12,31 +14,25 @@ import 'game_data.dart';
 
 typedef Payload = Uint8List;
 
-
-
 class PacketBuffer {
-  // FIXME: handle the super laggy case
   final int frameId;
   int count = 0;
-  // final int absoluteId;
   final List<Payload?> buffers;
 
-  PacketBuffer(int totalPackets, this.frameId) 
-    : buffers = List.filled(totalPackets, null);
+  PacketBuffer(int totalPackets, this.frameId)
+      : buffers = List.filled(totalPackets, null);
 
-  void operator []= (int packetIndex, Payload payload) {
-    count ++;
+  void operator []=(int packetIndex, Payload payload) {
+    count++;
+    if (buffers[packetIndex] != null) {
+      throw Exception("We are fucked: ${packetIndex} : FID: ${frameId}");
+    }
     buffers[packetIndex] = payload;
   }
 
   List<Payload>? getCompletedBuffer() {
-    return (
-      count == buffers.length 
-      ? buffers.cast()
-      : null 
-    );
+    return (count == buffers.length ? buffers.cast() : null);
   }
-
 }
 
 class UDPImageStream extends StatefulWidget {
@@ -47,33 +43,41 @@ class UDPImageStream extends StatefulWidget {
 }
 
 class _UDPImageStreamState extends State<UDPImageStream> {
-  static const int deviceIdentifierLength = 16; // Ensure this length matches the identifier length
-  static const int frameBufferLength = 256; 
+  // ======================================================================
+  // Constant Definition
+  static const int deviceIdentifierLength = 16                            ; 
+  static const int frameBufferLength      = 60                            ;
+  static const int payloadOffset          = 2 + 4 + deviceIdentifierLength;
+
+  // ======================================================================
+  // Member Definition
   int? currentFrameId;
   Uint8List? displayImage;
   Queue<Uint8List> imageQueue = Queue<Uint8List>();
   Timer? _displayTimer;
   Timer? _noDataTimer;
+  
 
   List<PacketBuffer?> packetBuffers = List.filled(frameBufferLength, null);
 
+  // ======================================================================
+  // Method Definition
   @override
   void initState() {
     super.initState();
     setupUDP();
-
   }
 
   void setupUDP() async {
     final manager = UDPSocketManager();
     manager.onDataReceived = (data) {
       if (!mounted) return; // Ensure the widget is still mounted
-      
-      final selectedDevice = Provider.of<GameData>(context, listen: false).selectedDevice;
-      if (selectedDevice != null && data.length > deviceIdentifierLength + 3) {
-        final identifierBytes = data.sublist(3, 3 + deviceIdentifierLength);
+
+      final selectedDevice =
+          Provider.of<GameData>(context, listen: false).selectedDevice;
+      if (selectedDevice != null && data.length > deviceIdentifierLength + 6) {
+        final identifierBytes = data.sublist(6, 6 + deviceIdentifierLength);
         final identifier = utf8.decode(identifierBytes).trim();
-        //print('Received identifier: "$identifier" selected device: "$selectedDevice"');
         if (identifier == selectedDevice.trim()) {
           //print('Processing data from selected device: $selectedDevice');
           processData(data);
@@ -91,35 +95,36 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   }
 
   void processData(Uint8List data) {
-    if (!mounted) return; // Ensure the widget is still mounted
+    if (!mounted) return;
     print(data.length);
-    if (data.length >= 3) {
-      int packetIndex = data[0];
-      int totalPackets = data[1];
-      int frameId = data[2];
+    int packetIndex = data[0];
+    int totalPackets = data[1];
+    int frameId = ByteData.sublistView(data, 2, 2 + 4).getUint32(0);
+    
 
-      var bufferId = frameId % frameBufferLength;
-      var packetBuffer = (packetBuffers[bufferId] ??= PacketBuffer(totalPackets,frameId));
-      switch (packetBuffer.frameId.compareTo(frameId)) {
-        case < 0:  // current PB is stale, make a new one
-          packetBuffer = packetBuffers[bufferId] = PacketBuffer(totalPackets, frameId);
-        case == 0: // PB and packet are in sync, move on
-          ;
-        case > 0:  // current packet is stale, drop the packet
-          return;
-      }
+    var bufferId = frameId % frameBufferLength;
+    var packetBuffer =
+        (packetBuffers[bufferId] ??= PacketBuffer(totalPackets, frameId));
+    switch (packetBuffer.frameId.compareTo(frameId)) {
+      case < 0: // current PB is stale, make a new one
+        packetBuffer =
+            packetBuffers[bufferId] = PacketBuffer(totalPackets, frameId);
+      case == 0: // PB and packet are in sync, move on
+        break;
+      case > 0: // current packet is stale, drop the packet
+        return;
+    }
 
-      packetBuffer[packetIndex] = data.sublist(3 + deviceIdentifierLength);
-      print('Received packet $packetIndex/$totalPackets');
-      //print(frameId);
-      var completedBuffer = packetBuffer.getCompletedBuffer();
-      if (completedBuffer != null) {
-        constructImage(frameId, bufferId, completedBuffer);
-      }
+    packetBuffer[packetIndex] = data.sublist(payloadOffset);
+    print('Received packet $packetIndex/$totalPackets');
+    //print(frameId);
+    var completedBuffer = packetBuffer.getCompletedBuffer();
+    if (completedBuffer != null) {
+      constructImage(frameId, bufferId, completedBuffer);
     }
   }
 
-  void constructImage(int frameId,int bufferId, List<Payload> payloads) {
+  void constructImage(int frameId, int bufferId, List<Payload> payloads) {
     if (!mounted) return; // Ensure the widget is still mounted
     packetBuffers[bufferId] = null;
     compute(decodeImagePure, payloads).then((jpgOutput) {
@@ -131,7 +136,6 @@ class _UDPImageStreamState extends State<UDPImageStream> {
         });
       }
     });
-
   }
 
   void resetNoDataTimeout() {
@@ -149,11 +153,10 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   static Uint8List? decodeImagePure(List<Payload> rawData) {
     var builder = BytesBuilder(copy: false);
     for (var element in rawData) {
-      builder.add(element); 
+      builder.add(element);
     }
     Uint8List concatenated = builder.toBytes();
     return concatenated;
- 
   }
 
   @override

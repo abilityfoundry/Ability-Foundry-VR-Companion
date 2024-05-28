@@ -6,15 +6,17 @@ import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 class TcpClientHelper {
+  static const int defaultPort = 8052;
+
   late Socket _socket;
   final _decoder = Utf8Decoder();
   final Function(Map<String, dynamic>, BuildContext) onDataReceived;
 
   TcpClientHelper(this.onDataReceived);
 
-  Future<void> connect(String address, int port, BuildContext context) async {
+
+  Future<void> connect(String address, BuildContext context, {int port = defaultPort}) async {
     try {
-      _socket = await Socket.connect(address, port);
       print('Connected to: ${_socket.remoteAddress.address}:${_socket.remotePort}');
 
       _socket.listen(

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
 import 'game_data.dart';
 
 class DeviceScreen extends StatefulWidget {
-  const DeviceScreen({super.key, required this.onItemTapped});
-
+  const DeviceScreen({super.key, required this.onItemTapped, required this.tcpClient});
+  final TcpClientHelper tcpClient; 
   final Function(int) onItemTapped;
 
   @override
@@ -18,14 +19,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
     super.initState();
     // Bind the sockets when the screen is initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      UDPSocketManager().bindSockets(context);
+        UDPSocketManager().bindSockets(context);
     });
   }
 
   @override
   void dispose() {
     UDPSocketManager().closeDiscoverySocket();
-    // UDPSocketManager().closeVideoSocket();
     super.dispose();
   }
 
@@ -54,10 +54,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Connected: ${gameData.selectedDevice ?? 'None'}',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 20)),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 20)),
                     Text(gameData.currentPlaying,  // current playing game's name 
-                        style: TextStyle(color: Colors.black)),
+                      style: TextStyle(color: Colors.black)),
                   ],
                 ),
               ),
@@ -72,7 +72,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
         const Align(
           alignment: Alignment.centerLeft,
           child: Text('Detected device: ',
-              style: TextStyle(color: Colors.black)),
+            style: TextStyle(color: Colors.black)),
         ),
         Expanded(
           child: ListView.builder(
@@ -81,6 +81,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
               return DeviceTile(
                 deviceName: gameData.detectedDevices[index],
                 onSelect: () {
+                  var deviceIP = gameData.detectedDevices[index];
+                  widget.tcpClient.connect(deviceIP, context);
                   gameData.selectDevice(gameData.detectedDevices[index]);
                 },
               );
@@ -104,7 +106,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Searching for devices on: WiFi_name',
-                  style: TextStyle(color: Colors.white)),
+                style: TextStyle(color: Colors.white)),
               IconButton(
                 icon: Icon(Icons.refresh),
                 onPressed: () {

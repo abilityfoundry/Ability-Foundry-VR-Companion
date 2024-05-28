@@ -50,32 +50,32 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _tcpClient = TcpClientHelper(
-  (data, context) {
-    Provider.of<GameData>(context, listen: false).updateFromMap(data);
-  });
-    _connectToServer(context);
+      (data, context) {
+        Provider.of<GameData>(context, listen: false).updateFromMap(data);
+    });
+    //_connectToServer(context);
     _widgetOptions = [
-      DeviceScreen(onItemTapped: onItemTapped),
+      DeviceScreen(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient,),
       Text('data'),
       ProfilesListPage(),
     ];
   }
 
-void _connectToServer(BuildContext context) {
-  _tcpClient.connect('10.0.0.115', 8052, context).catchError((error) {
-    print('Connection Error: $error');
-    _scheduleReconnect();
-  });
-}
+  // void _connectToServer(BuildContext context) {
+  //   _tcpClient.connect('10.0.0.115', 8052, context).catchError((error) {
+  //       print('Connection Error: $error');
+  //       _scheduleReconnect();
+  //   });
+  // }
 
-  void _scheduleReconnect() {
-    if (_reconnectTimer != null && _reconnectTimer!.isActive) return;
-    _reconnectTimer = Timer(Duration(seconds: 5), () {
-      print("tcp client reconnecting..");
-      _connectToServer(context);
-    });
-  }
+  // void _scheduleReconnect() {
+  //   if (_reconnectTimer != null && _reconnectTimer!.isActive) return;
+  //   _reconnectTimer = Timer(Duration(seconds: 5), () {
+  //       print("tcp client reconnecting..");
+  //       _tcpClient.connect(, port, context)
+  //   });
+  // }
 
   @override
   void dispose() {
@@ -86,7 +86,7 @@ void _connectToServer(BuildContext context) {
 
   void onItemTapped(int index) {
     setState(() {
-      _selectedIndex = index;
+        _selectedIndex = index;
     });
   }
 
