@@ -81,9 +81,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
               return DeviceTile(
                 deviceName: gameData.detectedDevices[index],
                 onSelect: () {
-                  var deviceIP = gameData.detectedDevices[index];
+                  var deviceIP = gameData.detectedDevices[index].trim();
                   widget.tcpClient.connect(deviceIP, context);
-                  gameData.selectDevice(gameData.detectedDevices[index]);
+                  gameData.selectDevice(deviceIP);
                 },
               );
             },

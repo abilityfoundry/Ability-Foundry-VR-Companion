@@ -103,6 +103,7 @@ void updateFromMap(Map<String, dynamic> map) {
   if (map.containsKey('Games') && map['Games'] is List) {
     print("updated games");
     games = List<String>.from(map['Games']);
+    print("I received the following GameData: $games");
   } else {
     print("Games key is missing or is not a List.");
   }

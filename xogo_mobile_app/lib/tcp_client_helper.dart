@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:js_util';
 
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 class TcpClientHelper {
-  static const int defaultPort = 8052;
+  static const int defaultPort = 8052
+  ;
 
   Socket? _socket;
   final _decoder = Utf8Decoder();
@@ -50,6 +50,7 @@ class TcpClientHelper {
     }
 
     var socket = await tryConnect();
+    print("My socket: ${socket.address}/${socket.port}");
     print('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
 
     socket.listen((data) => dataHandler(data, context),

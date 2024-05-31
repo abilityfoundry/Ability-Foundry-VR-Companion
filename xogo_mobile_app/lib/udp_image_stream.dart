@@ -53,11 +53,8 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   // Member Definition
   int? currentFrameId;
   Uint8List? displayImage;
-  Queue<Uint8List> imageQueue = Queue<Uint8List>();
   Timer? _displayTimer;
   Timer? _noDataTimer;
-  
-
   List<PacketBuffer?> packetBuffers = List.filled(frameBufferLength, null);
 
   // ======================================================================
@@ -96,13 +93,18 @@ class _UDPImageStreamState extends State<UDPImageStream> {
 
   void processData(Uint8List data) {
     if (!mounted) return;
-    print(data.length);
+    //print(data.length);
     int packetIndex = data[0];
     int totalPackets = data[1];
     int frameId = ByteData.sublistView(data, 2, 2 + 4).getUint32(0);
-    
+    if (currentFrameId != null && 
+        frameId + frameBufferLength < currentFrameId! ) {
+      // discard extremely stale packets
+      return;
+    }
 
     var bufferId = frameId % frameBufferLength;
+    // print("$bufferId/$frameId/$frameBufferLength");
     var packetBuffer =
         (packetBuffers[bufferId] ??= PacketBuffer(totalPackets, frameId));
     switch (packetBuffer.frameId.compareTo(frameId)) {
@@ -116,7 +118,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     }
 
     packetBuffer[packetIndex] = data.sublist(payloadOffset);
-    print('Received packet $packetIndex/$totalPackets');
+    //print('Received packet $packetIndex/$totalPackets');
     //print(frameId);
     var completedBuffer = packetBuffer.getCompletedBuffer();
     if (completedBuffer != null) {
@@ -132,7 +134,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
         setState(() {
           currentFrameId = frameId;
           displayImage = jpgOutput;
-          print('Updated display image with length: ${jpgOutput?.length}');
+          //print('Updated display image with length: ${jpgOutput?.length}');
         });
       }
     });
