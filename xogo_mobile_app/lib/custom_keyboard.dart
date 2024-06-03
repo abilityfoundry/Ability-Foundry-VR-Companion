@@ -14,6 +14,23 @@ class CustomKeyboard extends StatefulWidget {
 
 class _CustomKeyboardState extends State<CustomKeyboard> {
   TextEditingController _controller = TextEditingController();
+  FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Request focus when the widget is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +38,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
       title: Text('Custom Keyboard'),
       content: TextField(
         controller: _controller,
+        focusNode: _focusNode,
         onChanged: (value) {
           print("keyboard input: $value");
           widget.tcpClient.sendKeyboardInput(value);
