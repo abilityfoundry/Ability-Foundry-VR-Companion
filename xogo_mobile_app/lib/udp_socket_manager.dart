@@ -13,7 +13,7 @@ class UDPSocketManager {
   RawDatagramSocket? udpVideoSocket;
   Function(Uint8List data)? onDataReceived;
   int discoveryPort = 8888;
-  int videoPort = 8051;
+  int videoPort = 8053;
 
   factory UDPSocketManager() {
     return _instance;

@@ -4,11 +4,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:async';
-import 'dart:collection';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart'; // Required for compute()
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
-import 'package:image/image.dart' as img; // Add image package for decoding
 import 'package:provider/provider.dart';
 import 'game_data.dart';
 
@@ -25,7 +23,7 @@ class PacketBuffer {
   void operator []=(int packetIndex, Payload payload) {
     count++;
     if (buffers[packetIndex] != null) {
-      throw Exception("We are fucked: ${packetIndex} : FID: ${frameId}");
+      throw Exception("packet Index: ${packetIndex} : FID: ${frameId}");
     }
     buffers[packetIndex] = payload;
   }
@@ -46,7 +44,7 @@ class _UDPImageStreamState extends State<UDPImageStream> {
   // ======================================================================
   // Constant Definition
   static const int deviceIdentifierLength = 16                            ; 
-  static const int frameBufferLength      = 60                            ;
+  static const int frameBufferLength      = 120                            ;
   static const int payloadOffset          = 2 + 4 + deviceIdentifierLength;
 
   // ======================================================================
@@ -126,19 +124,23 @@ class _UDPImageStreamState extends State<UDPImageStream> {
     }
   }
 
-  void constructImage(int frameId, int bufferId, List<Payload> payloads) {
-    if (!mounted) return; // Ensure the widget is still mounted
-    packetBuffers[bufferId] = null;
-    compute(decodeImagePure, payloads).then((jpgOutput) {
-      if (mounted) {
-        setState(() {
-          currentFrameId = frameId;
-          displayImage = jpgOutput;
-          //print('Updated display image with length: ${jpgOutput?.length}');
-        });
-      }
+void constructImage(int frameId, int bufferId, List<Payload> payloads) async {
+  if (!mounted) return; // Ensure the widget is still mounted
+  packetBuffers[bufferId] = null;
+
+  // Direct function call
+  // var jpgOutput = decodeImagePure(payloads);
+  // ? Run decodeImagePure in a background isolate
+   var jpgOutput = await compute(decodeImagePure, payloads);
+
+  if (mounted) {
+    setState(() {
+      currentFrameId = frameId;
+      displayImage = jpgOutput;
+      //print('Updated display image with length: ${jpgOutput?.length}');
     });
   }
+}
 
   void resetNoDataTimeout() {
     _noDataTimer?.cancel();

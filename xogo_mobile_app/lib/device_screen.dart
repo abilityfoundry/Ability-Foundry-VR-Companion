@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:network_info_plus/network_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
@@ -17,12 +18,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
   @override
   void initState() {
     super.initState();
+
     // Bind the sockets when the screen is initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
         UDPSocketManager().bindSockets(context);
     });
   }
 
+  // todo: display wifi info 
   @override
   void dispose() {
     UDPSocketManager().closeDiscoverySocket();
@@ -105,7 +108,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Searching for devices on: WiFi_name',
+               Text('Searching for devices on: wifi name',
                 style: TextStyle(color: Colors.white)),
               IconButton(
                 icon: Icon(Icons.refresh),

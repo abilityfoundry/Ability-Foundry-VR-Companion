@@ -1,6 +1,10 @@
+import 'dart:ffi';
 import 'dart:typed_data'; // Import this for Uint8List
 import 'package:flutter/material.dart';
 import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/custom_keyboard.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 
 enum ConnectionTriState {
@@ -12,6 +16,7 @@ class GameData extends ChangeNotifier {
   String? _selectedDevice;
   List<String> get detectedDevices => _detectedDevices;
   String? get selectedDevice => _selectedDevice;
+  bool needKeyboard;
 
   ConnectionTriState connectStatus = ConnectionTriState.idle;
 
@@ -30,6 +35,7 @@ class GameData extends ChangeNotifier {
       this.currentPlaying = "Game 2", // Default game currently playing
       this.profiles = const ["Ray", "Chee", "Sara", "Jim"],
       this.currentProfiles = "Ray",
+      this.needKeyboard = true,
       Map<String, Map<String, String>>? defaultBindings,
       Map<String, Map<String, String>>? currentBindings,
       })
@@ -67,6 +73,20 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
+void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
+    notifyListeners();
+    if (needKeyboard) {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return CustomKeyboard(
+            tcpClient: tcpClient,
+          );
+        },
+      );
+    }
+  }
+
   void updateCurrentGame(String game) {
     if (currentPlaying != game) {
       currentPlaying = game;
@@ -87,17 +107,6 @@ class GameData extends ChangeNotifier {
     }
   }
 
-  // Convert GameData to a Map
-  Map<String, dynamic> toMap() {
-    return {
-      'games': games,
-      'controls': controls,
-      'currentPlaying': currentPlaying,
-      'defaultBindings': defaultBindings,
-      'currentBindings': currentBindings,
-    };
-  }
-
 void updateFromMap(Map<String, dynamic> map) {
   // Update games list if it exists in the map
   if (map.containsKey('Games') && map['Games'] is List) {
@@ -106,6 +115,14 @@ void updateFromMap(Map<String, dynamic> map) {
     print("I received the following GameData: $games");
   } else {
     print("Games key is missing or is not a List.");
+  }
+
+  if (map.containsKey('NeedKeyboard') && map['NeedKeyboard'] is bool) {
+      print("need keyboard: ${map['NeedKeyboard']}");
+    needKeyboard = map['NeedKeyboard'];
+    print("I received the following keyboard need: $needKeyboard");
+  } else {
+    print("need for keyboard is missing or is not a bool.");
   }
 
   // Update current playing game if it exists in the map
@@ -142,20 +159,20 @@ void updateFromMap(Map<String, dynamic> map) {
       print("Controls key is missing or is not a List.");
     }
 
-  // Optionally update bindings if they are included in the message
-  if (map.containsKey('DefaultBindings') && map['DefaultBindings'] is Map) {
-    defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>(
-        (key, value) => MapEntry(key, Map<String, String>.from(value)));
-  } else {
-    print("DefaultBindings key is missing or is not a Map.");
-  }
+  // // Optionally update bindings if they are included in the message
+  // if (map.containsKey('DefaultBindings') && map['DefaultBindings'] is Map) {
+  //   defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>(
+  //       (key, value) => MapEntry(key, Map<String, String>.from(value)));
+  // } else {
+  //   print("DefaultBindings key is missing or is not a Map.");
+  // }
 
-  if (map.containsKey('CurrentBindings') && map['CurrentBindings'] is Map) {
-    currentBindings = map['CurrentBindings'].map<String, Map<String, String>>(
-        (key, value) => MapEntry(key, Map<String, String>.from(value)));
-  } else {
-    print("CurrentBindings key is missing or is not a Map.");
-  }
+  // if (map.containsKey('CurrentBindings') && map['CurrentBindings'] is Map) {
+  //   currentBindings = map['CurrentBindings'].map<String, Map<String, String>>(
+  //       (key, value) => MapEntry(key, Map<String, String>.from(value)));
+  // } else {
+  //   print("CurrentBindings key is missing or is not a Map.");
+  // }
 
   notifyListeners(); // Notifies all listening widgets to rebuild.
 }

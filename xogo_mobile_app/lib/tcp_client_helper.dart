@@ -85,6 +85,11 @@ class TcpClientHelper {
     }
   }
 
+  void sendKeyboardInput(String text) {
+    String json = jsonEncode({"command": "keyboard_input", "text": text});
+    send(json);
+  }
+
   void sendGameSwitchCommand(String gameId) {
     String json = jsonEncode({"command": "switch_game", "game_id": gameId});
     send(json);

@@ -2,17 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/bottom_sheet_menu.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
-import 'package:xogo_mobile_app/bottom_sheet_save.dart';
 import 'package:xogo_mobile_app/bottom_sheet_save_updated.dart';
-import 'package:xogo_mobile_app/game_control_area.dart';
 import 'package:xogo_mobile_app/game_control_area_updated.dart';
 import 'package:xogo_mobile_app/game_data.dart';
-
+import 'package:xogo_mobile_app/keyboard_icon_button.dart';
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-
 import 'package:xogo_mobile_app/udp_image_stream.dart';
-import 'package:xogo_mobile_app/unity_render_stream.dart';
+
 
 class CastingScreen extends StatelessWidget {
   const CastingScreen({super.key, required this.tcpClient});
@@ -25,15 +22,11 @@ class CastingScreen extends StatelessWidget {
       children: [
          Row(
           children: [
-            SizedBox(
+            const SizedBox(
               width: 20,
             ),
             Text("Playing:  " + gameData.currentPlaying),
-            Spacer(), // This widget will push the IconButton to the far right
-            // IconButton(
-            //   icon: Icon(Icons.widgets),
-            //   onPressed: () {},
-            // ),
+            const Spacer(), // This widget will push the IconButton to the far right
             PopupIconButton(tcpClient: tcpClient,),
           ],
         ),
@@ -45,7 +38,7 @@ class CastingScreen extends StatelessWidget {
           children: [
             BottomSheetSaveUpdated(tcpClient: tcpClient,),
             BottomSheetMenu(tcpClient: tcpClient,),
-            //BottomSheetProfiles(),
+            KeyboardIconButton(tcpClient: tcpClient,),
             BottomSheetProfilesUpdated(tcpClient: tcpClient,)
           ],
         ),
