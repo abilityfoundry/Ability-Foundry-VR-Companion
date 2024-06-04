@@ -38,6 +38,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
           actions: <CupertinoDialogAction>[
             CupertinoDialogAction(
               child: Text('Cancel'),
+              isDestructiveAction: true,
               onPressed: () => Navigator.of(context).pop(),
             ),
             CupertinoDialogAction(
