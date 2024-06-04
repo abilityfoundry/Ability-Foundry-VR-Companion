@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -8,21 +9,25 @@ class BottomSheetMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.menu),
+    return CupertinoButton(
+      child: const Icon(CupertinoIcons.bars, color: Colors.black,),
       onPressed: () {
-        showModalBottomSheet<void>(
+        showCupertinoModalPopup<void>(
           context: context,
           builder: (BuildContext context) {
             return Container(
               height: 400,
-              color: const Color.fromARGB(255, 225, 245, 254),
+              color: CupertinoColors.systemBackground.resolveFrom(context),
               child: Column(
                 children: [
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.0),
-                    child: Text('Game Menu',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: Material(
+                      child: Text(
+                        'Game Menu',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+                      ),
+                    ),
                   ),
                   SizedBox(
                     width: 500,
@@ -31,61 +36,65 @@ class BottomSheetMenu extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Color.fromARGB(255, 244, 177, 8),
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(40),
-                              ),
-                              child: const Text('Pause'),
-                              onPressed: () {
-                                tcpClient.sendPauseCommand();
-                                Navigator.pop(context);
-                              },
-                            ),
+                          _buildButton(
+                            context: context,
+                            text: 'Pause',
+                            color: Color.fromARGB(255, 244, 177, 8),
+                            onPressed: () {
+                              tcpClient.sendPauseCommand();
+                              Navigator.pop(context);
+                            },
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Color.fromARGB(255, 29, 225, 29),
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(40),
-                              ),
-                              child: const Text('Recenter'),
-                              onPressed: () {
-                                tcpClient.sendRecenterCommand();
-                                Navigator.pop(context);
-                              },
-                            ),
+                          _buildButton(
+                            context: context,
+                            text: 'Recenter',
+                            color: Color.fromARGB(255, 29, 225, 29),
+                            onPressed: () {
+                              tcpClient.sendRecenterCommand();
+                              Navigator.pop(context);
+                            },
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Color.fromARGB(255, 255, 50, 50),
-                                foregroundColor: Colors.white,
-                                minimumSize: const Size.fromHeight(40),
-                              ),
-                              child: const Text('Exit'),
-                              onPressed: () {
-                                tcpClient.sendExitCommand();
-                                Navigator.pop(context);
-                              },
-                            ),
+                          _buildButton(
+                            context: context,
+                            text: 'Exit',
+                            color: Color.fromARGB(255, 255, 50, 50),
+                            onPressed: () {
+                              tcpClient.sendExitCommand();
+                              Navigator.pop(context);
+                            },
                           ),
                         ],
                       ),
                     ),
                   ),
                 ],
-              )
+              ),
             );
           },
         );
       },
+    );
+  }
+
+  Widget _buildButton({
+    required BuildContext context,
+    required String text,
+    required Color color,
+    required VoidCallback onPressed,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: SizedBox(
+        width: double.infinity,
+        child: CupertinoButton(
+          color: color,
+          child: Text(
+            text,
+            style: TextStyle(color: CupertinoColors.white, ),
+          ),
+          onPressed: onPressed,
+        ),
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -34,19 +35,27 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return CupertinoAlertDialog(
       title: Text('Custom Keyboard'),
-      content: TextField(
-        controller: _controller,
-        focusNode: _focusNode,
-        onChanged: (value) {
-          print("keyboard input: $value");
-          widget.tcpClient.sendKeyboardInput(value);
-        },
-        decoration: InputDecoration(hintText: 'Enter Text'),
+      content: Padding(
+        padding: const EdgeInsets.only(top: 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CupertinoTextField(
+              controller: _controller,
+              focusNode: _focusNode,
+              onChanged: (value) {
+                print("keyboard input: $value");
+                widget.tcpClient.sendKeyboardInput(value);
+              },
+              placeholder: 'Enter Text',
+            ),
+          ],
+        ),
       ),
       actions: [
-        TextButton(
+        CupertinoDialogAction(
           onPressed: () {
             Navigator.of(context).pop();
           },

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -22,7 +23,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   void initState() {
     super.initState();
     _searchController.addListener(_filterProfiles);
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
@@ -55,21 +56,23 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   }
 
   void _confirmProfileChange(BuildContext context, GameData gameData, String profile) {
-    showDialog(
+    showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return CupertinoAlertDialog(
           title: Text('Confirm Profile Switch'),
           content: Text('Are you sure you want to switch to profile "$profile"?'),
           actions: <Widget>[
-            TextButton(
+            CupertinoDialogAction(
               child: Text('Cancel'),
+              isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog only
               },
             ),
-            TextButton(
+            CupertinoDialogAction(
               child: Text('Confirm'),
+              isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog
                 gameData.currentProfiles = profile; // Update the current profile
@@ -90,43 +93,45 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          icon: const Icon(Icons.people_alt),
-          onPressed: () => showModalBottomSheet<void>(
+        CupertinoButton(
+          child: const Icon(CupertinoIcons.person_2_alt, color: Colors.black,),
+          onPressed: () => showCupertinoModalPopup<void>(
             context: context,
             builder: (BuildContext context) {
               return StatefulBuilder(
                 builder: (BuildContext context, StateSetter setModalState) {
-                  return Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _searchController,
-                                decoration: const InputDecoration(
-                                  labelText: 'Search Profiles',
-                                  suffixIcon: Icon(Icons.search),
+                  return Container(
+                    height: MediaQuery.of(context).size.height * 0.5,
+                    color: CupertinoColors.systemBackground.resolveFrom(context),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: CupertinoTextField(
+                                  controller: _searchController,
+                                  placeholder: 'Search Profiles',
+                                  prefix: const Icon(CupertinoIcons.search),
+                                  onChanged: (value) => setModalState(() {
+                                    _filterProfiles();
+                                  }),
                                 ),
-                                onChanged: (value) => setModalState(() {
-                                  _filterProfiles();
-                                }),
                               ),
-                            ),
-                            IconButton(
-                              icon: Icon(isAscending ? Icons.sort_by_alpha : Icons.sort_by_alpha_rounded),
-                              onPressed: () {
-                                _sortProfiles();
-                                setModalState(() {});
-                              },
-                            ),
-                          ],
+                              CupertinoButton(
+                                child: Icon(isAscending ? CupertinoIcons.sort_up : CupertinoIcons.sort_down),
+                                onPressed: () {
+                                  _sortProfiles();
+                                  setModalState(() {});
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Expanded(child: _buildProfilesList(context, setModalState, gameData)),
-                    ],
+                        Expanded(child: _buildProfilesList(context, setModalState, gameData)),
+                      ],
+                    ),
                   );
                 },
               );
@@ -138,28 +143,36 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
     );
   }
 
-  Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {
-    return Container(
-      height: 400,
-      color: const Color.fromARGB(255, 225, 245, 254),
-      child: SingleChildScrollView(
-        child: Column(
-          children: List.generate(filteredProfiles.length, (index) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical:10),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size.fromHeight(40),
-                ),
-                child: Text(filteredProfiles[index]),
-                onPressed: () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
+Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {
+  return Container(
+    color: const Color.fromARGB(255, 225, 245, 254),
+    child: ListView.builder(
+      shrinkWrap: true,
+      padding: EdgeInsets.zero, // Remove padding from ListView
+      itemCount: filteredProfiles.length,
+      itemBuilder: (context, index) {
+        bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfiles;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          child: CupertinoButton(
+            color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
+            disabledColor: CupertinoColors.systemGrey4,
+            pressedOpacity: 0.8,
+            borderRadius: BorderRadius.circular(8.0),
+            onPressed: isCurrentProfile
+                ? null
+                : () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
+            child: Text(
+              filteredProfiles[index],
+              style: TextStyle(
+                color: CupertinoColors.white,
               ),
-            );
-          }),
-        ),
-      ),
-    );
-  }
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
 }

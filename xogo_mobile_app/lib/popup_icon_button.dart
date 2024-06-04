@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -6,7 +7,7 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';  // Import the TCP clie
 class PopupIconButton extends StatefulWidget {
   final TcpClientHelper tcpClient;  // Dependency injection of the TCP client
 
-  const PopupIconButton({Key? key, required this.tcpClient}) : super(key: key);
+  const PopupIconButton({super.key, required this.tcpClient});
 
   @override
   _PopupIconButtonState createState() => _PopupIconButtonState();
@@ -28,18 +29,18 @@ class _PopupIconButtonState extends State<PopupIconButton> {
   void _confirmGameChange(BuildContext context, GameData gameData, String selectedGame) {
     _removeOverlay();  // Remove the overlay before showing the dialog
 
-    showDialog(
+    showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
+        return CupertinoAlertDialog(
           title: Text('Confirm Game Switch'),
           content: Text('Are you sure you want to switch to "$selectedGame"?'),
-          actions: <Widget>[
-            TextButton(
+          actions: <CupertinoDialogAction>[
+            CupertinoDialogAction(
               child: Text('Cancel'),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            TextButton(
+            CupertinoDialogAction(
               child: Text('Confirm'),
               onPressed: () {
                 Navigator.of(context).pop();
@@ -73,26 +74,53 @@ class _PopupIconButtonState extends State<PopupIconButton> {
                 child: Material(
                   elevation: 8.0,
                   borderRadius: BorderRadius.circular(12),
-                  child: GridView.count(
-                    crossAxisCount: 2,
-                    childAspectRatio: 3 / 2,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    padding: EdgeInsets.all(10),
-                    children: List.generate(gameData.games.length, (index) {
-                      return GestureDetector(
-                        onTap: () => _confirmGameChange(context, gameData, gameData.games[index]),
-                        child: Container(
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey[300]!),
-                          ),
-                          child: Text(gameData.games[index], style: TextStyle(color: Colors.black)),
-                        ),
-                      );
-                    }),
+                  child: CupertinoPopupSurface(
+                    child: GridView.count(
+                      crossAxisCount: 2,
+                      childAspectRatio: 3 / 2,
+                      mainAxisSpacing: 8,
+                      crossAxisSpacing: 8,
+                      padding: const EdgeInsets.all(10),
+                      children: List.generate(gameData.games.length, (index) {
+                        String game = gameData.games[index];
+                        bool isCurrentGame = game == gameData.currentPlaying;
+                        return Stack(
+                          children: [
+                            GestureDetector(
+                              onTap: isCurrentGame
+                                  ? null
+                                  : () => _confirmGameChange(context, gameData, game),
+                              child: Container(
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: CupertinoColors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(color: CupertinoColors.systemGrey3),
+                                ),
+                                child: Text(game, style: const TextStyle(color: CupertinoColors.black)),
+                              ),
+                            ),
+                            if (isCurrentGame)
+                              Positioned.fill(
+                                child: Container(
+                                  color: CupertinoColors.black.withOpacity(0.5),
+                                  child: const Center(
+                                    child: Text(
+                                      'Currently Playing',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: CupertinoColors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      }),
+                    ),
                   ),
                 ),
               ),
@@ -105,8 +133,8 @@ class _PopupIconButtonState extends State<PopupIconButton> {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: Icon(Icons.widgets),
+    return CupertinoButton(
+      child: const Icon(CupertinoIcons.app_badge, color: Colors.black,),
       onPressed: () => _showOverlay(context),
     );
   }

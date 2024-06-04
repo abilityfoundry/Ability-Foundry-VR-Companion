@@ -33,7 +33,7 @@ class GameData extends ChangeNotifier {
       {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
       this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
       this.currentPlaying = "Game 2", // Default game currently playing
-      this.profiles = const ["Ray", "Chee", "Sara", "Jim"],
+      this.profiles = const ["Ray", "Chee", "Sara", "Jim","Mij", "Aras", "Yar", "Eehc"],
       this.currentProfiles = "Ray",
       this.needKeyboard = true,
       Map<String, Map<String, String>>? defaultBindings,
