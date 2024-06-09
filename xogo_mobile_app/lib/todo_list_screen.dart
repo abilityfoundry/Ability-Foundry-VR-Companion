@@ -13,7 +13,7 @@ class TodoListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Todo List'),
+        title: Text('AAC'),
       ),
       body: Column(
         children: [
@@ -36,12 +36,12 @@ class TodoListScreen extends StatelessWidget {
                       Provider.of<GameData>(context, listen: false)
                           .addTodoItem(_textController.text);
                       
-                      final localNotificationService =
-                          LocalNotificationService();
-                      localNotificationService.showLocalNotification(
-                        'New Task Added!',
-                        '${_textController.text}',
-                      );
+                      // final localNotificationService =
+                      //     LocalNotificationService();
+                      // localNotificationService.showLocalNotification(
+                      //   'New Task Added!',
+                      //   '${_textController.text}',
+                      // );
                       _textController.clear();
                     }
                   },

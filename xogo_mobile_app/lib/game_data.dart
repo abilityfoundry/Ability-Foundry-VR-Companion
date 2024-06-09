@@ -3,14 +3,19 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
+import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 enum ConnectionTriState {
-  idle, connecting, connected;
+  idle,
+  connecting,
+  connected;
 }
 
 class GameData extends ChangeNotifier {
+  final localNotificationService = LocalNotificationService();
   List<String> _detectedDevices = [];
   String? _selectedDevice;
   List<String> get detectedDevices => _detectedDevices;
@@ -30,24 +35,39 @@ class GameData extends ChangeNotifier {
 
   GameData({
     this.games = const ["Game 1", "Game 2", "Game 3"],
-    this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
+    this.controls = const [
+      ["Jump", "Fire"],
+      ["Stop", "Rain", "Fly"],
+      ["Jump", "Fire", "Crouch"]
+    ],
     this.currentPlaying = "Game 2",
-    this.profiles = const ["Ray", "Chee", "Sara", "Jim", "Mij", "Aras", "Yar", "Eehc"],
+    this.profiles = const [
+      "Ray",
+      "Chee",
+      "Sara",
+      "Jim",
+      "Mij",
+      "Aras",
+      "Yar",
+      "Eehc"
+    ],
     this.currentProfiles = "Ray",
     this.needKeyboard = true,
     this.todoList = const ["Task1", "Task2", "Task3"],
     Map<String, Map<String, String>>? defaultBindings,
     Map<String, Map<String, String>>? currentBindings,
-  })  : this.defaultBindings = defaultBindings ?? {
-          "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
-          "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
-          "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-        },
-        this.currentBindings = currentBindings ?? {
-          "Game 1": {"Jump": "A", "Fire": "D"},
-          "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
-          "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-        } {
+  })  : this.defaultBindings = defaultBindings ??
+            {
+              "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
+              "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
+              "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+            },
+        this.currentBindings = currentBindings ??
+            {
+              "Game 1": {"Jump": "A", "Fire": "D"},
+              "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
+              "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
+            } {
     // Ensure todoList is mutable
     this.todoList = List<String>.from(todoList);
   }
@@ -76,6 +96,18 @@ class GameData extends ChangeNotifier {
 
   void addTodoItem(String item) {
     todoList.add(item);
+    localNotificationService.showLocalNotification(
+      'New Task Added!',
+      item,
+    );
+    notifyListeners();
+  }
+
+  void editingTodoListTask(String item) {
+    localNotificationService.showLocalNotification(
+      'Editing a new task...!',
+      item,
+    );
     notifyListeners();
   }
 
@@ -116,7 +148,8 @@ class GameData extends ChangeNotifier {
 
   void updateKeyBinding(String controlName, String newBinding) {
     if (currentBindings[currentPlaying] != null) {
-      currentBindings[currentPlaying]!.update(controlName, (value) => newBinding,
+      currentBindings[currentPlaying]!.update(
+          controlName, (value) => newBinding,
           ifAbsent: () => newBinding);
       notifyListeners();
     }
@@ -132,7 +165,22 @@ class GameData extends ChangeNotifier {
   }
 
   void updateFromMap(Map<String, dynamic> map) {
-    //if (map.containsKey("MessageType)")&& map['MessageType']
+    if (map.containsKey('MessageType') && map['MessageType'] is String) {
+      var command = map['MessageType'];
+      switch (command) {
+        case 'GameData':
+          updateGameData(map['GameData']);
+        case 'AddTodoListTask':
+          addTodoItem(map['Value']);
+        case 'EditingTodoListTask':
+          editingTodoListTask(map['Value']);
+      }
+    }
+    notifyListeners();
+  }
+
+  void updateGameData(Map<String, dynamic> map) {
+    print(map);
     if (map.containsKey('Games') && map['Games'] is List) {
       List<String> newGames = List<String>.from(map['Games']);
       if (!listEquals(newGames, games)) {
@@ -193,7 +241,8 @@ class GameData extends ChangeNotifier {
       print("todoList key is missing or is not a List.");
     }
 
-    if (map.containsKey('CurrentProfiles') && map['CurrentProfiles'] is String) {
+    if (map.containsKey('CurrentProfiles') &&
+        map['CurrentProfiles'] is String) {
       String newCurrentProfiles = map['CurrentProfiles'];
       if (newCurrentProfiles != currentProfiles) {
         currentProfiles = newCurrentProfiles;
@@ -218,7 +267,5 @@ class GameData extends ChangeNotifier {
     } else {
       print("Controls key is missing or is not a List.");
     }
-
-    notifyListeners();
   }
 }
