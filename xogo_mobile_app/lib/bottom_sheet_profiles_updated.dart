@@ -75,8 +75,8 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
               isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog
-                gameData.currentProfiles = profile; // Update the current profile
-                gameData.notifyListeners(); // Notify that the current profile has changed
+                //gameData.currentProfiles = profile; // Update the current profile
+                //gameData.notifyListeners(); // Notify that the current profile has changed
                 Navigator.pop(context); // Close the bottom sheet
                 widget.tcpClient.sendProfileSwitchCommand(profile);  // Send the TCP command
               },

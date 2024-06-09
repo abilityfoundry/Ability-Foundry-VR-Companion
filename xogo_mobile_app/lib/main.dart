@@ -1,16 +1,23 @@
 import 'dart:async';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/profiles_list_page.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/tcp_client_sample.dart';
+import 'package:xogo_mobile_app/todo_list.dart';
+import 'package:xogo_mobile_app/todo_list_screen.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final localNotificationService = LocalNotificationService();
+await localNotificationService.setup();
   runApp(
     ChangeNotifierProvider(
       create: (context) => GameData(),
@@ -59,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient),
-      Text('data'),
+      TodoListScreen(),
       ProfilesListPage(),
     ];
   }
@@ -97,12 +104,12 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Play',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.info),
-            label: 'Info',
+            icon: Icon(CupertinoIcons.list_bullet ),
+            label: 'To Do',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.account_circle),
-            label: 'Profile',
+            label: 'Profiles',
           ),
         ],
         currentIndex: _selectedIndex,

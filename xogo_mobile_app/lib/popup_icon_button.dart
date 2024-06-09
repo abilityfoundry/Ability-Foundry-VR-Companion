@@ -45,7 +45,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
               child: Text('Confirm'),
               onPressed: () {
                 Navigator.of(context).pop();
-                gameData.updateCurrentGame(selectedGame);  // Update the game
+                //gameData.updateCurrentGame(selectedGame);  // Update the game
                 widget.tcpClient.sendGameSwitchCommand(selectedGame);  // Send TCP message
               },
             ),

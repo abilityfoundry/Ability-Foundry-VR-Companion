@@ -1,11 +1,10 @@
 import 'dart:ffi';
-import 'dart:typed_data'; // Import this for Uint8List
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-
 
 enum ConnectionTriState {
   idle, connecting, connected;
@@ -27,19 +26,19 @@ class GameData extends ChangeNotifier {
   String currentProfiles;
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
+  List<String> todoList;
 
-  // Provide default values directly in the constructor
-  GameData(
-      {this.games = const ["Game 1", "Game 2", "Game 3"], // Default game list
-      this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
-      this.currentPlaying = "Game 2", // Default game currently playing
-      this.profiles = const ["Ray", "Chee", "Sara", "Jim","Mij", "Aras", "Yar", "Eehc"],
-      this.currentProfiles = "Ray",
-      this.needKeyboard = true,
-      Map<String, Map<String, String>>? defaultBindings,
-      Map<String, Map<String, String>>? currentBindings,
-      })
-      : this.defaultBindings = defaultBindings ?? {
+  GameData({
+    this.games = const ["Game 1", "Game 2", "Game 3"],
+    this.controls = const [["Jump", "Fire"], ["Stop", "Rain", "Fly"], ["Jump", "Fire", "Crouch"]],
+    this.currentPlaying = "Game 2",
+    this.profiles = const ["Ray", "Chee", "Sara", "Jim", "Mij", "Aras", "Yar", "Eehc"],
+    this.currentProfiles = "Ray",
+    this.needKeyboard = true,
+    this.todoList = const ["Task1", "Task2", "Task3"],
+    Map<String, Map<String, String>>? defaultBindings,
+    Map<String, Map<String, String>>? currentBindings,
+  })  : this.defaultBindings = defaultBindings ?? {
           "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
           "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
           "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
@@ -48,8 +47,10 @@ class GameData extends ChangeNotifier {
           "Game 1": {"Jump": "A", "Fire": "D"},
           "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
           "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-        };
-
+        } {
+    // Ensure todoList is mutable
+    this.todoList = List<String>.from(todoList);
+  }
 
   void addDevice(String deviceName) {
     if (!_detectedDevices.contains(deviceName)) {
@@ -73,7 +74,22 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
+  void addTodoItem(String item) {
+    todoList.add(item);
+    notifyListeners();
+  }
+
+  void removeTodoItem(int index) {
+    todoList.removeAt(index);
+    notifyListeners();
+  }
+
+  void completeTodoItem(int index) {
+    todoList.removeAt(index);
+    notifyListeners();
+  }
+
+  void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
     notifyListeners();
     if (needKeyboard) {
       showDialog(
@@ -90,7 +106,7 @@ void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
   void updateCurrentGame(String game) {
     if (currentPlaying != game) {
       currentPlaying = game;
-      notifyListeners(); // Ensure this is called to update listeners
+      notifyListeners();
     }
   }
 
@@ -98,83 +114,111 @@ void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
     return currentBindings[currentPlaying];
   }
 
-
   void updateKeyBinding(String controlName, String newBinding) {
     if (currentBindings[currentPlaying] != null) {
       currentBindings[currentPlaying]!.update(controlName, (value) => newBinding,
           ifAbsent: () => newBinding);
-      notifyListeners();  // Notify listeners to rebuild widgets that depend on GameData.
+      notifyListeners();
     }
   }
 
-void updateFromMap(Map<String, dynamic> map) {
-  // Update games list if it exists in the map
-  if (map.containsKey('Games') && map['Games'] is List) {
-    print("updated games");
-    games = List<String>.from(map['Games']);
-    print("I received the following GameData: $games");
-  } else {
-    print("Games key is missing or is not a List.");
+  bool listEquals<T>(List<T>? a, List<T>? b) {
+    if (a == null && b == null) return true;
+    if (a == null || b == null || a.length != b.length) return false;
+    for (int i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
-  if (map.containsKey('NeedKeyboard') && map['NeedKeyboard'] is bool) {
-      print("need keyboard: ${map['NeedKeyboard']}");
-    needKeyboard = map['NeedKeyboard'];
-    print("I received the following keyboard need: $needKeyboard");
-  } else {
-    print("need for keyboard is missing or is not a bool.");
-  }
+  void updateFromMap(Map<String, dynamic> map) {
+    //if (map.containsKey("MessageType)")&& map['MessageType']
+    if (map.containsKey('Games') && map['Games'] is List) {
+      List<String> newGames = List<String>.from(map['Games']);
+      if (!listEquals(newGames, games)) {
+        games = newGames;
+        print("Updated games with GameData: $games");
+      } else {
+        print("Game list didn't change");
+      }
+    } else {
+      print("Games key is missing or is not a List.");
+    }
 
-  // Update current playing game if it exists in the map
-  if (map.containsKey('CurrentPlaying') && map['CurrentPlaying'] is String) {
-    print("updated CurrentPlaying");
-    currentPlaying = map['CurrentPlaying'];
-  } else {
-    print("CurrentPlaying key is missing or is not a String.");
-  }
+    if (map.containsKey('NeedKeyboard') && map['NeedKeyboard'] is bool) {
+      bool newNeedKeyboard = map['NeedKeyboard'];
+      if (newNeedKeyboard != needKeyboard) {
+        needKeyboard = newNeedKeyboard;
+        print("Updated keyboard need: $needKeyboard");
+      } else {
+        print("Keyboard need didn't change");
+      }
+    } else {
+      print("Need for keyboard is missing or is not a bool.");
+    }
 
-  // Update profiles list if it exists in the map
-  if (map.containsKey('Profiles') && map['Profiles'] is List) {
-    print("updated Profiles");
-    profiles = List<String>.from(map['Profiles']);
-  } else {
-    print("Profiles key is missing or is not a List.");
-  }
+    if (map.containsKey('CurrentPlaying') && map['CurrentPlaying'] is String) {
+      String newCurrentPlaying = map['CurrentPlaying'];
+      if (newCurrentPlaying != currentPlaying) {
+        currentPlaying = newCurrentPlaying;
+        print("Updated current playing game: $currentPlaying");
+      } else {
+        print("Current playing game didn't change");
+      }
+    } else {
+      print("CurrentPlaying key is missing or is not a String.");
+    }
 
-  // Update current profile if it exists in the map
-  if (map.containsKey('CurrentProfiles') && map['CurrentProfiles'] is String) {
-    print("updated CurrentProfiles");
-    currentProfiles = map['CurrentProfiles'];
-  } else {
-    print("CurrentProfiles key is missing or is not a String.");
-  }
+    if (map.containsKey('Profiles') && map['Profiles'] is List) {
+      List<String> newProfiles = List<String>.from(map['Profiles']);
+      if (!listEquals(newProfiles, profiles)) {
+        profiles = newProfiles;
+        print("Updated profiles: $profiles");
+      } else {
+        print("Profiles list didn't change");
+      }
+    } else {
+      print("Profiles key is missing or is not a List.");
+    }
 
-    // Update controls if it exists in the map
+    if (map.containsKey('TodoList') && map['TodoList'] is List) {
+      List<String> newTodoList = List<String>.from(map['TodoList']);
+      if (!listEquals(newTodoList, todoList)) {
+        todoList = newTodoList;
+        print("Updated todoList: $todoList");
+      } else {
+        print("todoList list didn't change");
+      }
+    } else {
+      print("todoList key is missing or is not a List.");
+    }
+
+    if (map.containsKey('CurrentProfiles') && map['CurrentProfiles'] is String) {
+      String newCurrentProfiles = map['CurrentProfiles'];
+      if (newCurrentProfiles != currentProfiles) {
+        currentProfiles = newCurrentProfiles;
+        print("Updated current profile: $currentProfiles");
+      } else {
+        print("Current profile didn't change");
+      }
+    } else {
+      print("CurrentProfiles key is missing or is not a String.");
+    }
+
     if (map.containsKey('Controls') && map['Controls'] is List) {
-      print("updated Controls");
-      controls = (map['Controls'] as List)
+      List<List<String>> newControls = (map['Controls'] as List)
           .map<List<String>>((control) => List<String>.from(control['Keys']))
           .toList();
+      if (!listEquals(newControls, controls)) {
+        controls = newControls;
+        print("Updated controls: $controls");
+      } else {
+        print("Controls didn't change");
+      }
     } else {
       print("Controls key is missing or is not a List.");
     }
 
-  // // Optionally update bindings if they are included in the message
-  // if (map.containsKey('DefaultBindings') && map['DefaultBindings'] is Map) {
-  //   defaultBindings = map['DefaultBindings'].map<String, Map<String, String>>(
-  //       (key, value) => MapEntry(key, Map<String, String>.from(value)));
-  // } else {
-  //   print("DefaultBindings key is missing or is not a Map.");
-  // }
-
-  // if (map.containsKey('CurrentBindings') && map['CurrentBindings'] is Map) {
-  //   currentBindings = map['CurrentBindings'].map<String, Map<String, String>>(
-  //       (key, value) => MapEntry(key, Map<String, String>.from(value)));
-  // } else {
-  //   print("CurrentBindings key is missing or is not a Map.");
-  // }
-
-  notifyListeners(); // Notifies all listening widgets to rebuild.
-}
-
+    notifyListeners();
+  }
 }

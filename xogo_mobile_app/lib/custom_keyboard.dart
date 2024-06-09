@@ -1,7 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class CustomKeyboard extends StatefulWidget {
@@ -35,33 +33,48 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoAlertDialog(
-      title: Text('Custom Keyboard'),
-      content: Padding(
-        padding: const EdgeInsets.only(top: 8.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: GestureDetector(
+        onTap: () {
+          Navigator.of(context).pop();
+        },
+        child: Stack(
           children: [
-            CupertinoTextField(
-              controller: _controller,
-              focusNode: _focusNode,
-              onChanged: (value) {
-                print("keyboard input: $value");
-                widget.tcpClient.sendKeyboardInput(value);
-              },
-              placeholder: 'Enter Text',
+            Container(
+              color: Colors.transparent,
+            ),
+            Positioned(
+              bottom: 0, // Position right above the keyboard
+              left: 20,
+              right: 20,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10.0),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 10.0,
+                      spreadRadius: 5.0,
+                    ),
+                  ],
+                ),
+                child: CupertinoTextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  onChanged: (value) {
+                    print("keyboard input: $value");
+                    widget.tcpClient.sendKeyboardInput(value);
+                  },
+                  placeholder: 'Enter Text',
+                ),
+              ),
             ),
           ],
         ),
       ),
-      actions: [
-        CupertinoDialogAction(
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-          child: Text('Close'),
-        ),
-      ],
     );
   }
 }
