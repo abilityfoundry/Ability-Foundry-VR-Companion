@@ -46,19 +46,19 @@
 # Phase 2
 
 ## Week 1: Sync Profiles Through the Cloud
-- [ ] Login/sign-up accounts. Store and sync data on the cloud.
-- [ ] Integrate cloud database for storing and managing user and patient profiles.
+- [ ] ~~Login/sign-up accounts. Store and sync data on the cloud.~~
+- [ ] ~~Integrate cloud database for storing and managing user and patient profiles.~~
 
 ## Week 2: Which Device to Connect
-- [ ] Give a list of devices that are connected to the same network, and pick which one to connect.
-- [ ] Add UI for this feature.
+- [x] Give a list of devices that are connected to the same network, and pick which one to connect.
+- [x] Add UI for this feature.
 
 ## Week 3: Auto-update UI and Buttons (need to work with Chee)
 - [X] The UI for game selections or the keybindings on the mobile app will automatically change based on updates in the game.
 
 ## Week 4: Assistive and Communication Technology (need to work with Chee)
-- [ ] Receive messages/requests sent from the headset.
-- [ ] Display as a notification on the phone.
+- [x] Receive messages/requests sent from the headset.
+- [x] Display as a notification on the phone.
 
 ## Week 5: Cross-Platform Development
 - [ ] Use Flutter to create a cross-platform version of the app for Android.
