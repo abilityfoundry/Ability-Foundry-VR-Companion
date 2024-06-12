@@ -17,7 +17,7 @@ import 'package:xogo_mobile_app/top_app_bar.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final localNotificationService = LocalNotificationService();
-await localNotificationService.setup();
+  await localNotificationService.setup();
   runApp(
     ChangeNotifierProvider(
       create: (context) => GameData(),
@@ -59,9 +59,10 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _gameData = Provider.of<GameData>(context, listen: false);
     _tcpClient = TcpClientHelper(
-      (data, _) {
+      (data, context) {
         _gameData.updateFromMap(data);
-      }
+      },
+      _gameData,
     );
     _widgetOptions = [
       DeviceScreen(onItemTapped: onItemTapped, tcpClient: _tcpClient),
@@ -104,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Play',
           ),
           BottomNavigationBarItem(
-            icon: Icon(CupertinoIcons.list_bullet ),
+            icon: Icon(CupertinoIcons.list_bullet),
             label: 'To Do',
           ),
           BottomNavigationBarItem(

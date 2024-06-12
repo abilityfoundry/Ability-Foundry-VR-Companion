@@ -2,22 +2,28 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/src/widgets/framework.dart';
-import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 class TcpClientHelper {
-  static const int defaultPort = 8052
-  ;
+  static const int defaultPort = 8052;
+  static const int maxReconnectCount = 5;
+  static const int reconnectDelay = 5; // Delay in seconds before attempting to reconnect
 
   Socket? _socket;
   final _decoder = Utf8Decoder();
   final Function(Map<String, dynamic>, BuildContext) onDataReceived;
+  bool _isReconnecting = false;
+  String? _address;
+  int _port = defaultPort;
+  BuildContext? _context;
+  GameData gameData;
 
-  static const int maxReconnectCount = 5;
-
-  TcpClientHelper(this.onDataReceived);
+  TcpClientHelper(this.onDataReceived, this.gameData);
 
   Future<void>? connect(String address, BuildContext context, {int port = defaultPort}) {
+    _address = address;
+    _port = port;
+    _context = context;
     if (_socket != null) {
       var socket = _socket!;
       if (socket.remoteAddress.address != address) {
@@ -31,27 +37,30 @@ class TcpClientHelper {
   }
 
   Future<void> _connect(String address, int port, BuildContext context) async {
-    // TODO: thread safety lock on _socket
-    tryConnect() {
+    Future<Socket> tryConnect() async {
       SocketException? error;
+      gameData.updateConnectStatus(ConnectionTriState.connecting);
       // try to connect to a socket with retries on socket errors.
       for (int reconnectCount = 0; reconnectCount < maxReconnectCount; reconnectCount++) {
         try {
-          return Socket.connect(address, port);
+          return await Socket.connect(address, port);
         } on SocketException catch (e) {
           print("Retry on failure to connect to socket because $e. ");
           error = e;
+          await Future.delayed(Duration(seconds: reconnectDelay));
         } catch (e) {
           print("Unexpected error $e");
           rethrow;
         }
       }
+      gameData.updateConnectStatus(ConnectionTriState.idle);
       throw Exception("Connection cannot be established because $error");
     }
 
     var socket = await tryConnect();
     print("My socket: ${socket.address}/${socket.port}");
     print('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
+    gameData.updateConnectStatus(ConnectionTriState.connected);
 
     socket.listen((data) => dataHandler(data, context),
         onError: errorHandler, onDone: doneHandler, cancelOnError: false);
@@ -68,13 +77,43 @@ class TcpClientHelper {
     }
   }
 
-  void errorHandler(error, StackTrace trace) {
+  void errorHandler(error) {
     print("Error: $error");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+    attemptReconnect();
   }
 
   void doneHandler() {
-    _socket?.destroy();
     print("Connection has terminated.");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+    attemptReconnect();
+  }
+
+  void attemptReconnect() async {
+    if (_isReconnecting || _address == null || _context == null) return;
+    _isReconnecting = true;
+
+    print("Attempting to reconnect...");
+    _socket?.destroy();
+    _socket = null;
+    gameData.updateConnectStatus(ConnectionTriState.connecting);
+
+    for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
+      try {
+        await _connect(_address!, _port, _context!);
+        print("Reconnected successfully.");
+        gameData.updateConnectStatus(ConnectionTriState.connected);
+        _isReconnecting = false;
+        return;
+      } catch (e) {
+        print("Reconnection attempt $attempt failed: $e");
+        await Future.delayed(Duration(seconds: reconnectDelay));
+      }
+    }
+
+    print("Failed to reconnect after $maxReconnectCount attempts.");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+    _isReconnecting = false;
   }
 
   void send(String message) {
@@ -96,8 +135,7 @@ class TcpClientHelper {
   }
 
   void sendProfileSwitchCommand(String profileName) {
-    String json =
-        jsonEncode({"command": "switch_profile", "profile_name": profileName});
+    String json = jsonEncode({"command": "switch_profile", "profile_name": profileName});
     send(json);
   }
 
@@ -112,8 +150,7 @@ class TcpClientHelper {
   }
 
   void sendProfileCreateCommand(String profileName) {
-    String json =
-        jsonEncode({"command": "create_profile", "profile_name": profileName});
+    String json = jsonEncode({"command": "create_profile", "profile_name": profileName});
     send(json);
   }
 

@@ -268,4 +268,8 @@ class GameData extends ChangeNotifier {
       print("Controls key is missing or is not a List.");
     }
   }
+    void updateConnectStatus(ConnectionTriState status) {
+    connectStatus = status;
+    notifyListeners();
+  }
 }

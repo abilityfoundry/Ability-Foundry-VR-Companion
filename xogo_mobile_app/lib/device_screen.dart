@@ -56,7 +56,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Connected: ${gameData.selectedDevice ?? 'None'}',
+                    Text('Connection Status: ${_getConnectionStatusText(gameData.connectStatus)}',
                       style: TextStyle(
                         fontWeight: FontWeight.bold, fontSize: 20)),
                     Text(gameData.currentPlaying,  // current playing game's name 
@@ -122,6 +122,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
         ),
       ],
     );
+  }
+
+  String _getConnectionStatusText(ConnectionTriState status) {
+    switch (status) {
+      case ConnectionTriState.idle:
+        return 'Idle';
+      case ConnectionTriState.connecting:
+        return 'Connecting';
+      case ConnectionTriState.connected:
+        return 'Connected';
+      default:
+        return 'Unknown';
+    }
   }
 }
 
