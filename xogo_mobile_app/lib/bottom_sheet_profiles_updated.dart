@@ -90,9 +90,10 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        Text(gameData.currentProfile),
         CupertinoButton(
           child: const Icon(CupertinoIcons.person_2_alt, color: Colors.black,),
           onPressed: () => showCupertinoModalPopup<void>(
@@ -138,7 +139,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
             },
           ),
         ),
-        Text(gameData.currentProfiles) // Display the currently selected profile
+         // Display the currently selected profile
       ],
     );
   }
@@ -151,7 +152,7 @@ Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameD
       padding: EdgeInsets.zero, // Remove padding from ListView
       itemCount: filteredProfiles.length,
       itemBuilder: (context, index) {
-        bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfiles;
+        bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfile;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: CupertinoButton(

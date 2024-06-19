@@ -35,7 +35,7 @@ class TodoListScreen extends StatelessWidget {
                     if (_textController.text.isNotEmpty) {
                       Provider.of<GameData>(context, listen: false)
                           .addTodoItem(_textController.text);
-                      
+
                       // final localNotificationService =
                       //     LocalNotificationService();
                       // localNotificationService.showLocalNotification(
@@ -50,7 +50,27 @@ class TodoListScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: TodoList(),
+            child: Stack(
+              children: [
+                TodoList(),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: ElevatedButton(
+                      onPressed: () => {},
+                      child: Text('Customize AAC Selection'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey.shade300,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
         ],
       ),

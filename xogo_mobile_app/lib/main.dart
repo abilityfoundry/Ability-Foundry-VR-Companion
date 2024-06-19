@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen.dart';
+import 'package:xogo_mobile_app/device_screen_updated.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/profiles_list_page.dart';
@@ -65,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _gameData,
     );
     _widgetOptions = [
-      DeviceScreen(onItemTapped: onItemTapped, tcpClient: _tcpClient),
+      DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient),
       TodoListScreen(),
       ProfilesListPage(),
@@ -106,7 +107,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           BottomNavigationBarItem(
             icon: Icon(CupertinoIcons.list_bullet),
-            label: 'To Do',
+            label: 'AAC',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.account_circle),

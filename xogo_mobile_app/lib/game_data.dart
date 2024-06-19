@@ -28,7 +28,7 @@ class GameData extends ChangeNotifier {
   List<List<String>> controls;
   String currentPlaying;
   List<String> profiles;
-  String currentProfiles;
+  String currentProfile;
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
   List<String> todoList;
@@ -51,7 +51,7 @@ class GameData extends ChangeNotifier {
       "Yar",
       "Eehc"
     ],
-    this.currentProfiles = "Ray",
+    this.currentProfile = "Ray",
     this.needKeyboard = true,
     this.todoList = const ["Task1", "Task2", "Task3"],
     Map<String, Map<String, String>>? defaultBindings,
@@ -84,7 +84,8 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectDevice(String deviceName) {
+  void selectDevice(String deviceName, TcpClientHelper tcpClient, BuildContext context) {
+    tcpClient.connect(deviceName, context);
     _selectedDevice = deviceName;
     notifyListeners();
   }
@@ -94,6 +95,10 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
+  void selectProfile(String profile) {
+    currentProfile = profile;
+    notifyListeners();
+  }
   void addTodoItem(String item) {
     todoList.add(item);
     localNotificationService.showLocalNotification(
@@ -244,9 +249,9 @@ class GameData extends ChangeNotifier {
     if (map.containsKey('CurrentProfiles') &&
         map['CurrentProfiles'] is String) {
       String newCurrentProfiles = map['CurrentProfiles'];
-      if (newCurrentProfiles != currentProfiles) {
-        currentProfiles = newCurrentProfiles;
-        print("Updated current profile: $currentProfiles");
+      if (newCurrentProfiles != currentProfile) {
+        currentProfile = newCurrentProfiles;
+        print("Updated current profile: $currentProfile");
       } else {
         print("Current profile didn't change");
       }
