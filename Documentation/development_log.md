@@ -46,8 +46,8 @@
 # Phase 2
 
 ## Week 1: Sync Profiles Through the Cloud
-- [ ] ~~Login/sign-up accounts. Store and sync data on the cloud.~~
-- [ ] ~~Integrate cloud database for storing and managing user and patient profiles.~~
+- [x] Login/sign-up accounts. Store and sync data on the cloud.
+- [x] Integrate cloud database for storing and managing user and patient profiles.
 
 ## Week 2: Which Device to Connect
 - [x] Give a list of devices that are connected to the same network, and pick which one to connect.
@@ -61,9 +61,9 @@
 - [x] Display as a notification on the phone.
 
 ## Week 5: Cross-Platform Development
-- [ ] Use Flutter to create a cross-platform version of the app for Android.
-- [ ] Ensure feature parity and seamless user experience across both iOS and Android.
+- [x] Use Flutter to create a cross-platform version of the app for Android.
+- [x] Ensure feature parity and seamless user experience across both iOS and Android.
   - Expected deliverables: Android version of the app, cross-platform testing.
 
 ## Week 6: Casting Optimization
-- [ ] Handle reconnect issues, lag, authentication, etc.
+- [x] Handle reconnect issues, lag, authentication, etc.
