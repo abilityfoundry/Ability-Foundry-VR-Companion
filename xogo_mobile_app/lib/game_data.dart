@@ -32,6 +32,9 @@ class GameData extends ChangeNotifier {
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
   List<String> todoList;
+    List<String> _completedTodoList = [];
+
+  List<String> get completedTodoList => _completedTodoList;
 
   GameData({
     this.games = const ["Game 1", "Game 2", "Game 3"],
@@ -53,7 +56,7 @@ class GameData extends ChangeNotifier {
     ],
     this.currentProfile = "Ray",
     this.needKeyboard = true,
-    this.todoList = const ["Task1", "Task2", "Task3"],
+    this.todoList = const ["Task1", "Task2", "Task3", "Task4"],
     Map<String, Map<String, String>>? defaultBindings,
     Map<String, Map<String, String>>? currentBindings,
   })  : this.defaultBindings = defaultBindings ??
@@ -90,6 +93,17 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
+
+  void completeTodoItem(int index) {
+    final completedTask = todoList.removeAt(index);
+    _completedTodoList.add(completedTask);
+    notifyListeners();
+  }
+
+  void removeCompletedTodoItem(int index) {
+    _completedTodoList.removeAt(index);
+    notifyListeners();
+  }
   void clearSelectedDevice() {
     _selectedDevice = null;
     notifyListeners();
@@ -121,10 +135,6 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void completeTodoItem(int index) {
-    todoList.removeAt(index);
-    notifyListeners();
-  }
 
   void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
     notifyListeners();

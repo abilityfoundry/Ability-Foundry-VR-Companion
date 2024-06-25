@@ -1,7 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
+import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/auth_page.dart';
 
 class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const TopAppBar({super.key});
+  const TopAppBar({super.key,required this.onItemTapped,});
+    final Function(int) onItemTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -11,9 +15,18 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
         'assets/images/xogo-logo.png',
         width: 70,
       ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.person),
+          onPressed: () => onItemTapped(3),
+          
+        )
+      ],
+      automaticallyImplyLeading: false,
     );
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight); // default AppBar height
+  Size get preferredSize =>
+      const Size.fromHeight(kToolbarHeight); // default AppBar height
 }

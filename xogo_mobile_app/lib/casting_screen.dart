@@ -10,43 +10,73 @@ import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/udp_image_stream.dart';
 
-
 class CastingScreen extends StatelessWidget {
   const CastingScreen({super.key, required this.tcpClient});
-  final TcpClientHelper tcpClient; 
+  final TcpClientHelper tcpClient;
 
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
-    return  Column(
+    return Column(
       children: [
-         Row(
+        Row(
+          children: [
+            const SizedBox(
+              width: 20,
+            ),
+            CircleAvatar(
+              radius: 20,
+              backgroundColor: Colors.grey.shade300,
+              child: Icon(Icons.person, color: Colors.white),
+            ),
+            SizedBox(width: 10),
+            Text(
+              'Current Profile:  ',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            BottomSheetProfilesUpdated(tcpClient: tcpClient),
+          ],
+        ),
+        Row(
           children: [
             const SizedBox(
               width: 20,
             ),
             Text("Playing:  " + gameData.currentPlaying),
             const Spacer(), // This widget will push the IconButton to the far right
-            PopupIconButton(tcpClient: tcpClient,),
+            PopupIconButton(
+              tcpClient: tcpClient,
+            ),
           ],
         ),
-        const UDPImageStream(),
-        //UnityRenderStreamWidget(signalingServerUrl: 'ws://10.0.0.210'),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
+        Stack(
           children: [
-            BottomSheetSaveUpdated(tcpClient: tcpClient,),
-            BottomSheetMenu(tcpClient: tcpClient,),
-            KeyboardIconButton(tcpClient: tcpClient,),
-            BottomSheetProfilesUpdated(tcpClient: tcpClient,)
+            const UDPImageStream(),
+            Positioned(
+              top: 10,
+              left: 10,
+              child: BottomSheetMenu(
+                tcpClient: tcpClient,
+              ),
+            ),
+            Positioned(
+              top: 10,
+              right: 10,
+              child: KeyboardIconButton(
+                tcpClient: tcpClient,
+              ),
+            ),
           ],
         ),
         SizedBox(
           height: 50,
         ),
-        //GameControlArea(tcpClient: tcpClient,),
-        GameControlAreaUpdated(tcpClient: tcpClient,),
+        GameControlAreaUpdated(
+          tcpClient: tcpClient,
+        ),
       ],
     );
   }

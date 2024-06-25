@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/complete_todo_list.dart';
+import 'package:xogo_mobile_app/customize_aac_selection_overlay.dart';
+import 'package:xogo_mobile_app/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/todo_list.dart';
 
 class TodoListScreen extends StatelessWidget {
-  const TodoListScreen({super.key});
+  TodoListScreen({super.key});
+  final FirestoreService firestoreService = FirestoreService();
 
   @override
   Widget build(BuildContext context) {
@@ -35,13 +39,7 @@ class TodoListScreen extends StatelessWidget {
                     if (_textController.text.isNotEmpty) {
                       Provider.of<GameData>(context, listen: false)
                           .addTodoItem(_textController.text);
-
-                      // final localNotificationService =
-                      //     LocalNotificationService();
-                      // localNotificationService.showLocalNotification(
-                      //   'New Task Added!',
-                      //   '${_textController.text}',
-                      // );
+                      firestoreService.addTask(_textController.text);
                       _textController.clear();
                     }
                   },
@@ -52,13 +50,19 @@ class TodoListScreen extends StatelessWidget {
           Expanded(
             child: Stack(
               children: [
-                TodoList(),
+                Column(
+                  children: [
+                    Expanded(child: TodoList()),
+                    Divider(thickness: 2, height: 40),
+                    Expanded(child: CompletedTodoList()),
+                  ],
+                ),
                 Align(
                   alignment: Alignment.bottomCenter,
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: ElevatedButton(
-                      onPressed: () => {},
+                      onPressed: () => _showCustomizeAACSelection(context),
                       child: Text('Customize AAC Selection'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.grey.shade300,
@@ -75,5 +79,14 @@ class TodoListScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _showCustomizeAACSelection(BuildContext context) {
+    OverlayEntry? overlayEntry;
+    overlayEntry = OverlayEntry(
+      builder: (context) => CustomizeAACSelectionOverlay(overlayEntry: overlayEntry!),
+    );
+
+    Overlay.of(context)!.insert(overlayEntry);
   }
 }

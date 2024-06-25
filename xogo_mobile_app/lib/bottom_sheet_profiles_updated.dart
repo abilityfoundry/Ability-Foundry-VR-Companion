@@ -1,13 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
-import 'package:xogo_mobile_app/tcp_client_helper.dart';  // Import the TCP client
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class BottomSheetProfilesUpdated extends StatefulWidget {
-  final TcpClientHelper tcpClient;  // Add tcpClient as a parameter
+  final TcpClientHelper tcpClient;
+  
 
-  const BottomSheetProfilesUpdated({super.key, required this.tcpClient});
+ BottomSheetProfilesUpdated({super.key, required this.tcpClient});
 
   @override
   State<BottomSheetProfilesUpdated> createState() => _BottomSheetProfilesState();
@@ -15,9 +17,14 @@ class BottomSheetProfilesUpdated extends StatefulWidget {
 
 class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   final TextEditingController _searchController = TextEditingController();
+  final FirestoreService _firestoreService =  FirestoreService();
+  
   List<String> profiles = [];
   List<String> filteredProfiles = [];
   bool isAscending = true;
+  OverlayEntry? _overlayEntry;
+  bool _isDarkMode = false;
+  String _colorBlindOption = 'Normal';
 
   @override
   void initState() {
@@ -56,6 +63,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   }
 
   void _confirmProfileChange(BuildContext context, GameData gameData, String profile) {
+    _removeOverlay();
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
@@ -68,6 +76,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
               isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog only
+                //_showProfileDetails(context, profile);
               },
             ),
             CupertinoDialogAction(
@@ -75,10 +84,272 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
               isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog
-                //gameData.currentProfiles = profile; // Update the current profile
-                //gameData.notifyListeners(); // Notify that the current profile has changed
                 Navigator.pop(context); // Close the bottom sheet
                 widget.tcpClient.sendProfileSwitchCommand(profile);  // Send the TCP command
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _createNewProfile() {
+    showCupertinoDialog(
+      context: context,
+      builder: (BuildContext context) {
+        final TextEditingController _newProfileController = TextEditingController();
+        return CupertinoAlertDialog(
+          title: Text('Create New Profile'),
+          content: Column(
+            children: [
+              CupertinoTextField(
+                controller: _newProfileController,
+                placeholder: 'Enter profile name',
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            CupertinoDialogAction(
+              child: Text('Cancel'),
+              isDestructiveAction: true,
+              onPressed: () {
+                Navigator.of(context).pop();  // Close the dialog
+              },
+            ),
+            CupertinoDialogAction(
+              child: Text('Create'),
+              isDefaultAction: true,
+              onPressed: () {
+                if (_newProfileController.text.isNotEmpty) {
+                  setState(() {
+                    profiles.add(_newProfileController.text);
+                    filteredProfiles.add(_newProfileController.text);
+                    
+                  });
+                  _firestoreService.addProfile(_newProfileController.text);
+                  Navigator.of(context).pop();  // Close the dialog
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  OverlayEntry _createOverlayEntry(BuildContext context, String profile) {
+    return OverlayEntry(
+      builder: (context) => GestureDetector(
+        onTap: _removeOverlay,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          color: Color.fromARGB(180, 0, 0, 0),
+          child: Center(
+            child: StatefulBuilder(
+              builder: (BuildContext context, StateSetter setModalState) {
+                return Material(
+                  elevation: 8.0,
+                  borderRadius: BorderRadius.circular(12),
+                  child: CupertinoPopupSurface(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text('Profile Name: $profile', style: TextStyle(fontSize: 18)),
+                        ),
+                        _buildDarkModeSwitch(setModalState),
+                        _buildColorBlindSegmentedControl(setModalState),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _buildButton(
+                                context: context,
+                                text: 'Save',
+                                onPressed: () {
+                                  _removeOverlay();
+                                  _showOverrideConfirmDialog(context);
+                                },
+                              ),
+                              _buildButton(
+                                context: context,
+                                text: 'Recalibrate',
+                                onPressed: () {
+                                  _removeOverlay();
+                                  _showRecalibrateConfirmDialog(context);
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDarkModeSwitch(StateSetter setModalState) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text('Dark Mode', style: TextStyle(fontSize: 16)),
+          CupertinoSwitch(
+            value: _isDarkMode,
+            onChanged: (bool value) {
+              setModalState(() {
+                _isDarkMode = value;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildColorBlindSegmentedControl(StateSetter setModalState) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Color Blind Mode', style: TextStyle(fontSize: 16)),
+          CupertinoSegmentedControl<String>(
+            children: {
+              'Normal': Padding(padding: const EdgeInsets.all(8.0), child: Text('Normal')),
+              'Protanopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Protanopia')),
+              'Deuteranopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Deuteranopia')),
+              'Tritanopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Tritanopia')),
+            },
+            groupValue: _colorBlindOption,
+            onValueChanged: (String value) {
+              setModalState(() {
+                _colorBlindOption = value;
+              });
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showProfileDetails(BuildContext context, String profile) {
+    _overlayEntry = _createOverlayEntry(context, profile);
+    Overlay.of(context)!.insert(_overlayEntry!);
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  Widget _buildButton({required BuildContext context, required String text, required VoidCallback onPressed}) {
+    return CupertinoButton(
+      color: CupertinoColors.activeBlue,
+      child: Text(text),
+      onPressed: onPressed,
+    );
+  }
+
+  void _showOverrideConfirmDialog(BuildContext context) {
+    showCupertinoDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return CupertinoAlertDialog(
+          title: const Text("Confirm Override"),
+          content: const Text("Are you sure you want to override the current profile?"),
+          actions: <Widget>[
+            CupertinoDialogAction(
+              child: const Text('Cancel'),
+              isDestructiveAction: true,
+              onPressed: () {
+                Navigator.of(context).pop();
+                _showProfileDetails(context, 'Profile');
+              },
+            ),
+            CupertinoDialogAction(
+              child: const Text('Yes'),
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+                // Send a command to override the profile
+                widget.tcpClient.sendOverrideProfileCommand();
+                // Optionally show a Cupertino-style snackbar equivalent
+                showCupertinoDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return CupertinoAlertDialog(
+                      title: Text('Profile overridden successfully.'),
+                      actions: [
+                        CupertinoDialogAction(
+                          child: Text('OK'),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            _showProfileDetails(context, 'Profile');
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showRecalibrateConfirmDialog(BuildContext context) {
+    showCupertinoDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return CupertinoAlertDialog(
+          title: const Text("Confirm Recalibrate"),
+          content: const Text("Are you sure you want to start recalibration?"),
+          actions: <Widget>[
+            CupertinoDialogAction(
+              child: const Text('Cancel'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                _showProfileDetails(context, 'Profile');
+              },
+              isDestructiveAction: true,
+            ),
+            CupertinoDialogAction(
+              child: const Text('Yes'),
+              isDefaultAction: true,
+              onPressed: () {
+                Navigator.of(context).pop(); // Close the dialog
+                // Send a command to override the profile
+                widget.tcpClient.sendRecalibrateCommand();
+                // Optionally show a Cupertino-style snackbar equivalent
+                showCupertinoDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return CupertinoAlertDialog(
+                      title: Text('Recalibrated successfully.'),
+                      actions: [
+                        CupertinoDialogAction(
+                          child: Text('OK'),
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            _showProfileDetails(context, 'Profile');
+                          },
+                        ),
+                      ],
+                    );
+                  },
+                );
               },
             ),
           ],
@@ -95,13 +366,13 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
       children: [
         Text(gameData.currentProfile),
         CupertinoButton(
-          child: const Icon(CupertinoIcons.person_2_alt, color: Colors.black,),
+          child: const Icon(Icons.switch_account, color: Colors.black,),
           onPressed: () => showCupertinoModalPopup<void>(
             context: context,
             builder: (BuildContext context) {
               return StatefulBuilder(
                 builder: (BuildContext context, StateSetter setModalState) {
-                  return Container(
+                  return Container( 
                     height: MediaQuery.of(context).size.height * 0.5,
                     color: CupertinoColors.systemBackground.resolveFrom(context),
                     child: Column(
@@ -139,41 +410,69 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
             },
           ),
         ),
-         // Display the currently selected profile
       ],
     );
   }
 
-Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {
-  return Container(
-    color: const Color.fromARGB(255, 225, 245, 254),
-    child: ListView.builder(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero, // Remove padding from ListView
-      itemCount: filteredProfiles.length,
-      itemBuilder: (context, index) {
-        bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfile;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: CupertinoButton(
-            color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
-            disabledColor: CupertinoColors.systemGrey4,
-            pressedOpacity: 0.8,
-            borderRadius: BorderRadius.circular(8.0),
-            onPressed: isCurrentProfile
-                ? null
-                : () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
-            child: Text(
-              filteredProfiles[index],
-              style: TextStyle(
-                color: CupertinoColors.white,
-              ),
+  Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {
+    return Container(
+      color: const Color.fromARGB(255, 225, 245, 254),
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              shrinkWrap: true,
+              padding: EdgeInsets.zero, // Remove padding from ListView
+              itemCount: filteredProfiles.length,
+              itemBuilder: (context, index) {
+                bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfile;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CupertinoButton(
+                          color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
+                          disabledColor: CupertinoColors.systemGrey4,
+                          pressedOpacity: 0.8,
+                          borderRadius: BorderRadius.circular(8.0),
+                          onPressed: isCurrentProfile
+                              ? null
+                              : () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
+                          child: Text(
+                            filteredProfiles[index],
+                            style: TextStyle(
+                              color: CupertinoColors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                      CupertinoButton(
+                        color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
+                        disabledColor: CupertinoColors.systemGrey4,
+                        pressedOpacity: 0.8,
+                        borderRadius: BorderRadius.circular(8.0),
+                        padding: EdgeInsets.symmetric(horizontal: 8.0),
+                        onPressed: () => _showProfileDetails(context, filteredProfiles[index]),
+                        child: Icon(CupertinoIcons.settings, color: CupertinoColors.white),
+                      ),
+                    ],
+                  ),
+                );
+              },
             ),
           ),
-        );
-      },
-    ),
-  );
-}
-
+          Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: CupertinoButton(
+              borderRadius: BorderRadius.circular(8.0),
+              onPressed: _createNewProfile,
+              child: Text('Create New Profile', style: TextStyle(color: Colors.black),),
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

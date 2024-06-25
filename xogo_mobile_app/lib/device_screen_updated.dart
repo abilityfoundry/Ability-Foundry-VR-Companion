@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
+import 'package:xogo_mobile_app/device_seletion_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/todo_list.dart';
@@ -54,18 +55,18 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
         _buildStyledContainer(
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: Colors.grey.shade300,
-                child: Icon(Icons.person, color: Colors.white),
-              ),
-              SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.grey.shade300,
+                          child: Icon(Icons.person, color: Colors.white),
+                        ),
+                        SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Device: ${gameData.selectedDevice} (${_getConnectionStatusText(gameData.connectStatus)})',
@@ -82,13 +83,20 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
                           height: 10,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _getConnectionStatusColor(gameData.connectStatus),
+                            color: _getConnectionStatusColor(
+                                gameData.connectStatus),
                           ),
                         ),
                         IconButton(
                           icon: Icon(Icons.chevron_right, size: 24),
                           onPressed: () {
-                            _pageController.jumpToPage(1);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DeviceSelectionScreen(
+                                    tcpClient: widget.tcpClient),
+                              ),
+                            );
                           },
                         ),
                       ],
@@ -150,7 +158,6 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
                   ),
                 ),
                 TodoList(),
-                
               ],
             ),
           ),
@@ -161,7 +168,8 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Settings: TBD', style: TextStyle(color: Colors.black)),
+                Text('(TBD) User settings，control button',
+                    style: TextStyle(color: Colors.black)),
                 IconButton(
                   icon: Icon(Icons.settings),
                   onPressed: () {
@@ -210,8 +218,8 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
         const SizedBox(height: 10),
         const Align(
           alignment: Alignment.centerLeft,
-          child: Text('Detected device: ',
-              style: TextStyle(color: Colors.black)),
+          child:
+              Text('Detected device: ', style: TextStyle(color: Colors.black)),
         ),
         Expanded(
           child: ListView.builder(
@@ -265,21 +273,25 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
   }
 
   Widget _buildStyledContainer({required Widget child}) {
-    return Container(
-      padding: EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.5),
-            spreadRadius: 2,
-            blurRadius: 5,
-            offset: Offset(0, 3),
-          ),
-        ],
+    return Padding(
+      padding: EdgeInsets.all(10.0), // Add padding around the container
+      child: Container(
+        padding: EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.5),
+              spreadRadius: 2,
+              blurRadius: 5,
+              offset: Offset(0, 3),
+            ),
+          ],
+          border: Border.all(color: Colors.black), // Added black outline
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 }
