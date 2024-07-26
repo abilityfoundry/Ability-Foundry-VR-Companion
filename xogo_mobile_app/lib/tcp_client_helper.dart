@@ -2,16 +2,18 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/src/widgets/framework.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 class TcpClientHelper {
   static const int defaultPort = 8052;
   static const int maxReconnectCount = 5;
-  static const int reconnectDelay = 5; // Delay in seconds before attempting to reconnect
+  static const int reconnectDelay =
+      5; // Delay in seconds before attempting to reconnect
 
   Socket? _socket;
   final _decoder = Utf8Decoder();
-  final Function(Map<String, dynamic>, BuildContext) onDataReceived;
+   Function(Map<String, dynamic>, BuildContext) onDataReceived;
   bool _isReconnecting = false;
   String? _address;
   int _port = defaultPort;
@@ -20,7 +22,8 @@ class TcpClientHelper {
 
   TcpClientHelper(this.onDataReceived, this.gameData);
 
-  Future<void>? connect(String address, BuildContext context, {int port = defaultPort}) {
+  Future<void>? connect(String address, BuildContext context,
+      {int port = defaultPort}) {
     _address = address;
     _port = port;
     _context = context;
@@ -41,7 +44,9 @@ class TcpClientHelper {
       SocketException? error;
       gameData.updateConnectStatus(ConnectionTriState.connecting);
       // try to connect to a socket with retries on socket errors.
-      for (int reconnectCount = 0; reconnectCount < maxReconnectCount; reconnectCount++) {
+      for (int reconnectCount = 0;
+          reconnectCount < maxReconnectCount;
+          reconnectCount++) {
         try {
           return await Socket.connect(address, port);
         } on SocketException catch (e) {
@@ -67,15 +72,27 @@ class TcpClientHelper {
     _socket = socket;
   }
 
-  void dataHandler(List<int> data, BuildContext context) {
-    String receivedData = _decoder.convert(data).trim();
-    try {
-      var message = jsonDecode(receivedData) as Map<String, dynamic>;
-      onDataReceived(message, context); // Call the callback with context
-    } catch (e) {
-      print("Error parsing incoming data: $e");
+void dataHandler(List<int> data, BuildContext context) {
+  String receivedData = _decoder.convert(data);
+  // Split the received data by the newline delimiter
+  List<String> messages = receivedData.split('\n');
+
+  for (String message in messages) {
+    // Trim any extra whitespace or newlines
+    message = message.trim();
+
+    if (message.isNotEmpty) {
+      try {
+        // Parse the JSON message
+        var parsedMessage = jsonDecode(message) as Map<String, dynamic>;
+        // Call the callback with context for each parsed message
+        onDataReceived(parsedMessage, context);
+      } catch (e) {
+        print("Error parsing incoming data: $e");
+      }
     }
   }
+}
 
   void errorHandler(error) {
     print("Error: $error");
@@ -116,13 +133,15 @@ class TcpClientHelper {
     _isReconnecting = false;
   }
 
-  void send(String message) {
-    try {
-      _socket!.write('$message\n');
-    } catch (e) {
-      print("Error sending message: $e");
-    }
+void send(String message) {
+  try {
+    final delimitedMessage = '$message\n';
+    _socket!.write(delimitedMessage);
+    print('TCP server sent message: $delimitedMessage');
+  } catch (e) {
+    print("Error sending message: $e");
   }
+}
 
   void sendKeyboardInput(String text) {
     String json = jsonEncode({"command": "keyboard_input", "text": text});
@@ -135,7 +154,8 @@ class TcpClientHelper {
   }
 
   void sendProfileSwitchCommand(String profileName) {
-    String json = jsonEncode({"command": "switch_profile", "profile_name": profileName});
+    String json =
+        jsonEncode({"command": "switch_profile", "profile_name": profileName});
     send(json);
   }
 
@@ -150,7 +170,8 @@ class TcpClientHelper {
   }
 
   void sendProfileCreateCommand(String profileName) {
-    String json = jsonEncode({"command": "create_profile", "profile_name": profileName});
+    String json =
+        jsonEncode({"command": "create_profile", "profile_name": profileName});
     send(json);
   }
 
@@ -165,6 +186,29 @@ class TcpClientHelper {
   void sendExitCommand() {
     send(jsonEncode({"command": "exit_game"}));
   }
+
+void sendSDPAnswer(String sdp) {
+  String json = jsonEncode({
+    'command': 'answer',
+    'sdp': sdp,
+    'sdpMid': null,
+    'sdpMLineIndex': null,
+  });
+  send(json);
+}
+
+void sendIceCandidate(RTCIceCandidate candidate) {
+  String json = jsonEncode({
+    'command': 'candidate',
+    'candidate': jsonEncode({
+      'candidate': candidate.candidate,
+      'sdpMid': candidate.sdpMid,
+      'sdpMLineIndex': candidate.sdpMLineIndex,
+    }),
+  });
+  send(json);
+}
+
 
   void sendControlCommand(String game, String control) {
     // This method sends a control command to the server

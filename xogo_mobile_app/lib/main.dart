@@ -6,15 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/auth_page.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
-import 'package:xogo_mobile_app/.device_screen.dart';
 import 'package:xogo_mobile_app/device_screen_updated.dart';
 import 'package:xogo_mobile_app/firebase_options.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
-import 'package:xogo_mobile_app/profiles_list_page.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-import 'package:xogo_mobile_app/tcp_client_sample.dart';
-import 'package:xogo_mobile_app/todo_list.dart';
 import 'package:xogo_mobile_app/todo_list_screen.dart';
 import 'package:xogo_mobile_app/top_app_bar.dart';
 

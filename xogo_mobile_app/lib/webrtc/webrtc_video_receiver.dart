@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'dart:convert';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
+
+class WebRTCVideoReceiver extends StatefulWidget {
+  const WebRTCVideoReceiver({super.key, required this.tcpClient});
+  final TcpClientHelper tcpClient;
+
+  @override
+  _WebRTCVideoReceiverState createState() => _WebRTCVideoReceiverState();
+}
+
+class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
+  final _remoteRenderer = RTCVideoRenderer();
+  late RTCPeerConnection _peerConnection;
+  late RTCDataChannel _dataChannel;
+
+  @override
+  void initState() {
+    super.initState();
+    _initRenderer();
+    _initializeWebRTC();
+    widget.tcpClient.onDataReceived =
+        _handleIncomingMessage; // Set up data handling
+  }
+
+  @override
+  void dispose() {
+    _remoteRenderer.dispose();
+    _peerConnection.dispose();
+    widget.tcpClient.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initRenderer() async {
+    try {
+      await _remoteRenderer.initialize();
+      print("Renderer initialized successfully");
+    } catch (e) {
+      print("Error initializing renderer: $e");
+    }
+  }
+
+  Future<void> _initializeWebRTC() async {
+    try {
+      final configuration = {
+        'iceServers': [
+          {'urls': 'stun:stun.l.google.com:19302'},
+        ],
+      };
+
+      _peerConnection = await createPeerConnection(configuration);
+      print("Peer connection created successfully");
+      _peerConnection.onTrack = (RTCTrackEvent event) {
+        if (event.streams.isNotEmpty) {
+          print("Stream added to renderer: ${event.streams[0].id}");
+          setState(() {
+            _remoteRenderer.srcObject = event.streams[0];
+          });
+        } else {
+          print("No streams found in track event.");
+        }
+      };
+
+ 
+      _peerConnection.onIceCandidate = (RTCIceCandidate candidate) {
+        if (candidate.candidate != null) {
+          print("Sending ICE candidate: ${candidate.toMap()}");
+          widget.tcpClient.sendIceCandidate(candidate);
+        }
+      };
+
+      _peerConnection.onIceConnectionState = (RTCIceConnectionState state) {
+        print("ICE Connection State: $state");
+      };
+
+      _peerConnection.onDataChannel = (RTCDataChannel dataChannel) {
+        print("Data Channel Received: ${dataChannel.label}");
+        dataChannel.onMessage = (RTCDataChannelMessage message) {
+          print("Received Data Channel Message: ${message.text}");
+        };
+      };
+    } catch (e) {
+      print("Error initializing WebRTC: $e");
+    }
+  }
+
+  void _handleIncomingMessage(
+      Map<String, dynamic> message, BuildContext context) async {
+    try {
+      if (message['MessageType'] == 'Offer') {
+        print('Received offer!');
+        await _handleOffer(message['Value']);
+        print('Handled offer');
+      } else if (message['MessageType'] == 'Candidate') {
+        print('Received candidate! Handling candidate :' + message['Value']);
+        await _handleCandidate(jsonDecode(message['Value']));
+      } else {
+        print("Unknown message type: ${message['MessageType']}");
+      }
+    } catch (e) {
+      print("Error handling incoming message: $e");
+    }
+  }
+
+  Future<void> _handleOffer(String sdpJson) async {
+    try {
+      final offerData = jsonDecode(sdpJson);
+      RTCSessionDescription offer =
+          RTCSessionDescription(offerData['Sdp'], offerData['SessionType']);
+      print("Setting remote description with offer: $offer");
+      await _peerConnection.setRemoteDescription(offer);
+
+      RTCSessionDescription answer = await _peerConnection.createAnswer();
+      print("Created answer: $answer");
+      await _peerConnection.setLocalDescription(answer);
+
+      // Send the answer back to Unity through your TCP client
+      if (answer.sdp != null) {
+        widget.tcpClient.sendSDPAnswer(answer.sdp!);
+        print("Sent SDP answer");
+        print(answer.toMap());
+      } else {
+        print("Error: SDP in the answer is null");
+      }
+    } catch (e) {
+      print("Error handling offer: $e");
+    }
+  }
+
+  Future<void> _handleCandidate(Map<String, dynamic> candidate) async {
+    try {
+      RTCIceCandidate iceCandidate = RTCIceCandidate(
+        candidate['candidate'],
+        candidate['sdpMid'],
+        candidate['sdpMLineIndex'],
+      );
+      print("Adding ICE candidate: $iceCandidate");
+      await _peerConnection.addCandidate(iceCandidate);
+    } catch (e) {
+      print("Error handling candidate: $e");
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          width: 400,
+          height: 320,
+          child: Center(
+            child: RTCVideoView(
+              _remoteRenderer,
+              objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -21,6 +21,7 @@ class GameData extends ChangeNotifier {
   List<String> get detectedDevices => _detectedDevices;
   String? get selectedDevice => _selectedDevice;
   bool needKeyboard;
+  String RTCoffer;
 
   ConnectionTriState connectStatus = ConnectionTriState.idle;
 
@@ -32,7 +33,7 @@ class GameData extends ChangeNotifier {
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
   List<String> todoList;
-    List<String> _completedTodoList = [];
+  List<String> _completedTodoList = [];
 
   List<String> get completedTodoList => _completedTodoList;
 
@@ -54,6 +55,7 @@ class GameData extends ChangeNotifier {
       "Yar",
       "Eehc"
     ],
+    this.RTCoffer = '',
     this.currentProfile = "Ray",
     this.needKeyboard = true,
     this.todoList = const ["Task1", "Task2", "Task3", "Task4"],
@@ -87,12 +89,12 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectDevice(String deviceName, TcpClientHelper tcpClient, BuildContext context) {
+  void selectDevice(
+      String deviceName, TcpClientHelper tcpClient, BuildContext context) {
     tcpClient.connect(deviceName, context);
     _selectedDevice = deviceName;
     notifyListeners();
   }
-
 
   void completeTodoItem(int index) {
     final completedTask = todoList.removeAt(index);
@@ -104,6 +106,7 @@ class GameData extends ChangeNotifier {
     _completedTodoList.removeAt(index);
     notifyListeners();
   }
+
   void clearSelectedDevice() {
     _selectedDevice = null;
     notifyListeners();
@@ -113,6 +116,7 @@ class GameData extends ChangeNotifier {
     currentProfile = profile;
     notifyListeners();
   }
+
   void addTodoItem(String item) {
     todoList.add(item);
     localNotificationService.showLocalNotification(
@@ -134,7 +138,6 @@ class GameData extends ChangeNotifier {
     todoList.removeAt(index);
     notifyListeners();
   }
-
 
   void toggleKeyboard(BuildContext context, TcpClientHelper tcpClient) {
     notifyListeners();
@@ -183,6 +186,9 @@ class GameData extends ChangeNotifier {
     if (map.containsKey('MessageType') && map['MessageType'] is String) {
       var command = map['MessageType'];
       switch (command) {
+        case 'Offer':
+          RTCoffer = map['Value'];
+          print(map['Value']);
         case 'GameData':
           updateGameData(map['GameData']);
         case 'AddTodoListTask':
@@ -283,7 +289,8 @@ class GameData extends ChangeNotifier {
       print("Controls key is missing or is not a List.");
     }
   }
-    void updateConnectStatus(ConnectionTriState status) {
+
+  void updateConnectStatus(ConnectionTriState status) {
     connectStatus = status;
     notifyListeners();
   }

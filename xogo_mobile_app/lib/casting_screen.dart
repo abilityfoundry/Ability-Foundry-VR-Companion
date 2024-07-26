@@ -9,6 +9,7 @@ import 'package:xogo_mobile_app/keyboard_icon_button.dart';
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/udp_image_stream.dart';
+import 'package:xogo_mobile_app/webrtc/webrtc_video_receiver.dart';
 
 class CastingScreen extends StatelessWidget {
   const CastingScreen({super.key, required this.tcpClient});
@@ -54,7 +55,7 @@ class CastingScreen extends StatelessWidget {
         ),
         Stack(
           children: [
-            const UDPImageStream(),
+            WebRTCVideoReceiver(tcpClient: tcpClient),
             Positioned(
               top: 10,
               left: 10,
