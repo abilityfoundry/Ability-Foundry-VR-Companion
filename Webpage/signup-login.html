@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Auth and User Data</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+    }
+
+    .container {
+      text-align: center;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    #userData, #logoutButton {
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #f4f4f4;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      background-color: #007bff;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="loginUI">
+    <h2>Login</h2>
+    <input type="email" id="loginEmail" placeholder="Email" />
+    <input type="password" id="loginPassword" placeholder="Password" />
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div class="container" id="userData">
+    <h2>User Data</h2>
+    <div id="dataTable"></div>
+  </div>
+
+  <div class="container" id="logoutButton">
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-auth.js";
+    import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDm_Fljlgv35w4FuVC-wxM9-jooPmpW_K0",
+      authDomain: "xogo-test.firebaseapp.com",
+      projectId: "xogo-test",
+      storageBucket: "xogo-test.appspot.com",
+      messagingSenderId: "1035672669052",
+      appId: "1:1035672669052:web:c2a9d42b03acc8ffc8b2f9"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Function to log in user
+    function login() {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          // Logged in
+          const user = userCredential.user;
+          console.log("User logged in:", user);
+          document.getElementById("loginUI").style.display = "none";
+          document.getElementById("userData").style.display = "block";
+          document.getElementById("logoutButton").style.display = "block";
+          fetchUserData(user.uid);
+        })
+        .catch((error) => {
+          console.error("Error logging in:", error);
+        });
+    }
+
+    // Function to fetch user data
+    async function fetchUserData(uid) {
+      const q = query(collection(db, "profiles"), where("uid", "==", uid));
+      const querySnapshot = await getDocs(q);
+      const userDataDisplay = document.getElementById("dataTable");
+      userDataDisplay.innerHTML = ''; // Clear previous data
+
+      // Create table
+      const table = document.createElement("table");
+      table.border = "1";
+
+      // Create table header
+      const header = table.createTHead();
+      const headerRow = header.insertRow(0);
+      const headers = ["Profile Name", "Settings 1", "Settings 2", "Created Time"];
+      headers.forEach((headerText, index) => {
+        const cell = headerRow.insertCell(index);
+        cell.outerHTML = `<th>${headerText}</th>`;
+      });
+
+      // Create table body
+      const tbody = table.createTBody();
+
+      // Populate table with user data
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = data.profile_name;
+        row.insertCell(1).innerText = data.settings1;
+        row.insertCell(2).innerText = data.settings2;
+        row.insertCell(3).innerText = new Date(data.created_time.seconds * 1000).toLocaleString(); // Convert Firestore timestamp to readable date
+      });
+
+      // Append table to userDataDisplay
+      userDataDisplay.appendChild(table);
+    }
+
+    // Function to log out user
+    function logout() {
+      signOut(auth).then(() => {
+        document.getElementById("loginUI").style.display = "block";
+        document.getElementById("userData").style.display = "none";
+        document.getElementById("logoutButton").style.display = "none";
+      }).catch((error) => {
+        console.error("Error logging out:", error);
+      });
+    }
+
+    // Expose the functions to the global scope for use in HTML
+    window.login = login;
+    window.fetchUserData = fetchUserData;
+    window.logout = logout;
+  </script>
+</body>
+</html>
