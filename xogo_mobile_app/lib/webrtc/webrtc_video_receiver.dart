@@ -23,6 +23,7 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     _initializeWebRTC();
     widget.tcpClient.onDataReceived =
         _handleIncomingMessage; // Set up data handling
+    widget.tcpClient.sendStartRTCSteamCommand("start");
   }
 
   @override

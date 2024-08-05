@@ -148,6 +148,11 @@ void send(String message) {
     send(json);
   }
 
+  void sendStartRTCSteamCommand(String text) {
+    String json = jsonEncode({"command": "start_rtc", "text": text});
+    send(json);
+  }
+
   void sendGameSwitchCommand(String gameId) {
     String json = jsonEncode({"command": "switch_game", "game_id": gameId});
     send(json);

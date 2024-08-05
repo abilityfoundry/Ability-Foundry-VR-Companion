@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using TMPro;
 using Unity.VisualScripting;
+using Unity.WebRTC;
 using UnityEngine;
 
 [Serializable]
@@ -17,12 +18,16 @@ public class Command
     public string profile_name;
     public string game;
     public string control;
+    public string sdp;
+    public string candidate;
+    
 }
 
 [Serializable]
 
 public class TCPServer : MonoBehaviour
 {
+    public GameObject webrtc_stream;
     private bool _needKeyboard = false;
     public bool needKeyboard = false;
     private bool _isEditingAAC = false;
@@ -39,16 +44,20 @@ public class TCPServer : MonoBehaviour
     public string CurrentPlaying = "Valorant";
     public List<string> Profiles = new List<string> { "Ray", "Chee", "Jim", "Sara" };
     public string CurrentProfiles = "Ray";
-    public List<String> TodoList = new List<String> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
+    public List<string> TodoList = new List<string> { "I want to Eat Burger", "I need to use restroom", "Hows your day?" };
     private TcpListener tcpListener;
     private Thread tcpListenerThread;
     private TcpClient connectedTcpClient;
     private NetworkStream networkStream;
+    private SynchronizationContext mainThreadContext;
     public string userVal;
+
+        private StringBuilder messageBuilder = new StringBuilder();
+
 
     void Start()
     {
-
+        mainThreadContext = SynchronizationContext.Current;
         tcpListenerThread = new Thread(new ThreadStart(ListenForIncomingRequests));
         tcpListenerThread.IsBackground = true;
         tcpListenerThread.Start();
@@ -73,7 +82,7 @@ public class TCPServer : MonoBehaviour
         }
     }
 
-    private void ListenForIncomingRequests()
+     private void ListenForIncomingRequests()
     {
         tcpListener = new TcpListener(IPAddress.Any, port);
         tcpListener.Start();
@@ -87,20 +96,18 @@ public class TCPServer : MonoBehaviour
                 Debug.Log("Client connected. Sending game data.");
                 SendGameData();  // Send game data right after the client connects
 
-                byte[] bytes = new byte[1024];
+                byte[] bytes = new byte[9024];
                 int length;
 
                 // Loop to handle incoming messages
-                while (true)  // This loop keeps running as long as the connection is open
+                while (true)
                 {
-                    // Check if the client is still connected before trying to read
                     if (!connectedTcpClient.Connected)
                     {
                         Debug.Log("Client disconnected.");
-                        break;  // Exit the loop if the client has disconnected
+                        break;
                     }
 
-                    // Attempt to read data from the network stream
                     if ((length = networkStream.Read(bytes, 0, bytes.Length)) != 0)
                     {
                         var incomingData = new byte[length];
@@ -108,12 +115,28 @@ public class TCPServer : MonoBehaviour
                         string clientMessage = Encoding.ASCII.GetString(incomingData);
                         Debug.Log("Server Received message: " + clientMessage);
 
-                        // Handle the incoming message
-                        HandleIncomingMessage(clientMessage);
+                        // Append incoming data to the message builder
+                        messageBuilder.Append(clientMessage);
+
+                        // Split messages by delimiter '\n'
+                        string[] messages = messageBuilder.ToString().Split('\n');
+                        messageBuilder.Clear(); // Clear the builder
+
+                        for (int i = 0; i < messages.Length - 1; i++)
+                        {
+                            string completeMessage = messages[i].Trim();
+                            if (!string.IsNullOrEmpty(completeMessage))
+                            {
+                                // Handle the complete message
+                                HandleIncomingMessage(completeMessage);
+                            }
+                        }
+
+                        // Keep the last (possibly incomplete) part in the builder
+                        messageBuilder.Append(messages[messages.Length - 1]);
                     }
                     else
                     {
-                        // No data read from the stream; the client may have disconnected
                         Debug.Log("No data received; client may have disconnected.");
                         break;
                     }
@@ -130,6 +153,21 @@ public class TCPServer : MonoBehaviour
 
             switch (command.command)
             {
+                case "start_rtc":
+                     mainThreadContext.Post(_ =>
+                {
+                    Debug.Log("start rtc offer");
+                    webrtc_stream.GetComponent<WebRTCStreamer>().StartOfferProcess();
+                }, null);
+                break;
+                case "answer":
+                Debug.Log("recevied answer:"+ command.sdp);
+                    mainThreadContext.Post(_ => HandleSDPAnswer(command.sdp), null);
+                    break;
+                case "candidate":
+                    Debug.Log("recevied candidate, handle candidat:"+ command.candidate);
+                    mainThreadContext.Post(_ => HandleIceCandidate(command.candidate), null);
+                    break;
                 case "keyboard_input":
                     HandleKeyboardInput(command.text);
                     break;
@@ -168,6 +206,34 @@ public class TCPServer : MonoBehaviour
         catch (Exception ex)
         {
             Debug.Log("Error handling incoming message: " + ex.Message);
+        }
+    }
+
+    private void HandleSDPAnswer(string sdp)
+    {
+        WebRTCStreamer streamer = FindObjectOfType<WebRTCStreamer>();
+        if (streamer != null)
+        {
+            Debug.Log("handle HandleSDPAnswer" + sdp);
+            streamer.SetRemoteDescription(sdp, RTCSdpType.Answer);
+        }
+        else
+        {
+            Debug.LogWarning("WebRTCStreamer instance not found!");
+        }
+    }
+
+    private void HandleIceCandidate(string candidateJson)
+    {
+        RTCIceCandidateInit candidate = JsonUtility.FromJson<RTCIceCandidateInit>(candidateJson);
+        WebRTCStreamer streamer = FindObjectOfType<WebRTCStreamer>();
+        if (streamer != null)
+        {
+            streamer.AddIceCandidate(candidate);
+        }
+        else
+        {
+            Debug.LogWarning("WebRTCStreamer instance not found!");
         }
     }
 
@@ -240,6 +306,41 @@ public class TCPServer : MonoBehaviour
         // Implement the handling logic for control actions
     }
 
+public void SendSDPOffer(string sdp)
+{
+    if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
+    {
+        var offerMessage = new MessageData
+        {
+            MessageType = "Offer",
+            Value = sdp
+        };
+        
+        SendMessage(offerMessage);
+    }
+    else
+    {
+        Debug.LogWarning("No client connected or network stream is not writable.");
+    }
+}
+public void SendCandidate(string candidate)
+{
+    if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
+    {
+        var candidateMessage = new MessageData
+        {
+            MessageType = "Candidate",
+            Value = candidate
+        };
+        
+        SendMessage(candidateMessage);
+    }
+    else
+    {
+        Debug.LogWarning("No client connected or network stream is not writable.");
+    }
+}
+
     public void SendGameData()
     {
         try
@@ -252,7 +353,6 @@ public class TCPServer : MonoBehaviour
                 Profiles = Profiles,
                 CurrentProfiles = CurrentProfiles,
                 NeedKeyboard = _needKeyboard,
-                // /TodoList = TodoList,
             };
             MessageData messageData = new MessageData
             {
@@ -286,7 +386,7 @@ public class TCPServer : MonoBehaviour
 
     }
 
-        public void SendEditingTodoListTask(string s)
+    public void SendEditingTodoListTask(string s)
     {
         try
         {
@@ -305,17 +405,17 @@ public class TCPServer : MonoBehaviour
     }
 
 
-    public void SendMessage(MessageData messageData)
+public void SendMessage(MessageData messageData)
+{
+    if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
     {
-        if (connectedTcpClient != null && networkStream != null && networkStream.CanWrite)
-        {
-            string jsonData = JsonUtility.ToJson(messageData);
-            byte[] data = Encoding.ASCII.GetBytes(jsonData);
-            networkStream.Write(data, 0, data.Length);
-            Debug.Log("Sent game data to client: " + jsonData);
-        }
-
+        string jsonData = JsonUtility.ToJson(messageData);
+        byte[] data = Encoding.ASCII.GetBytes(jsonData + "\n"); // Appending newline as delimiter
+        networkStream.Write(data, 0, data.Length);
+        Debug.Log("Sent message to client: " + jsonData);
     }
+}
+
 
     public void SendResponse(string message)
     {

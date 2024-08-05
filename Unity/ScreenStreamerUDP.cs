@@ -48,7 +48,7 @@ public class ScreenStreamerUDP : MonoBehaviour
             captureCamera.targetTexture = renderTexture;
 
             // Start the capture loop
-            StartCoroutine(CaptureLoop());
+            //StartCoroutine(CaptureLoop());
         }
         catch (Exception ex)
         {
@@ -60,7 +60,7 @@ public class ScreenStreamerUDP : MonoBehaviour
     {
         byte[] data = Encoding.UTF8.GetBytes(uniqueIdentifier.PadRight(16));
         udpDiscoveryClient.Send(data, data.Length, discoveryEndPoint);
-        Debug.Log("Broadcast sent: " + uniqueIdentifier.PadRight(16));
+        //Debug.Log("Broadcast sent: " + uniqueIdentifier.PadRight(16));
     }
 
     IEnumerator CaptureLoop()
