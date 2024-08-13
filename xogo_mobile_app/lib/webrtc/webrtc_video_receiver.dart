@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 import 'dart:convert';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -99,6 +101,8 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
         await _handleCandidate(jsonDecode(message['Value']));
       } else {
         print("Unknown message type: ${message['MessageType']}");
+        widget.tcpClient.gameData.updateFromMap(message);
+        //Provider.of<GameData>(context,listen: false).updateFromMap(message);
       }
     } catch (e) {
       print("Error handling incoming message: $e");

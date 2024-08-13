@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'database_helper.dart'; // Ensure this import points to where your DatabaseHelper class is defined
+import '.database_helper.dart'; // Ensure this import points to where your DatabaseHelper class is defined
 
 class ProfilesListPage extends StatefulWidget {
   @override

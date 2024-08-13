@@ -1,7 +1,6 @@
 import 'dart:ffi';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:msgpack_dart/msgpack_dart.dart' as msgpack;
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
@@ -182,23 +181,31 @@ class GameData extends ChangeNotifier {
     return true;
   }
 
-  void updateFromMap(Map<String, dynamic> map) {
-    if (map.containsKey('MessageType') && map['MessageType'] is String) {
-      var command = map['MessageType'];
-      switch (command) {
-        case 'Offer':
-          RTCoffer = map['Value'];
-          print(map['Value']);
-        case 'GameData':
-          updateGameData(map['GameData']);
-        case 'AddTodoListTask':
-          addTodoItem(map['Value']);
-        case 'EditingTodoListTask':
-          editingTodoListTask(map['Value']);
-      }
+void updateFromMap(Map<String, dynamic> map) {
+  if (map.containsKey('MessageType') && map['MessageType'] is String) {
+    var command = map['MessageType'];
+    switch (command) {
+      // case 'Offer':
+      //   // RTCoffer = map['Value'];
+      //   // print(map['Value']);
+      //   break; // Break added here
+      case 'GameData':
+        updateGameData(map['GameData']);
+        break; // Break added here
+      case 'AddTodoListTask':
+        addTodoItem(map['Value']);
+        break; // Break added here
+      case 'EditingTodoListTask':
+        editingTodoListTask(map['Value']);
+        break; // Break added here
+      default:
+        print('Unknown message type: $command'); // Handle unknown message types
+        break; // Break added here
     }
-    notifyListeners();
   }
+  notifyListeners();
+}
+
 
   void updateGameData(Map<String, dynamic> map) {
     print(map);
