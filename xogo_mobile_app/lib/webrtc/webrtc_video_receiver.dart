@@ -1,8 +1,7 @@
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
-import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/game_data.dart';
-import 'dart:convert';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class WebRTCVideoReceiver extends StatefulWidget {
@@ -16,20 +15,22 @@ class WebRTCVideoReceiver extends StatefulWidget {
 class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   final _remoteRenderer = RTCVideoRenderer();
   late RTCPeerConnection _peerConnection;
-  late RTCDataChannel _dataChannel;
+  RTCDataChannel?
+      _dataChannel; // Make this nullable to avoid late initialization errors
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _initRenderer();
     _initializeWebRTC();
-    widget.tcpClient.onDataReceived =
-        _handleIncomingMessage; // Set up data handling
+    widget.tcpClient.onDataReceived = _handleIncomingMessage;
     widget.tcpClient.sendStartRTCSteamCommand("start");
   }
 
   @override
   void dispose() {
+    _timer?.cancel(); // Cancel the timer when the widget is disposed
     _remoteRenderer.dispose();
     _peerConnection.dispose();
     widget.tcpClient.dispose();
@@ -55,18 +56,27 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
 
       _peerConnection = await createPeerConnection(configuration);
       print("Peer connection created successfully");
+
       _peerConnection.onTrack = (RTCTrackEvent event) {
         if (event.streams.isNotEmpty) {
           print("Stream added to renderer: ${event.streams[0].id}");
+
+          // Clear the previous stream and force update
+          setState(() {
+            _remoteRenderer.srcObject = null;
+          });
+
+          // Assign the new stream
           setState(() {
             _remoteRenderer.srcObject = event.streams[0];
           });
+
+          print("Renderer updated with new stream");
         } else {
           print("No streams found in track event.");
         }
       };
 
- 
       _peerConnection.onIceCandidate = (RTCIceCandidate candidate) {
         if (candidate.candidate != null) {
           print("Sending ICE candidate: ${candidate.toMap()}");
@@ -79,10 +89,16 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
       };
 
       _peerConnection.onDataChannel = (RTCDataChannel dataChannel) {
+        _dataChannel = dataChannel;
         print("Data Channel Received: ${dataChannel.label}");
-        dataChannel.onMessage = (RTCDataChannelMessage message) {
-          print("Received Data Channel Message: ${message.text}");
+
+        _dataChannel!.onMessage = (RTCDataChannelMessage message) {
+          print("Received message from Unity: ${message.text}");
+          // Handle the received message
         };
+
+        // Now that the data channel is ready, start sending messages
+        _startSendingMessages();
       };
     } catch (e) {
       print("Error initializing WebRTC: $e");
@@ -102,7 +118,6 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
       } else {
         print("Unknown message type: ${message['MessageType']}");
         widget.tcpClient.gameData.updateFromMap(message);
-        //Provider.of<GameData>(context,listen: false).updateFromMap(message);
       }
     } catch (e) {
       print("Error handling incoming message: $e");
@@ -145,6 +160,22 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
       await _peerConnection.addCandidate(iceCandidate);
     } catch (e) {
       print("Error handling candidate: $e");
+    }
+  }
+
+  void _startSendingMessages() {
+    _timer = Timer.periodic(Duration(seconds: 2), (timer) {
+      _sendMessageToUnity("Hello from Flutter!");
+    });
+  }
+
+  void _sendMessageToUnity(String message) {
+    if (_dataChannel != null &&
+        _dataChannel!.state == RTCDataChannelState.RTCDataChannelOpen) {
+      _dataChannel!.send(RTCDataChannelMessage(message));
+      print("Sent message to Unity: $message");
+    } else {
+      print("DataChannel is not open, message not sent.");
     }
   }
 

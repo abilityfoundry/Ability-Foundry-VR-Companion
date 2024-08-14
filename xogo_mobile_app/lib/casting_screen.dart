@@ -8,7 +8,6 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/keyboard_icon_button.dart';
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-import 'package:xogo_mobile_app/udp_image_stream.dart';
 import 'package:xogo_mobile_app/webrtc/webrtc_video_receiver.dart';
 
 class CastingScreen extends StatelessWidget {

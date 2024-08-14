@@ -54,7 +54,7 @@ class TodoListScreen extends StatelessWidget {
                   children: [
                     Expanded(child: TodoList()),
                     Divider(thickness: 2, height: 40),
-                    Expanded(child: CompletedTodoList()),
+                    //Expanded(child: CompletedTodoList()),
                   ],
                 ),
                 Align(
