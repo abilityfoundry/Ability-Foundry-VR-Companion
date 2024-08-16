@@ -1,36 +1,47 @@
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/firestore_service.dart'; // Make sure to import your Firestore service
 
 class CustomTodoListTile extends StatelessWidget {
-  final String foodText;
-  final String newTaskText;
-  final String eggsText;
-  final String eggsQuantity;
-  final String eggsDescription;
-  final String pancakeText;
-  final String pancakeQuantity;
-  final String pancakeDescription;
+  final String taskCategory;
+  final String creationTime;
+  final String tasks;
+  final String notes;
+  final bool isCompleted;
+  final String taskId; // Add this to track the task's ID
+  final FirestoreService firestoreService; // Add this to perform the task completion
 
   const CustomTodoListTile({
     Key? key,
-    required this.foodText,
-    required this.newTaskText,
-    required this.eggsText,
-    required this.eggsQuantity,
-    required this.eggsDescription,
-    required this.pancakeText,
-    required this.pancakeQuantity,
-    required this.pancakeDescription,
+    required this.taskCategory,
+    required this.creationTime,
+    required this.tasks,
+    required this.notes,
+    required this.isCompleted,
+    required this.taskId, // Include task ID
+    required this.firestoreService, // Include Firestore service
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Determine the icon based on the taskCategory
+    IconData categoryIcon;
+    switch (taskCategory) {
+      case 'Food and Drink':
+        categoryIcon = Icons.fastfood;
+        break;
+      case 'Personal Care':
+        categoryIcon = Icons.sanitizer;
+        break;
+      default:
+        categoryIcon = Icons.category; // Default icon if the category doesn't match
+    }
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Container(
-        padding: const EdgeInsets.all(16.0),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
               color: Colors.black12,
@@ -42,51 +53,95 @@ class CustomTodoListTile extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.restaurant_menu, size: 20, color: Colors.grey),
-                SizedBox(width: 8),
-                Text(foodText),
-                Spacer(),
-                Text(newTaskText),
-                SizedBox(width: 4),
-              ],
+            // Title line with gray background
+            Container(
+              padding: const EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                color: Colors.grey[200], // Light gray color
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(10),
+                  topRight: Radius.circular(10),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(categoryIcon, size: 20, color: Colors.grey),
+                      SizedBox(width: 8),
+                      Text(
+                        taskCategory,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    creationTime,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: 16), // Add spacing between rows
             Row(
-              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(eggsText),
-                        SizedBox(width: 8),
-                        Text(eggsQuantity),
-                        SizedBox(width: 14),
-                        Text(eggsDescription),
-                      ],
-                    ),
-                    SizedBox(height: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(pancakeText),
-                        SizedBox(width: 6),
-                        Text(pancakeQuantity),
-                        SizedBox(width: 12),
-                        Text(pancakeDescription),
-                      ],
-                    ),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.only(left: 16.0), // Add left padding
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tasks,
+                        style: TextStyle(
+                          fontSize: 16, // Larger font size for the tasks
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                          decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        notes,
+                        style: TextStyle(
+                          fontSize: 14, // Smaller font size for the notes
+                          color: Colors.black,
+                          decoration: isCompleted ? TextDecoration.lineThrough : TextDecoration.none,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(width: 16),
-                Icon(Icons.check_circle_outline, size: 28, color: Colors.grey),
+                Padding(
+                  padding: const EdgeInsets.only(right: 16.0), // Add right padding
+                  child: GestureDetector(
+                    onTap: () {
+                      if (!isCompleted) {
+                        firestoreService.completeTask(taskId);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('$tasks marked as completed'),
+                          ),
+                        );
+                      }
+                    },
+                    child: Icon(
+                      isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
+                      size: 28,
+                      color: isCompleted ? Colors.blue : Colors.grey,
+                    ),
+                  ),
+                ),
               ],
             ),
+            SizedBox(height: 16), // Add spacing at the bottom
           ],
         ),
       ),

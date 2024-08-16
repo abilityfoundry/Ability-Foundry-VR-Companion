@@ -98,7 +98,7 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
         };
 
         // Now that the data channel is ready, start sending messages
-        _startSendingMessages();
+        //_startSendingMessages();
       };
     } catch (e) {
       print("Error initializing WebRTC: $e");

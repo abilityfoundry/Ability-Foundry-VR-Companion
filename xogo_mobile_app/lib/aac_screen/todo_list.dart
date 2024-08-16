@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/aac_screen/add_task_floating_button.dart';
 import 'package:xogo_mobile_app/aac_screen/custom_todolist_tile.dart';
 import 'package:xogo_mobile_app/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -13,11 +15,17 @@ class TodoList extends StatelessWidget {
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
 
-    if (user == null) {
-      return _buildLocalTodoList(context);
-    } else {
-      return _buildFirestoreTodoList();
-    }
+    return Stack(
+      children: [
+        user == null ? _buildLocalTodoList(context) : _buildFirestoreTodoList(),
+        Positioned(
+          bottom: 16,
+          left: MediaQuery.of(context).size.width / 2 -
+              28, // Adjust the button position to the center
+          child: AddTaskFloatingButton(),
+        ),
+      ],
+    );
   }
 
   Widget _buildLocalTodoList(BuildContext context) {
@@ -26,16 +34,6 @@ class TodoList extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Text(
-                'Things left to do',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
             Expanded(
               child: gameData.todoList.isEmpty
                   ? Center(
@@ -87,16 +85,6 @@ class TodoList extends StatelessWidget {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Text(
-          'Things left to do',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
       Expanded(
         child: StreamBuilder<QuerySnapshot>(
           stream: firestoreService.getTaskStream(),
@@ -108,16 +96,39 @@ class TodoList extends StatelessWidget {
               return Center(child: CircularProgressIndicator());
             }
             final tasks = snapshot.data?.docs ?? [];
+            final incompleteTasks = tasks.where((task) {
+              return task['completed'] == false; // Filter incomplete tasks
+            }).toList();
+
+            if (incompleteTasks.isEmpty) {
+              return Center(
+                child: Text(
+                  'All tasks done!',
+                  style: TextStyle(
+                    fontSize: 20,
+                    color: Colors.grey,
+                  ),
+                ),
+              );
+            }
+
             return ListView.builder(
-              itemCount: tasks.length,
+              itemCount: incompleteTasks.length,
               itemBuilder: (context, index) {
-                final task = tasks[index]['task'];
-                final timestamp = tasks[index]['timestamp']; // Assuming there's a timestamp field
+                final taskData = incompleteTasks[index];
+                final task = taskData['task'] ?? 'Unnamed Task'; // Default value if 'task' is missing
+                final timestamp = taskData['timestamp'] as Timestamp; // Assuming the timestamp is a Firestore Timestamp object
+                DateTime dateTime = timestamp.toDate();
+                String formattedTime = DateFormat('MM/dd hh:mm a').format(dateTime);
+
+                // Check for 'category' and 'notes', provide default values if they don't exist
+                final category = taskData['category'] ?? 'Not Categorized';
+                final notes = taskData['notes'] ?? 'No notes';
 
                 return Dismissible(
                   key: Key(task),
                   onDismissed: (direction) {
-                    firestoreService.deleteTask(tasks[index].id);
+                    firestoreService.completeTask(taskData.id);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('$task dismissed'),
@@ -125,15 +136,14 @@ class TodoList extends StatelessWidget {
                     );
                   },
                   background: Container(color: Colors.red),
-                  child: CustomTodoListTile( // Replace with actual image path
-                    foodText: task,
-                    newTaskText: 'New Task',  // Replace with actual new task text or timestamp
-                    eggsText: 'Eggs',  // Replace with actual eggs text
-                    eggsQuantity: '2',  // Replace with actual eggs quantity
-                    eggsDescription: 'Boiled',  // Replace with actual eggs description
-                    pancakeText: 'Pancake',  // Replace with actual pancake text
-                    pancakeQuantity: '3',  // Replace with actual pancake quantity
-                    pancakeDescription: 'With syrup',  // Replace with actual pancake description  // Replace with actual image path
+                  child: CustomTodoListTile(
+                    firestoreService: firestoreService,
+                    taskId: taskData.id,
+                    taskCategory: category, // Use the category, default to 'Not Categorized'
+                    creationTime: formattedTime, // Use the formatted creation time
+                    tasks: task, // The task itself
+                    isCompleted: false,
+                    notes: notes, // Use the notes, default to 'No notes'
                   ),
                 );
               },

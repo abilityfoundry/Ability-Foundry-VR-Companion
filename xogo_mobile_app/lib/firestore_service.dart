@@ -17,14 +17,18 @@ class FirestoreService {
     }
   }
 
-  Future<void> addTask(String task) async {
+  Future<void> addTask(String category,String task, String notes) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         await tasks.add({
+          'category': category,
           'task': task,
+          'notes' : notes,
           'timestamp': Timestamp.now(),
           'uid': user.uid,
+          'completed': false,
+          
         });
       } else {
         print('No user is currently signed in.');
@@ -79,7 +83,7 @@ class FirestoreService {
   Future<void> completeTask(String taskId) async {
     try {
       await tasks.doc(taskId).update({'completed': true});
-      await tasks.doc(taskId).delete();
+      //await tasks.doc(taskId).delete();
     } catch (e) {
       print('Error completing task: $e');
     }

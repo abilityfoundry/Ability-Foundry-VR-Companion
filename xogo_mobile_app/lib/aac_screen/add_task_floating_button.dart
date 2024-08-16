@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/firestore_service.dart';
+
+class AddTaskFloatingButton extends StatelessWidget {
+  const AddTaskFloatingButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+  return FloatingActionButton(
+    onPressed: () {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
+        ),
+        builder: (context) => AddTaskBottomSheet(),
+      );
+    },
+    backgroundColor: Colors.transparent, // Make the background transparent
+    elevation: 0, // Remove any shadow
+    child: Icon(
+      Icons.add_circle,
+      size: 60, // Adjust the icon size as needed
+      color: Colors.blue, // The icon color
+    ),
+  );
+}
+
+}
+
+class AddTaskBottomSheet extends StatefulWidget {
+  const AddTaskBottomSheet({super.key});
+
+  @override
+  _AddTaskBottomSheetState createState() => _AddTaskBottomSheetState();
+}
+
+class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
+  final TextEditingController _tasksController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
+  final FirestoreService firestoreService = FirestoreService();
+
+  String _selectedCategory = 'Food and Drink';
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        top: 16,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Text(
+              'New Task',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          SizedBox(height: 16),
+          // Styled Box
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            //padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Category Dropdown styled similar to the container below
+                Container(
+                  padding: const EdgeInsets.all(0.0),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[200], // Light gray color
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(10),
+                      topRight: Radius.circular(10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          SizedBox(width: 16),
+                          Text(
+                            "Category",
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                      DropdownButton<String>(
+                        value: _selectedCategory,
+                        icon: Icon(Icons.arrow_drop_down),
+                        iconSize: 20,
+                        elevation: 16,
+                        style: TextStyle(color: Colors.black, fontSize: 16),
+                        underline: Container(
+                          height: 0,
+                        ),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedCategory = newValue!;
+                          });
+                        },
+                        items: <String>['Food and Drink', 'Personal Care']
+                            .map<DropdownMenuItem<String>>((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  value == 'Food and Drink'
+                                      ? Icons.fastfood
+                                      : Icons.sanitizer,
+                                  size: 20,
+                                  color: Colors.grey,
+                                ),
+                                SizedBox(width: 8),
+                                Text(value),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 6),
+                // Task Name Label and TextField with padding
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Task Name *',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      TextField(
+                        controller: _tasksController,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(),
+                          filled: true,
+                          fillColor: Colors.grey[100],
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      // Notes Label and TextField with padding
+                      Text(
+                        'Notes',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      TextField(
+                        controller: _notesController,
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(),
+                          filled: true,
+                          fillColor: Colors.grey[100],
+                        ),
+                        maxLines: 3,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 24),
+          // Create Task Button
+          Center(
+            child: ElevatedButton(
+              onPressed: () {
+                if (_tasksController.text.isNotEmpty) {
+                  // Add the task to the local state
+                  Provider.of<GameData>(context, listen: false)
+                      .addTodoItem(_tasksController.text);
+
+                  // Add the task to Firestore
+                  firestoreService.addTask(
+                    _selectedCategory,
+                    _tasksController.text,
+                    _notesController.text,
+                  );
+
+                  // Clear the text fields
+                  _tasksController.clear();
+                  _notesController.clear();
+
+                  // Close the bottom sheet
+                  Navigator.of(context).pop();
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+                minimumSize: Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+              ),
+              child: Text(
+                'Create Task',
+                style: TextStyle(fontSize: 18),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/auth_page.dart';
 import 'package:xogo_mobile_app/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen_updated.dart';
@@ -70,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _widgetOptions = [
       DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient),
-      TodoListScreen(),
+      AACScreen(),
       AuthPage(),
     ];
   }
@@ -120,19 +121,19 @@ class _HomeScreenState extends State<HomeScreen> {
             backgroundColor: Color.fromARGB(247, 255, 255, 255),
             items: const <BottomNavigationBarItem>[
               BottomNavigationBarItem(
-                icon: Icon(Icons.home),
+                icon: Icon(Icons.house_outlined),
                 label: 'Home',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.play_arrow),
-                label: 'Cast',
+                icon: Icon(Icons.sports_esports_outlined),
+                label: 'Play',
               ),
               BottomNavigationBarItem(
-                icon: Icon(CupertinoIcons.list_bullet),
+                icon: Icon(Icons.workspaces_outlined),
                 label: 'AAC',
               ),
               BottomNavigationBarItem(
-                icon: Icon(Icons.account_circle),
+                icon: Icon(Icons.account_circle_outlined),
                 label: 'Account',
               ),
             ],
