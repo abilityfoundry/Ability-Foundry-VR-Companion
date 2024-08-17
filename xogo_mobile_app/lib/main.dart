@@ -38,6 +38,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       theme: ThemeData(
         primarySwatch: Colors.blue,
+        scaffoldBackgroundColor: Colors.white, // Set the background color to white
+        
         fontFamily: 'Arial',
       ),
       home: HomeScreen(),
@@ -71,7 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _widgetOptions = [
       DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient),
-      AACScreen(),
+      AACScreen(tcpClient: _tcpClient,),
       AuthPage(),
     ];
   }
@@ -93,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: TopAppBar(onItemTapped: onItemTapped,),
+      //appBar: TopAppBar(onItemTapped: onItemTapped,),
       body: Center(
         child: _widgetOptions.elementAt(_selectedIndex),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:xogo_mobile_app/aac_screen/add_task_floating_button.dart';
 import 'package:xogo_mobile_app/aac_screen/done_list.dart';
 import 'package:xogo_mobile_app/aac_screen/todo_list.dart';
@@ -38,20 +39,20 @@ class _TodoDoneTabsState extends State<TodoDoneTabs>
             unselectedLabelColor: Colors.grey,
             indicatorColor: Colors.blue,
             indicatorWeight: 4.0,
-            labelStyle: TextStyle(
+            labelStyle: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
-            tabs: [
+            tabs: const [
               Tab(text: 'To Do'),
               Tab(text: 'Done'),
             ],
           ),
-          Flexible(
+          Expanded(
             // Wrap TabBarView in Flexible instead of Expanded
             child: TabBarView(
               controller: _tabController,
-              children: [
+              children: const [
                 TodoList(),
                 DoneList()
               ],

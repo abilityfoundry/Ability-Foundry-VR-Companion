@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/aac_screen/add_task_floating_button.dart';
+import 'package:xogo_mobile_app/aac_screen/aac_top_bar.dart';
 import 'package:xogo_mobile_app/aac_screen/todo_done_tabs.dart';
-import 'package:xogo_mobile_app/complete_todo_list.dart';
-import 'package:xogo_mobile_app/customize_aac_selection_overlay.dart';
 import 'package:xogo_mobile_app/firestore_service.dart';
-import 'package:xogo_mobile_app/game_data.dart';
-import 'package:xogo_mobile_app/local_notification_service.dart';
-import 'package:xogo_mobile_app/aac_screen/todo_list.dart';
+import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class AACScreen extends StatelessWidget {
-  AACScreen({super.key});
+  AACScreen({super.key, required this.tcpClient});
+  final TcpClientHelper tcpClient;
   final FirestoreService firestoreService = FirestoreService();
 
   @override
@@ -18,7 +14,8 @@ class AACScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          TodoDoneTabs(),
+        AACTopBar(tcpClient: tcpClient,),
+        const TodoDoneTabs(),
         ],
       ),
     );

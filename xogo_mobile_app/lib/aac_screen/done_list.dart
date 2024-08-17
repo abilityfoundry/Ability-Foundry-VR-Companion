@@ -94,6 +94,7 @@ class DoneList extends StatelessWidget {
               }
 
               return ListView.builder(
+                padding: EdgeInsets.zero, 
                 itemCount: completedTasks.length,
                 itemBuilder: (context, index) {
                   final taskData = completedTasks[index];

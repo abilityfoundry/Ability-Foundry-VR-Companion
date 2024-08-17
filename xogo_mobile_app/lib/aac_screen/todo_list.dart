@@ -22,7 +22,7 @@ class TodoList extends StatelessWidget {
           bottom: 16,
           left: MediaQuery.of(context).size.width / 2 -
               28, // Adjust the button position to the center
-          child: AddTaskFloatingButton(),
+          child: const AddTaskFloatingButton(),
         ),
       ],
     );
@@ -113,6 +113,7 @@ class TodoList extends StatelessWidget {
             }
 
             return ListView.builder(
+              padding: EdgeInsets.zero, // Remove default padding
               itemCount: incompleteTasks.length,
               itemBuilder: (context, index) {
                 final taskData = incompleteTasks[index];
