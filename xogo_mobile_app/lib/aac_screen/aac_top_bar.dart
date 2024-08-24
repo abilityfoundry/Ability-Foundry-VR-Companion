@@ -8,47 +8,62 @@ class AACTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 40.0), // Add padding at the bottom
+    return Container(
+      color:  Colors.transparent, // Background color
       child: Stack(
         clipBehavior: Clip.none, // Ensure the overflowed parts are visible
         children: [
-          // Blue AppBar
-          Container(
-            height: 150,
-            color: Colors.blue,
-            child: const Padding(
-              padding: EdgeInsets.only(left: 16, right: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Today's Task",
-                    style: TextStyle(
-                      fontSize: 24,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
+          Column(
+            children: [
+              // Blue AppBar
+              Container(
+                height: 130,
+                color: Colors.blue,
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 16, right: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "Today's Task",
+                        style: TextStyle(
+                          fontSize: 24,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Icon(Icons.menu, color: Colors.white),
+                    ],
                   ),
-                  Icon(Icons.menu, color: Colors.white),
-                ],
+                ),
               ),
-            ),
+              Container(
+                height: 50,
+                color: Colors.transparent
+              ),
+            ],
           ),
-          // White Card overlapping the AppBar
+          // White Container overlapping the AppBar and Red Container
           Positioned(
-            top: 100, // Adjust to overlap with the blue container
-            left: 16,
-            right: 16,
-            child: Card(
-              color: Colors.white,
-              surfaceTintColor: Colors.white,
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Padding(
+            top: 90, // Adjust this value to control overlap
+            left: 8,
+            right: 8,
+            child: Material(
+              color: Colors.transparent, // Ensure it's fully clickable
+              child: Container(
                 padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: Offset(0, 3),
+                    ),
+                  ],
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

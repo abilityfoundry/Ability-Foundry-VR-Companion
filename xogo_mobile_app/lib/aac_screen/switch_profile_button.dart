@@ -364,7 +364,7 @@ Widget build(BuildContext context) {
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ElevatedButton.icon(
+      OutlinedButton.icon(
         onPressed: () => showCupertinoModalPopup<void>(
           context: context,
           builder: (BuildContext context) {
@@ -407,19 +407,22 @@ Widget build(BuildContext context) {
             );
           },
         ),
-        icon: Icon(Icons.switch_account),
-        label: Text('Switch'),
-        style: ElevatedButton.styleFrom(
-          foregroundColor: Colors.black,
-          backgroundColor: Colors.white,
+        icon: Icon(Icons.switch_account_outlined),
+        label: Text('Switch', style: TextStyle(fontSize: 14),),
+        style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+          foregroundColor: const Color.fromARGB(255, 42, 42, 42), // Text color
+          backgroundColor: Colors.white, // Background color (optional for OutlinedButton)
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
+          side: BorderSide(color: Colors.black), // Border color and width
         ),
       ),
     ],
   );
 }
+
 
 
   Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {

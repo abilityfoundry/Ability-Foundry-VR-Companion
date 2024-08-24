@@ -2,7 +2,7 @@ import 'dart:ffi';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/casting_screen.dart';
+import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/aac_screen/aac_top_bar.dart'; // Import the AACTopBar widget
 import 'package:xogo_mobile_app/bottom_sheet_menu.dart';
 import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
 import 'package:xogo_mobile_app/bottom_sheet_save_updated.dart';
@@ -19,27 +20,30 @@ class CastingScreen extends StatelessWidget {
     final gameData = Provider.of<GameData>(context);
     return Column(
       children: [
-        Row(
-          children: [
-            const SizedBox(
-              width: 20,
-            ),
-            CircleAvatar(
-              radius: 20,
-              backgroundColor: Colors.grey.shade300,
-              child: Icon(Icons.person, color: Colors.white),
-            ),
-            SizedBox(width: 10),
-            Text(
-              'Current Profile:  ',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            BottomSheetProfilesUpdated(tcpClient: tcpClient),
-          ],
-        ),
+        // Add the AACTopBar at the top
+        AACTopBar(tcpClient: tcpClient),
+        SizedBox(height: 10), // Add some spacing if necessary
+        // Row(
+        //   children: [
+        //     const SizedBox(
+        //       width: 20,
+        //     ),
+        //     CircleAvatar(
+        //       radius: 20,
+        //       backgroundColor: Colors.grey.shade300,
+        //       child: Icon(Icons.person, color: Colors.white),
+        //     ),
+        //     SizedBox(width: 10),
+        //     Text(
+        //       'Current Profile:  ',
+        //       style: TextStyle(
+        //         fontSize: 16,
+        //         fontWeight: FontWeight.bold,
+        //       ),
+        //     ),
+        //     BottomSheetProfilesUpdated(tcpClient: tcpClient),
+        //   ],
+        // ),
         Row(
           children: [
             const SizedBox(

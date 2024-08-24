@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class HomeScreenHeader extends StatelessWidget {
+  const HomeScreenHeader({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Get the current user
+    User? user = FirebaseAuth.instance.currentUser;
+    
+    // Get the display name or a default name if it's null
+    String userName = user?.displayName ?? 'User';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Image.asset(
+            'assets/images/xogo-logo.png',
+            width: 100,
+          ),
+          Row(
+            children: [
+              Text(
+                'Hi, $userName',
+                style: TextStyle(color: Colors.black, fontSize: 18),
+              ),
+              SizedBox(width: 10),
+              Icon(Icons.menu, color: Colors.black),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

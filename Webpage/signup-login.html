@@ -21,9 +21,10 @@
       padding: 20px;
       border-radius: 8px;
       box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
     }
 
-    #userData, #logoutButton {
+    #userData, #userTasks, #logoutButton {
       display: none;
     }
 
@@ -69,6 +70,11 @@
     <div id="dataTable"></div>
   </div>
 
+  <div class="container" id="userTasks">
+    <h2>User Tasks</h2>
+    <div id="tasksTable"></div>
+  </div>
+
   <div class="container" id="logoutButton">
     <button onclick="logout()">Logout</button>
   </div>
@@ -106,8 +112,10 @@
           console.log("User logged in:", user);
           document.getElementById("loginUI").style.display = "none";
           document.getElementById("userData").style.display = "block";
+          document.getElementById("userTasks").style.display = "block";
           document.getElementById("logoutButton").style.display = "block";
           fetchUserData(user.uid);
+          fetchUserTasks(user.uid);
         })
         .catch((error) => {
           console.error("Error logging in:", error);
@@ -151,11 +159,50 @@
       userDataDisplay.appendChild(table);
     }
 
+    // Function to fetch user tasks
+    async function fetchUserTasks(uid) {
+      const q = query(collection(db, "tasks"), where("uid", "==", uid));
+      const querySnapshot = await getDocs(q);
+      const userTasksDisplay = document.getElementById("tasksTable");
+      userTasksDisplay.innerHTML = ''; // Clear previous data
+
+      // Create table
+      const table = document.createElement("table");
+      table.border = "1";
+
+      // Create table header
+      const header = table.createTHead();
+      const headerRow = header.insertRow(0);
+      const headers = ["Task", "Category", "Completed", "Notes", "Timestamp"];
+      headers.forEach((headerText, index) => {
+        const cell = headerRow.insertCell(index);
+        cell.outerHTML = `<th>${headerText}</th>`;
+      });
+
+      // Create table body
+      const tbody = table.createTBody();
+
+      // Populate table with user tasks
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = data.task;
+        row.insertCell(1).innerText = data.category;
+        row.insertCell(2).innerText = data.completed ? "Yes" : "No";
+        row.insertCell(3).innerText = data.notes || "";
+        row.insertCell(4).innerText = new Date(data.timestamp.seconds * 1000).toLocaleString(); // Convert Firestore timestamp to readable date
+      });
+
+      // Append table to userTasksDisplay
+      userTasksDisplay.appendChild(table);
+    }
+
     // Function to log out user
     function logout() {
       signOut(auth).then(() => {
         document.getElementById("loginUI").style.display = "block";
         document.getElementById("userData").style.display = "none";
+        document.getElementById("userTasks").style.display = "none";
         document.getElementById("logoutButton").style.display = "none";
       }).catch((error) => {
         console.error("Error logging out:", error);
@@ -165,6 +212,7 @@
     // Expose the functions to the global scope for use in HTML
     window.login = login;
     window.fetchUserData = fetchUserData;
+    window.fetchUserTasks = fetchUserTasks;
     window.logout = logout;
   </script>
 </body>

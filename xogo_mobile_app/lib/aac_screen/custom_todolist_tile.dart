@@ -11,7 +11,7 @@ class CustomTodoListTile extends StatelessWidget {
   final FirestoreService firestoreService; // Add this to perform the task completion
 
   const CustomTodoListTile({
-    Key? key,
+    super.key,
     required this.taskCategory,
     required this.creationTime,
     required this.tasks,
@@ -19,7 +19,7 @@ class CustomTodoListTile extends StatelessWidget {
     required this.isCompleted,
     required this.taskId, // Include task ID
     required this.firestoreService, // Include Firestore service
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

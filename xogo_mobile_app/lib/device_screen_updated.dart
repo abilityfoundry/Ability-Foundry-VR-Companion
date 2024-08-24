@@ -5,6 +5,7 @@ import 'package:xogo_mobile_app/bottom_sheet_profiles_updated.dart';
 import 'package:xogo_mobile_app/device_seletion_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
+import 'package:xogo_mobile_app/top_app_bar.dart';
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
 
 class DeviceScreenUpdated extends StatefulWidget {
@@ -40,12 +41,15 @@ class _DeviceScreenUpdatedState extends State<DeviceScreenUpdated> {
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
-    return PageView(
-      controller: _pageController,
-      children: [
-        _buildMainPage(gameData),
-        _buildDeviceSelection(gameData),
-      ],
+    return Scaffold(
+      appBar: TopAppBar(onItemTapped: widget.onItemTapped,), // Add the TopAppBar here
+      body: PageView(
+        controller: _pageController,
+        children: [
+          _buildMainPage(gameData),
+          _buildDeviceSelection(gameData),
+        ],
+      ),
     );
   }
 

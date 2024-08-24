@@ -11,6 +11,7 @@ class AddTaskFloatingButton extends StatelessWidget {
   return FloatingActionButton(
     onPressed: () {
       showModalBottomSheet(
+        backgroundColor: Colors.white,
         context: context,
         isScrollControlled: true,
         shape: const RoundedRectangleBorder(
@@ -92,7 +93,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                   padding: const EdgeInsets.all(0.0),
                   decoration: BoxDecoration(
                     color: Colors.grey[200], // Light gray color
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(10),
                       topRight: Radius.circular(10),
                     ),
@@ -100,14 +101,14 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
+                      const Row(
                         children: [
                           SizedBox(width: 16),
                           Text(
                             "Category",
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                              fontSize: 16,
                             ),
                           ),
                         ],
@@ -156,7 +157,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Task Name *',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
@@ -167,7 +168,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                       TextField(
                         controller: _tasksController,
                         decoration: InputDecoration(
-                          border: OutlineInputBorder(),
+                          border:InputBorder.none,
                           filled: true,
                           fillColor: Colors.grey[100],
                         ),
@@ -185,7 +186,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                       TextField(
                         controller: _notesController,
                         decoration: InputDecoration(
-                          border: OutlineInputBorder(),
+                          border: InputBorder.none,
                           filled: true,
                           fillColor: Colors.grey[100],
                         ),

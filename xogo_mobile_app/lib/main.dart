@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/auth_page.dart';
-import 'package:xogo_mobile_app/casting_screen.dart';
+import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
+import 'package:xogo_mobile_app/home_screen/home_screen.dart';
+import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
 import 'package:xogo_mobile_app/device_screen_updated.dart';
 import 'package:xogo_mobile_app/firebase_options.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -39,21 +41,21 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
         scaffoldBackgroundColor: Colors.white, // Set the background color to white
-        
         fontFamily: 'Arial',
       ),
-      home: HomeScreen(),
+      home: MainScreenContainer(), // Changed to MainScreenContainer
     );
   }
 }
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+// Renamed HomeScreen to MainScreenContainer
+class MainScreenContainer extends StatefulWidget {
+  const MainScreenContainer({super.key});
   @override
-  _HomeScreenState createState() => _HomeScreenState();
+  _MainScreenContainerState createState() => _MainScreenContainerState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _MainScreenContainerState extends State<MainScreenContainer> {
   int _selectedIndex = 0;
   late final List<Widget> _widgetOptions;
   late TcpClientHelper _tcpClient;
@@ -71,7 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _gameData,
     );
     _widgetOptions = [
-      DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
+      HomeScreen(tcpClient: _tcpClient, onItemTapped: onItemTapped,), // MainScreen as the first option
+      //DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
       CastingScreen(tcpClient: _tcpClient),
       AACScreen(tcpClient: _tcpClient,),
       AuthPage(),
