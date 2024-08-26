@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
+import 'package:xogo_mobile_app/device_seletion_screen.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class ProfileInfoCard extends StatelessWidget {
@@ -7,13 +10,14 @@ class ProfileInfoCard extends StatelessWidget {
   final Function onItemTapped;
 
   const ProfileInfoCard({
-    Key? key,
+    super.key,
     required this.tcpClient,
-    required this.onItemTapped
-  }) : super(key: key);
+    required this.onItemTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final gameData = Provider.of<GameData>(context);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -48,9 +52,8 @@ class ProfileInfoCard extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(left: 30.0),
                               child: Text(
-                                tcpClient.gameData
-                                    .currentProfile, // Replace with dynamic data if available
-                                style: TextStyle(
+                                gameData.currentProfile,
+                                style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 24,
                                 ),
@@ -59,80 +62,105 @@ class ProfileInfoCard extends StatelessWidget {
                             SwitchProfileButton(tcpClient: tcpClient),
                           ],
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                       ],
                     ),
                   ),
                 ],
               ),
-              Divider(),
+              const Divider(),
               // Three columns for Age, Gender, and Device
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.0),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween, // Adjust the alignment
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start, // Align Age to the left
-                        children: [
-                          Text(
-                            'Age',
-                            style: TextStyle(
-                              fontSize: 16,
+                    // Age and Gender aligned to left
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text(
+                              'Age',
+                              style: TextStyle(
+                                fontSize: 16,
+                              ),
                             ),
-                          ),
-                          Text(
-                            '32', // Replace with dynamic data
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                            Text(
+                              '32', // Replace with dynamic data
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                        SizedBox(width: 20), // Add space between columns
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: const [
+                            Text(
+                              'Gender',
+                              style: TextStyle(
+                                fontSize: 16,
+                              ),
+                            ),
+                            Text(
+                              'Male', // Replace with dynamic data
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment
-                            .start, // Align Gender to the left
-                        children: [
-                          Text(
-                            'Gender',
-                            style: TextStyle(
-                              fontSize: 16,
+                    // Device, Button, and Indicator aligned to right
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Device',
+                              style: TextStyle(
+                                fontSize: 16,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Male', // Replace with dynamic data
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                            Text(
+                              '${gameData.selectedDevice}', // Replace with dynamic data
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
+                          ],
+                        ),
+                        SizedBox(width: 5),
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _getConnectionStatusColor(
+                                tcpClient.gameData.connectStatus),
                           ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.end, // Align Device to the right
-                        children: [
-                          Text(
-                            'Device',
-                            style: TextStyle(
-                              fontSize: 16,
-                            ),
-                          ),
-                          Text(
-                            'Model 1', // Replace with dynamic data
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.chevron_right, size: 16),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DeviceSelectionScreen(tcpClient: tcpClient),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -143,7 +171,7 @@ class ProfileInfoCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Text(
-                  "Jack's Profile",
+                  "${gameData.currentProfile}'s Profile",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -184,8 +212,7 @@ class ProfileInfoCard extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          tcpClient.gameData
-                              .currentPlaying, // Replace with dynamic data if available
+                          tcpClient.gameData.currentPlaying,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -203,14 +230,13 @@ class ProfileInfoCard extends StatelessWidget {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          backgroundColor:
-                              Colors.blue, // Button background color
-                          foregroundColor: Colors.white),
+                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        backgroundColor: Colors.blue,
+                        foregroundColor: Colors.white,
+                      ),
                     ),
                   ],
                 ),
@@ -219,16 +245,28 @@ class ProfileInfoCard extends StatelessWidget {
           ),
         ),
         // Positioned Avatar outside of the container
-        Positioned(
+        const Positioned(
           top: -20,
           left: 16,
           child: CircleAvatar(
             radius: 40,
-            backgroundImage: AssetImage(
-                'assets/images/profile.png'), // Replace with your profile image
+            backgroundImage: AssetImage('assets/images/profile.png'),
           ),
         ),
       ],
     );
+  }
+
+  Color _getConnectionStatusColor(ConnectionTriState status) {
+    switch (status) {
+      case ConnectionTriState.idle:
+        return Colors.red;
+      case ConnectionTriState.connecting:
+        return Colors.yellow;
+      case ConnectionTriState.connected:
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
   }
 }

@@ -3,8 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class HomeScreenHeader extends StatelessWidget {
   const HomeScreenHeader({
-    super.key,
+    super.key,required this.onItemTapped,
   });
+
+    final Function(int) onItemTapped;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,12 @@ class HomeScreenHeader extends StatelessWidget {
                 style: TextStyle(color: Colors.black, fontSize: 18),
               ),
               SizedBox(width: 10),
-              Icon(Icons.menu, color: Colors.black),
+                IconButton(
+                icon: Icon(Icons.menu, color: Colors.black),
+                onPressed: () {
+                 onItemTapped(3);
+                },
+              ),
             ],
           ),
         ],

@@ -15,9 +15,9 @@ class WebRTCVideoReceiver extends StatefulWidget {
 class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   final _remoteRenderer = RTCVideoRenderer();
   late RTCPeerConnection _peerConnection;
-  RTCDataChannel?
-      _dataChannel; // Make this nullable to avoid late initialization errors
+  RTCDataChannel? _dataChannel;
   Timer? _timer;
+  bool _hasStream = false; // Added to track if there's an active stream
 
   @override
   void initState() {
@@ -64,11 +64,13 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
           // Clear the previous stream and force update
           setState(() {
             _remoteRenderer.srcObject = null;
+            _hasStream = false; // Reset before assigning new stream
           });
 
           // Assign the new stream
           setState(() {
             _remoteRenderer.srcObject = event.streams[0];
+            _hasStream = true; // Set true when there's a new stream
           });
 
           print("Renderer updated with new stream");
@@ -179,21 +181,39 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          width: 400,
-          height: 320,
-          child: Center(
-            child: RTCVideoView(
-              _remoteRenderer,
-              objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-            ),
+ @override
+Widget build(BuildContext context) {
+  return Column(
+    children: [
+      SizedBox(
+        width: 400,
+        height: 320,
+        child: Center(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20), // Adjust the radius for the rounded corners
+            child: _hasStream
+                ? RTCVideoView(
+                    _remoteRenderer,
+                    objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                  )
+                : Container(
+                    color: Colors.grey, // Gray background when no stream is available
+                    child: const Center(
+                      child: Text(
+                        'No Signal', // Message when there is no stream
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
           ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+}
+
 }

@@ -72,7 +72,7 @@ class CustomTodoListTile extends StatelessWidget {
                       SizedBox(width: 8),
                       Text(
                         taskCategory,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -81,7 +81,7 @@ class CustomTodoListTile extends StatelessWidget {
                   ),
                   Text(
                     creationTime,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
                     ),

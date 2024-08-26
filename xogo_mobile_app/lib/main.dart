@@ -3,21 +3,19 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/auth_page.dart';
-import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen.dart';
 import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
-import 'package:xogo_mobile_app/device_screen_updated.dart';
 import 'package:xogo_mobile_app/firebase_options.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-import 'package:xogo_mobile_app/todo_list_screen.dart';
-import 'package:xogo_mobile_app/top_app_bar.dart';
 
 Future<void> main() async {
+  //debugPaintPointersEnabled = true; 
   WidgetsFlutterBinding.ensureInitialized();
   final localNotificationService = LocalNotificationService();
   await localNotificationService.setup();
@@ -75,8 +73,8 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
     _widgetOptions = [
       HomeScreen(tcpClient: _tcpClient, onItemTapped: onItemTapped,), // MainScreen as the first option
       //DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
-      CastingScreen(tcpClient: _tcpClient),
-      AACScreen(tcpClient: _tcpClient,),
+      CastingScreen(tcpClient: _tcpClient, onItemTapped: onItemTapped,),
+      AACScreen(tcpClient: _tcpClient, onItemTapped:onItemTapped ,),
       AuthPage(),
     ];
   }
@@ -105,7 +103,7 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(20.0),
             topRight: Radius.circular(20.0),
           ),
@@ -123,7 +121,7 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
             highlightColor: Colors.transparent,
           ),
           child: BottomNavigationBar(
-            backgroundColor: Color.fromARGB(247, 255, 255, 255),
+            backgroundColor: const Color.fromARGB(247, 255, 255, 255),
             items: const <BottomNavigationBarItem>[
               BottomNavigationBarItem(
                 icon: Icon(Icons.house_outlined),
@@ -150,9 +148,9 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
             showSelectedLabels: true,
             showUnselectedLabels: true,
             selectedLabelStyle:
-                TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             unselectedLabelStyle:
-                TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ),
       ),

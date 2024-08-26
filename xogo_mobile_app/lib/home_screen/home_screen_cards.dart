@@ -6,28 +6,27 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class HomeScreenCards extends StatelessWidget {
   final TcpClientHelper tcpClient;
-   final Function(int) onItemTapped;
-
+  final Function(int) onItemTapped;
 
   const HomeScreenCards({
-    Key? key,
+    super.key,
     required this.tcpClient,
-    required this.onItemTapped
-  }) : super(key: key);
+    required this.onItemTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Profile Info Card
-        ProfileInfoCard(tcpClient: tcpClient,onItemTapped:onItemTapped),
-        SizedBox(height: 20), // Space between the cards
-        // Todo List Card
-        TodoListCard(onItemTapped:onItemTapped ,),
-        SizedBox(height: 20), // Space between the cards
-        ControlSettingsCard()
-      ],
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          const SizedBox(height: 20),
+          ProfileInfoCard(tcpClient: tcpClient, onItemTapped: onItemTapped),
+          const SizedBox(height: 20), // Space between the cards
+          TodoListCard(onItemTapped: onItemTapped),
+          const SizedBox(height: 20), // Space between the cards
+          const ControlSettingsCard(),
+        ],
+      ),
     );
   }
 }
-

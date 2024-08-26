@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class AACTopBar extends StatelessWidget {
-  const AACTopBar({super.key, required this.tcpClient});
+  const AACTopBar({super.key, required this.tcpClient, required this.onItemTapped,});
   final TcpClientHelper tcpClient;
-
+final Function(int) onItemTapped;
   @override
   Widget build(BuildContext context) {
+    final gameData = Provider.of<GameData>(context);
     return Container(
       color:  Colors.transparent, // Background color
       child: Stack(
@@ -19,12 +22,12 @@ class AACTopBar extends StatelessWidget {
               Container(
                 height: 130,
                 color: Colors.blue,
-                child: const Padding(
-                  padding: EdgeInsets.only(left: 16, right: 16),
+                child:  Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      const Text(
                         "Today's Task",
                         style: TextStyle(
                           fontSize: 24,
@@ -32,7 +35,10 @@ class AACTopBar extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Icon(Icons.menu, color: Colors.white),
+                      IconButton(
+                        icon: const Icon(Icons.menu, color: Colors.white),
+                        onPressed: () => onItemTapped(3), // Add functionality if needed
+                      ),
                     ],
                   ),
                 ),
@@ -71,21 +77,22 @@ class AACTopBar extends StatelessWidget {
                       children: [
                         // Default Icon for Profile Picture
                         CircleAvatar(
-                          radius: 24,
+                          radius: 30,
                           backgroundColor: Colors.grey[300],
-                          child: Icon(
-                            Icons.person,
-                            color: Colors.white,
+                          child: const CircleAvatar(
+                            radius: 30,
+                            backgroundImage: AssetImage(
+                                'assets/images/profile.png'), // Replace with your profile image
                           ),
                         ),
-                        SizedBox(width: 16),
+                        const SizedBox(width: 16),
                         // Name and Status
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              tcpClient.gameData.currentProfile,
-                              style: TextStyle(
+                              gameData.currentProfile,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 18,
                               ),

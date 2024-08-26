@@ -19,12 +19,12 @@ class AddTaskFloatingButton extends StatelessWidget {
             top: Radius.circular(20),
           ),
         ),
-        builder: (context) => AddTaskBottomSheet(),
+        builder: (context) => const AddTaskBottomSheet(),
       );
     },
     backgroundColor: Colors.transparent, // Make the background transparent
     elevation: 0, // Remove any shadow
-    child: Icon(
+    child: const Icon(
       Icons.add_circle,
       size: 60, // Adjust the icon size as needed
       color: Colors.blue, // The icon color
@@ -61,7 +61,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
+          const Center(
             child: Text(
               'New Task',
               style: TextStyle(
@@ -70,13 +70,13 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
               ),
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           // Styled Box
           Container(
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(
                   color: Colors.black12,
                   blurRadius: 4,
@@ -115,10 +115,10 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                       ),
                       DropdownButton<String>(
                         value: _selectedCategory,
-                        icon: Icon(Icons.arrow_drop_down),
+                        icon: const Icon(Icons.arrow_drop_down),
                         iconSize: 20,
                         elevation: 16,
-                        style: TextStyle(color: Colors.black, fontSize: 16),
+                        style: const TextStyle(color: Colors.black, fontSize: 16),
                         underline: Container(
                           height: 0,
                         ),
@@ -140,7 +140,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                                   size: 20,
                                   color: Colors.grey,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(value),
                               ],
                             ),
@@ -150,7 +150,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                     ],
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 // Task Name Label and TextField with padding
                 Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -164,7 +164,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                           fontSize: 16,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       TextField(
                         controller: _tasksController,
                         decoration: InputDecoration(
@@ -173,16 +173,16 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                           fillColor: Colors.grey[100],
                         ),
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       // Notes Label and TextField with padding
-                      Text(
+                      const Text(
                         'Notes',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       TextField(
                         controller: _notesController,
                         decoration: InputDecoration(
@@ -226,12 +226,12 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.blue,
                 foregroundColor: Colors.white,
-                minimumSize: Size(double.infinity, 50),
+                minimumSize: const Size(double.infinity, 50),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(30),
                 ),
               ),
-              child: Text(
+              child: const Text(
                 'Create Task',
                 style: TextStyle(fontSize: 18),
               ),

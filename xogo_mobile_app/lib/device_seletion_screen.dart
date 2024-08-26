@@ -11,7 +11,7 @@ class DeviceSelectionScreen extends StatelessWidget {
     final gameData = Provider.of<GameData>(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('Device Selection'),
+        title: Text('Device Selection!!!'),
       ),
       body: Column(
         children: [
