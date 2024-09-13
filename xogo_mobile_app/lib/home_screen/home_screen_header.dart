@@ -14,7 +14,7 @@ class HomeScreenHeader extends StatelessWidget {
     User? user = FirebaseAuth.instance.currentUser;
     
     // Get the display name or a default name if it's null
-    String userName = user?.displayName ?? 'User';
+    String userName = user?.email ?? 'Please Sign In';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class FirestoreService {
   final CollectionReference notes =
@@ -17,18 +18,17 @@ class FirestoreService {
     }
   }
 
-  Future<void> addTask(String category,String task, String notes) async {
+  Future<void> addTask(String category, String task, String notes) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         await tasks.add({
           'category': category,
           'task': task,
-          'notes' : notes,
+          'notes': notes,
           'timestamp': Timestamp.now(),
           'uid': user.uid,
           'completed': false,
-          
         });
       } else {
         print('No user is currently signed in.');
@@ -38,7 +38,7 @@ class FirestoreService {
     }
   }
 
- Future<void> addProfile(String profile) async {
+  Future<void> addProfile(String profile) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       String uid = '0'; // Default UID for not logged in users
@@ -50,11 +50,10 @@ class FirestoreService {
       await profiles.add({
         'profile_name': profile,
         'settings1': 1,
-        'settings2' : 2,
+        'settings2': 2,
         'created_time': Timestamp.now(),
         'uid': uid,
       });
-
     } catch (e) {
       print('Error adding profile: $e');
     }
@@ -86,6 +85,38 @@ class FirestoreService {
       //await tasks.doc(taskId).delete();
     } catch (e) {
       print('Error completing task: $e');
+    }
+  }
+
+  Future<void> saveTokenToFirestore() async {
+    try {
+      // Fetch the current Firebase Messaging token
+      String? token = await FirebaseMessaging.instance.getToken();
+      final user = FirebaseAuth.instance.currentUser;
+
+      // Ensure both the token and the user are not null
+      if (token != null && user != null) {
+        // Save the token to Firestore under the user's UID
+        await FirebaseFirestore.instance
+            .collection('user_tokens')
+            .doc(user.uid)
+            .set({
+          'token': token,
+          'createdAt': FieldValue.serverTimestamp(), // Save the timestamp
+        });
+        print('FCM Token saved to Firestore for user: ${user.uid}');
+      } else {
+        // Handle cases where token or user is null
+        if (token == null) {
+          print('Error: Failed to fetch FCM token');
+        }
+        if (user == null) {
+          print('Error: No user is currently logged in');
+        }
+      }
+    } catch (e) {
+      // Log any errors that occur during the process
+      print('Error saving FCM token to Firestore: $e');
     }
   }
 }

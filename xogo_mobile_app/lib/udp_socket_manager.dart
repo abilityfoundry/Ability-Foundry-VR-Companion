@@ -10,10 +10,10 @@ class UDPSocketManager {
   static final UDPSocketManager _instance = UDPSocketManager._internal();
 
   RawDatagramSocket? udpDiscoverySocket;
-  RawDatagramSocket? udpVideoSocket;
+  // RawDatagramSocket? udpVideoSocket;
   Function(Uint8List data)? onDataReceived;
   int discoveryPort = 8888;
-  int videoPort = 8051;
+  // int videoPort = 8051;
 
   factory UDPSocketManager() {
     return _instance;
@@ -40,21 +40,21 @@ class UDPSocketManager {
       print("Discovery socket already bound");
     }
 
-    if (udpVideoSocket == null) {
-      udpVideoSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, videoPort);
-      print("Video socket bound on port $videoPort");
+    // if (udpVideoSocket == null) {
+    //   udpVideoSocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, videoPort);
+    //   print("Video socket bound on port $videoPort");
 
-      udpVideoSocket?.listen((RawSocketEvent event) {
-        if (event == RawSocketEvent.read) {
-          Datagram? dg = udpVideoSocket?.receive();
-          if (dg != null && onDataReceived != null) {
-            onDataReceived!(dg.data);
-          }
-        }
-      });
-    } else {
-      print("Video socket already bound");
-    }
+    //   udpVideoSocket?.listen((RawSocketEvent event) {
+    //     if (event == RawSocketEvent.read) {
+    //       Datagram? dg = udpVideoSocket?.receive();
+    //       if (dg != null && onDataReceived != null) {
+    //         onDataReceived!(dg.data);
+    //       }
+    //     }
+    //   });
+    // } else {
+    //   print("Video socket already bound");
+    // }
   }
 
   void closeDiscoverySocket() {
@@ -65,11 +65,11 @@ class UDPSocketManager {
     }
   }
 
-  void closeVideoSocket() {
-    if (udpVideoSocket != null) {
-      udpVideoSocket!.close();
-      udpVideoSocket = null;
-      print("Video socket closed");
-    }
-  }
+  // void closeVideoSocket() {
+  //   if (udpVideoSocket != null) {
+  //     udpVideoSocket!.close();
+  //     udpVideoSocket = null;
+  //     print("Video socket closed");
+  //   }
+  // }
 }

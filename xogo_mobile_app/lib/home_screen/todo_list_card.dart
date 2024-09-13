@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:xogo_mobile_app/firestore_service.dart';
+import 'package:xogo_mobile_app/account/firestore_service.dart';
 
 class TodoListCard extends StatelessWidget {
   final FirestoreService firestoreService = FirestoreService();

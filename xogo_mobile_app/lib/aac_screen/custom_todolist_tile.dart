@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:xogo_mobile_app/firestore_service.dart'; // Make sure to import your Firestore service
+import 'package:xogo_mobile_app/account/firestore_service.dart'; // Make sure to import your Firestore service
 
 class CustomTodoListTile extends StatelessWidget {
   final String taskCategory;

@@ -1,27 +1,44 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
-import 'package:xogo_mobile_app/auth_page.dart';
+import 'package:xogo_mobile_app/account/account_page.dart';
+import 'package:xogo_mobile_app/account/auth_gate.dart';
+import 'package:xogo_mobile_app/account/auth_page.dart';
+import 'package:xogo_mobile_app/account/auth_page_in_app.dart';
+import 'package:xogo_mobile_app/account/forgot_password_page.dart';
+import 'package:xogo_mobile_app/account/sign_in_page.dart';
+import 'package:xogo_mobile_app/account/sign_up_page.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen.dart';
 import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
-import 'package:xogo_mobile_app/firebase_options.dart';
+import 'package:xogo_mobile_app/account/firebase_options.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  print('Handling a background message: ${message.messageId}');
+}
+
 Future<void> main() async {
-  //debugPaintPointersEnabled = true; 
+  //debugPaintPointersEnabled = true;
   WidgetsFlutterBinding.ensureInitialized();
   final localNotificationService = LocalNotificationService();
   await localNotificationService.setup();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  if (apnsToken != null) {
+    print("apnsToken is not null");
+  } else {
+    print("token is null");
+  }
   runApp(
     ChangeNotifierProvider(
       create: (context) => GameData(),
@@ -38,10 +55,18 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       theme: ThemeData(
         primarySwatch: Colors.blue,
-        scaffoldBackgroundColor: Colors.white, // Set the background color to white
+        scaffoldBackgroundColor:
+            Colors.white, // Set the background color to white
         fontFamily: 'Arial',
       ),
-      home: MainScreenContainer(), // Changed to MainScreenContainer
+      home: const AuthGate(),
+     routes: {
+        '/sign-in': (context) => const SignInPage(),
+        '/sign-up': (context) => const SignUpPage(),
+        '/forgot-password': (context) => const ForgotPasswordPage(),
+        '/account': (context) => const AccountPage(),
+        '/home': (context) => const MainScreenContainer(), 
+      },
     );
   }
 }
@@ -63,6 +88,22 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   @override
   void initState() {
     super.initState();
+
+    FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    FirebaseMessaging.instance.getToken().then((token) {
+      print("FCM Token: $token");
+    });
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('Got a message whilst in the foreground!');
+      print('Message data: ${message.data}');
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+      }
+    });
     _gameData = Provider.of<GameData>(context, listen: false);
     _tcpClient = TcpClientHelper(
       (data, context) {
@@ -71,11 +112,20 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       _gameData,
     );
     _widgetOptions = [
-      HomeScreen(tcpClient: _tcpClient, onItemTapped: onItemTapped,), // MainScreen as the first option
+      HomeScreen(
+        tcpClient: _tcpClient,
+        onItemTapped: onItemTapped,
+      ), // MainScreen as the first option
       //DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
-      CastingScreen(tcpClient: _tcpClient, onItemTapped: onItemTapped,),
-      AACScreen(tcpClient: _tcpClient, onItemTapped:onItemTapped ,),
-      AuthPage(),
+      CastingScreen(
+        tcpClient: _tcpClient,
+        onItemTapped: onItemTapped,
+      ),
+      AACScreen(
+        tcpClient: _tcpClient,
+        onItemTapped: onItemTapped,
+      ),
+      const AuthPageInApp(),
     ];
   }
 
@@ -91,6 +141,9 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       _selectedIndex = index;
     });
   }
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +178,7 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
             items: const <BottomNavigationBarItem>[
               BottomNavigationBarItem(
                 icon: Icon(Icons.house_outlined),
-                label: 'Home',
+                label: 'Device',
               ),
               BottomNavigationBarItem(
                 icon: Icon(Icons.sports_esports_outlined),

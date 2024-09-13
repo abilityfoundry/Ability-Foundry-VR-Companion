@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/custom_todolist_tile.dart';
-import 'package:xogo_mobile_app/firestore_service.dart';
+import 'package:xogo_mobile_app/account/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
+import 'package:xogo_mobile_app/account/auth_page.dart';
 
 class DoneList extends StatelessWidget {
   const DoneList({super.key});

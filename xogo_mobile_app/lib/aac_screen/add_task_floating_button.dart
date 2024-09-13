@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
-import 'package:xogo_mobile_app/firestore_service.dart';
+import 'package:xogo_mobile_app/account/firestore_service.dart';
 
 class AddTaskFloatingButton extends StatelessWidget {
   const AddTaskFloatingButton({super.key});
