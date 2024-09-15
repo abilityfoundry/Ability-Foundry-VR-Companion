@@ -30,10 +30,15 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
 
   @override
   void dispose() {
+    _cleanupEventListeners();
     _timer?.cancel(); // Cancel the timer when the widget is disposed
-    _remoteRenderer.dispose();
-    _peerConnection.dispose();
-    widget.tcpClient.dispose();
+
+    _dataChannel?.close();
+    _peerConnection.close(); // Close the peer connection properly
+    _remoteRenderer.dispose(); // Dispose the video renderer
+
+    widget.tcpClient.dispose(); // Clean up TCP client
+
     super.dispose();
   }
 
@@ -46,65 +51,75 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     }
   }
 
-  Future<void> _initializeWebRTC() async {
-    try {
-      final configuration = {
-        'iceServers': [
-          {'urls': 'stun:stun.l.google.com:19302'},
-        ],
-      };
+ Future<void> _initializeWebRTC() async {
+  try {
+    final configuration = {
+      'iceServers': [
+        {'urls': 'stun:stun.l.google.com:19302'},
+        {'urls': 'stun:stun1.l.google.com:19302'},
+      ],
+    };
 
-      _peerConnection = await createPeerConnection(configuration);
-      print("Peer connection created successfully");
+    // Only close the connection if it has been previously initialized
 
-      _peerConnection.onTrack = (RTCTrackEvent event) {
-        if (event.streams.isNotEmpty) {
-          print("Stream added to renderer: ${event.streams[0].id}");
 
-          // Clear the previous stream and force update
-          setState(() {
-            _remoteRenderer.srcObject = null;
-            _hasStream = false; // Reset before assigning new stream
-          });
+    _peerConnection = await createPeerConnection(configuration);
+    print("Peer connection created successfully");
 
-          // Assign the new stream
-          setState(() {
-            _remoteRenderer.srcObject = event.streams[0];
-            _hasStream = true; // Set true when there's a new stream
-          });
+    _peerConnection.onTrack = (RTCTrackEvent event) {
+      if (event.streams.isNotEmpty) {
+        print("Stream added to renderer: ${event.streams[0].id}");
 
-          print("Renderer updated with new stream");
-        } else {
-          print("No streams found in track event.");
+        // Clear the previous stream and force update
+        if (_remoteRenderer.srcObject != null) {
+          _remoteRenderer.srcObject = null;
         }
+
+        // Assign the new stream
+        setState(() {
+          _remoteRenderer.srcObject = event.streams[0];
+          _hasStream = true; // Set true when there's a new stream
+        });
+
+        print("Renderer updated with new stream");
+      } else {
+        print("No streams found in track event.");
+      }
+    };
+
+    _peerConnection.onIceCandidate = (RTCIceCandidate candidate) {
+      if (candidate.candidate != null) {
+        print("Sending ICE candidate: ${candidate.toMap()}");
+        widget.tcpClient.sendIceCandidate(candidate);
+      }
+    };
+
+    _peerConnection.onIceConnectionState = (RTCIceConnectionState state) {
+      print("ICE Connection State: $state");
+    };
+
+    _peerConnection.onDataChannel = (RTCDataChannel dataChannel) {
+      _dataChannel = dataChannel;
+      print("Data Channel Received: ${dataChannel.label}");
+
+      _dataChannel!.onMessage = (RTCDataChannelMessage message) {
+        print("Received message from Unity: ${message.text}");
+        // Handle the received message
       };
 
-      _peerConnection.onIceCandidate = (RTCIceCandidate candidate) {
-        if (candidate.candidate != null) {
-          print("Sending ICE candidate: ${candidate.toMap()}");
-          widget.tcpClient.sendIceCandidate(candidate);
-        }
-      };
+      // Now that the data channel is ready, start sending messages
+      //_startSendingMessages();
+    };
+  } catch (e) {
+    print("Error initializing WebRTC: $e");
+  }
+}
 
-      _peerConnection.onIceConnectionState = (RTCIceConnectionState state) {
-        print("ICE Connection State: $state");
-      };
-
-      _peerConnection.onDataChannel = (RTCDataChannel dataChannel) {
-        _dataChannel = dataChannel;
-        print("Data Channel Received: ${dataChannel.label}");
-
-        _dataChannel!.onMessage = (RTCDataChannelMessage message) {
-          print("Received message from Unity: ${message.text}");
-          // Handle the received message
-        };
-
-        // Now that the data channel is ready, start sending messages
-        //_startSendingMessages();
-      };
-    } catch (e) {
-      print("Error initializing WebRTC: $e");
-    }
+  void _cleanupEventListeners() {
+    _peerConnection.onTrack = null;
+    _peerConnection.onIceCandidate = null;
+    _peerConnection.onIceConnectionState = null;
+    _dataChannel?.onMessage = null;
   }
 
   void _handleIncomingMessage(
@@ -181,39 +196,41 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     }
   }
 
- @override
-Widget build(BuildContext context) {
-  return Column(
-    children: [
-      SizedBox(
-        width: 400,
-        height: 320,
-        child: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20), // Adjust the radius for the rounded corners
-            child: _hasStream
-                ? RTCVideoView(
-                    _remoteRenderer,
-                    objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                  )
-                : Container(
-                    color: Colors.grey, // Gray background when no stream is available
-                    child: const Center(
-                      child: Text(
-                        'No Signal', // Message when there is no stream
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        SizedBox(
+          width: 400,
+          height: 320,
+          child: Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                  20), // Adjust the radius for the rounded corners
+              child: _hasStream
+                  ? RTCVideoView(
+                      _remoteRenderer,
+                      objectFit:
+                          RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+                    )
+                  : Container(
+                      color: Colors
+                          .grey, // Gray background when no stream is available
+                      child: const Center(
+                        child: Text(
+                          'No Signal', // Message when there is no stream
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ),
-      ),
-    ],
-  );
-}
-
+      ],
+    );
+  }
 }

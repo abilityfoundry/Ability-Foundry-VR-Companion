@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ffi';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -21,7 +22,6 @@ class GameData extends ChangeNotifier {
   String? get selectedDevice => _selectedDevice;
   bool needKeyboard;
   String RTCoffer;
-
   ConnectionTriState connectStatus = ConnectionTriState.idle;
 
   List<String> games;
@@ -35,6 +35,8 @@ class GameData extends ChangeNotifier {
   List<String> _completedTodoList = [];
 
   List<String> get completedTodoList => _completedTodoList;
+  int? _timerInSeconds;
+  Timer? _timer;
 
   GameData({
     this.games = const ["Game 1", "Game 2", "Game 3"],
@@ -181,31 +183,31 @@ class GameData extends ChangeNotifier {
     return true;
   }
 
-void updateFromMap(Map<String, dynamic> map) {
-  if (map.containsKey('MessageType') && map['MessageType'] is String) {
-    var command = map['MessageType'];
-    switch (command) {
-      // case 'Offer':
-      //   // RTCoffer = map['Value'];
-      //   // print(map['Value']);
-      //   break; // Break added here
-      case 'GameData':
-        updateGameData(map['GameData']);
-        break; // Break added here
-      case 'AddTodoListTask':
-        addTodoItem(map['Value']);
-        break; // Break added here
-      case 'EditingTodoListTask':
-        editingTodoListTask(map['Value']);
-        break; // Break added here
-      default:
-        print('Unknown message type: $command'); // Handle unknown message types
-        break; // Break added here
+  void updateFromMap(Map<String, dynamic> map) {
+    if (map.containsKey('MessageType') && map['MessageType'] is String) {
+      var command = map['MessageType'];
+      switch (command) {
+        // case 'Offer':
+        //   // RTCoffer = map['Value'];
+        //   // print(map['Value']);
+        //   break; // Break added here
+        case 'GameData':
+          updateGameData(map['GameData']);
+          break; // Break added here
+        case 'AddTodoListTask':
+          addTodoItem(map['Value']);
+          break; // Break added here
+        case 'EditingTodoListTask':
+          editingTodoListTask(map['Value']);
+          break; // Break added here
+        default:
+          print(
+              'Unknown message type: $command'); // Handle unknown message types
+          break; // Break added here
+      }
     }
+    notifyListeners();
   }
-  notifyListeners();
-}
-
 
   void updateGameData(Map<String, dynamic> map) {
     print(map);
@@ -295,10 +297,55 @@ void updateFromMap(Map<String, dynamic> map) {
     } else {
       print("Controls key is missing or is not a List.");
     }
+
+    if (map.containsKey('Timer') && map['Timer'] is int) {
+      try {
+        int receivedTime = map['Timer'];
+        startTimer(receivedTime);
+        print("Timer started from: $receivedTime seconds");
+      } catch (e) {
+        print("Failed to parse timer value from map");
+      }
+    } else {
+      print("Timer key is missing or is not a int.");
+    }
   }
 
   void updateConnectStatus(ConnectionTriState status) {
     connectStatus = status;
     notifyListeners();
+  }
+
+
+   // Getter to display time in a formatted way
+  String get timerDisplay {
+    if (_timerInSeconds == null) {
+      return "--";
+    }
+    final int minutes = _timerInSeconds! ~/ 60;
+    final int seconds = _timerInSeconds! % 60;
+    return "${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}";
+  }
+
+  void startTimer(int startFrom) {
+    _timerInSeconds = startFrom;
+    _timer?.cancel(); // Cancel any existing timers
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      _timerInSeconds = (_timerInSeconds ?? 0) + 1;
+      notifyListeners();
+    });
+  }
+
+  void stopTimer() {
+    _timer?.cancel();
+    _timer = null;
+    _timerInSeconds = null; // Reset to display `--`
+    notifyListeners();
+  }
+
+    @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 }

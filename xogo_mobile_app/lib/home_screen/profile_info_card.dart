@@ -204,7 +204,7 @@ class ProfileInfoCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Playing a game for 30mins',
+                          'Playing a game for ${tcpClient.gameData.timerDisplay}',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.grey[600],
