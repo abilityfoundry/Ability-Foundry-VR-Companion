@@ -316,8 +316,7 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-
-   // Getter to display time in a formatted way
+  // Getter to display time in a formatted way
   String get timerDisplay {
     if (_timerInSeconds == null) {
       return "--";
@@ -343,7 +342,7 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-    @override
+  @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
