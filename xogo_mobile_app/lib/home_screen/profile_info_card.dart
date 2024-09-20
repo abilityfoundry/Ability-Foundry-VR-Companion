@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
-import 'package:xogo_mobile_app/device_seletion_screen.dart';
+import 'package:xogo_mobile_app/home_screen/device_seletion_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 

@@ -19,6 +19,7 @@ class TcpClientHelper {
   int _port = defaultPort;
   BuildContext? _context;
   GameData gameData;
+  bool _isDisposing = false;
 
   TcpClientHelper(this.onDataReceived, this.gameData);
 
@@ -73,6 +74,7 @@ class TcpClientHelper {
   }
 
 void dataHandler(List<int> data, BuildContext context) {
+  if (_isDisposing) return;
   String receivedData = _decoder.convert(data);
   // Split the received data by the newline delimiter
   List<String> messages = receivedData.split('\n');
@@ -95,15 +97,17 @@ void dataHandler(List<int> data, BuildContext context) {
 }
 
   void errorHandler(error) {
+    if (_isDisposing) return;
     print("Error: $error");
     gameData.updateConnectStatus(ConnectionTriState.idle);
     attemptReconnect();
   }
 
   void doneHandler() {
+    if (_isDisposing) return;
     print("Connection has terminated.");
-    gameData.updateConnectStatus(ConnectionTriState.idle);
-    attemptReconnect();
+    //gameData.updateConnectStatus(ConnectionTriState.idle);
+    //attemptReconnect();
   }
 
   void attemptReconnect() async {
@@ -139,7 +143,7 @@ void send(String message) {
     _socket!.write(delimitedMessage);
     print('TCP server sent message: $delimitedMessage');
   } catch (e) {
-    print("Error sending message: $e");
+    print("Error sending message: $e , $message");
   }
 }
 
@@ -228,6 +232,8 @@ void sendIceCandidate(RTCIceCandidate candidate) {
   }
 
   void dispose() {
+    _isDisposing = true;
     _socket?.destroy();
+    _socket = null; // Nullify the socket
   }
 }

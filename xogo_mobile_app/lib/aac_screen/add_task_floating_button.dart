@@ -1,4 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/account/firestore_service.dart';
@@ -8,30 +10,29 @@ class AddTaskFloatingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-  return FloatingActionButton(
-    onPressed: () {
-      showModalBottomSheet(
-        backgroundColor: Colors.white,
-        context: context,
-        isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(20),
+    return FloatingActionButton(
+      onPressed: () {
+        showModalBottomSheet(
+          backgroundColor: Colors.white,
+          context: context,
+          isScrollControlled: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(20),
+            ),
           ),
-        ),
-        builder: (context) => const AddTaskBottomSheet(),
-      );
-    },
-    backgroundColor: Colors.transparent, // Make the background transparent
-    elevation: 0, // Remove any shadow
-    child: const Icon(
-      Icons.add_circle,
-      size: 60, // Adjust the icon size as needed
-      color: Colors.blue, // The icon color
-    ),
-  );
-}
-
+          builder: (context) => const AddTaskBottomSheet(),
+        );
+      },
+      backgroundColor: Colors.transparent, // Make the background transparent
+      elevation: 0, // Remove any shadow
+      child: const Icon(
+        Icons.add_circle,
+        size: 60, // Adjust the icon size as needed
+        color: Colors.blue, // The icon color
+      ),
+    );
+  }
 }
 
 class AddTaskBottomSheet extends StatefulWidget {
@@ -84,7 +85,6 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                 ),
               ],
             ),
-            //padding: const EdgeInsets.all(16.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -203,17 +203,26 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
           Center(
             child: ElevatedButton(
               onPressed: () {
-                if (_tasksController.text.isNotEmpty) {
+                if (_tasksController.text.isNotEmpty) { 
                   // Add the task to the local state
-                  Provider.of<GameData>(context, listen: false)
-                      .addTodoItem(_tasksController.text);
+                  Map<String, String> newTask = {
+                    'task': _tasksController.text,
+                    'category': _selectedCategory,
+                    'notes': _notesController.text,
+                    'creationTime': DateFormat('MM/dd hh:mm a').format(DateTime.now()), // Store creation time as string
+                  };
 
-                  // Add the task to Firestore
-                  firestoreService.addTask(
-                    _selectedCategory,
-                    _tasksController.text,
-                    _notesController.text,
-                  );
+                  Provider.of<GameData>(context, listen: false)
+                      .addTodoItem(newTask);
+
+                  // Check if the user is logged in to add the task to Firestore
+                  if (FirebaseAuth.instance.currentUser != null) {
+                    firestoreService.addTask(
+                      _selectedCategory,
+                      _tasksController.text,
+                      _notesController.text,
+                    );
+                  }
 
                   // Clear the text fields
                   _tasksController.clear();

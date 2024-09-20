@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:xogo_mobile_app/account/firestore_service.dart'; // Make sure to import your Firestore service
+import 'package:xogo_mobile_app/game_data.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/account/firestore_service.dart';
 
 class CustomTodoListTile extends StatelessWidget {
   final String taskCategory;
@@ -7,8 +9,8 @@ class CustomTodoListTile extends StatelessWidget {
   final String tasks;
   final String notes;
   final bool isCompleted;
-  final String taskId; // Add this to track the task's ID
-  final FirestoreService firestoreService; // Add this to perform the task completion
+  final String taskId; // Task ID to track the task
+  final FirestoreService? firestoreService; // Make Firestore service optional
 
   const CustomTodoListTile({
     super.key,
@@ -18,7 +20,7 @@ class CustomTodoListTile extends StatelessWidget {
     required this.notes,
     required this.isCompleted,
     required this.taskId, // Include task ID
-    required this.firestoreService, // Include Firestore service
+    this.firestoreService, // Make Firestore service optional
   });
 
   @override
@@ -124,7 +126,14 @@ class CustomTodoListTile extends StatelessWidget {
                   child: GestureDetector(
                     onTap: () {
                       if (!isCompleted) {
-                        firestoreService.completeTask(taskId);
+                        // Transfer task to completed list in GameData
+                        Provider.of<GameData>(context, listen: false).completeTodoItem(int.parse(taskId));
+
+                        // If Firestore service is available, complete the task in Firestore as well
+                        if (firestoreService != null) {
+                          firestoreService!.completeTask(taskId);
+                        }
+
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('$tasks marked as completed'),

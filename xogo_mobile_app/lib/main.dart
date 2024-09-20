@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/account/account_page.dart';
 import 'package:xogo_mobile_app/account/auth_gate.dart';
-import 'package:xogo_mobile_app/account/auth_page.dart';
 import 'package:xogo_mobile_app/account/auth_page_in_app.dart';
 import 'package:xogo_mobile_app/account/forgot_password_page.dart';
 import 'package:xogo_mobile_app/account/sign_in_page.dart';

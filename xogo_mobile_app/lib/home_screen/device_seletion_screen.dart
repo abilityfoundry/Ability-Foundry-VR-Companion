@@ -6,17 +6,18 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';
 class DeviceSelectionScreen extends StatelessWidget {
   const DeviceSelectionScreen({super.key, required this.tcpClient});
   final TcpClientHelper tcpClient;
+
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('Device Selection!!!'),
+        title: const Text('Device Selection'),
       ),
       body: Column(
         children: [
           Container(
-            padding: EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
               color: Colors.white,
               boxShadow: [
@@ -24,17 +25,17 @@ class DeviceSelectionScreen extends StatelessWidget {
                   color: Colors.grey.withOpacity(0.5),
                   spreadRadius: 2,
                   blurRadius: 5,
-                  offset: Offset(0, 3),
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Searching for devices on: wifi name',
+                const Text('Searching for devices on: wifi name',
                     style: TextStyle(color: Colors.black)),
                 IconButton(
-                  icon: Icon(Icons.refresh),
+                  icon: const Icon(Icons.refresh),
                   onPressed: () {
                     gameData.clearDevices();
                     // Optionally, you can trigger a refresh here
@@ -46,17 +47,18 @@ class DeviceSelectionScreen extends StatelessWidget {
           const SizedBox(height: 10),
           const Align(
             alignment: Alignment.centerLeft,
-            child: Text('Detected device: ', style: TextStyle(color: Colors.black)),
+            child: Text('Detected devices:', style: TextStyle(color: Colors.black)),
           ),
           Expanded(
             child: ListView.builder(
               itemCount: gameData.detectedDevices.length,
               itemBuilder: (context, index) {
+                final device = gameData.detectedDevices[index];
                 return DeviceTile(
-                  deviceName: gameData.detectedDevices[index],
+                  deviceName: device['name']!, // Device name
+                  ipAddress: device['ip']!, // IP address
                   onSelect: () {
-                    var deviceIP = gameData.detectedDevices[index].trim();
-                    gameData.selectDevice(deviceIP, tcpClient, context);
+                    gameData.selectDevice(device['ip']!, tcpClient, context);
                     Navigator.pop(context);
                   },
                 );
@@ -76,24 +78,41 @@ class DeviceSelectionScreen extends StatelessWidget {
 }
 
 class DeviceTile extends StatelessWidget {
-  const DeviceTile({super.key, required this.deviceName, required this.onSelect});
   final String deviceName;
+  final String ipAddress;
   final VoidCallback onSelect;
+
+  const DeviceTile({
+    Key? key,
+    required this.deviceName,
+    required this.ipAddress,
+    required this.onSelect,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
       tileColor: Colors.blue.shade200,
-      title: Text(deviceName, style: TextStyle(color: Colors.white)),
+      title: Text(
+        deviceName,
+        style: const TextStyle(color: Colors.white),
+      ),
+      subtitle: Text(
+        ipAddress,
+        style: const TextStyle(color: Colors.white70),
+      ),
       trailing: ElevatedButton(
         onPressed: onSelect,
-        child: Text('Connect', style: TextStyle(color: Colors.white)),
+        child: const Text(
+          'Connect',
+          style: TextStyle(color: Colors.white),
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.blue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
           ),
-          elevation: 5, // Added elevation
+          elevation: 5,
         ),
       ),
     );

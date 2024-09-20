@@ -31,13 +31,13 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   @override
   void dispose() {
     _cleanupEventListeners();
+    widget.tcpClient.onDataReceived = (_, __) {};
+  widget.tcpClient.dispose();
     _timer?.cancel(); // Cancel the timer when the widget is disposed
 
     _dataChannel?.close();
     _peerConnection.close(); // Close the peer connection properly
     _remoteRenderer.dispose(); // Dispose the video renderer
-
-    widget.tcpClient.dispose(); // Clean up TCP client
 
     super.dispose();
   }

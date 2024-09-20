@@ -28,56 +28,66 @@ class TodoList extends StatelessWidget {
     );
   }
 
-  Widget _buildLocalTodoList(BuildContext context) {
-    return Consumer<GameData>(
-      builder: (context, gameData, child) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: gameData.todoList.isEmpty
-                  ? Center(
-                      child: Text(
-                        'All tasks done!',
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: Colors.grey,
-                        ),
+ Widget _buildLocalTodoList(BuildContext context) {
+  return Consumer<GameData>(
+    builder: (context, gameData, child) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: gameData.todoList.isEmpty
+                ? Center(
+                    child: Text(
+                      'All tasks done!',
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.grey,
                       ),
-                    )
-                  : ListView.builder(
+                    ),
+                  )
+                : Padding( // Wrap ListView.builder with Padding
+                    padding: EdgeInsets.zero, // Set padding to zero
+                    child: ListView.builder(
+                      padding: EdgeInsets.zero, // Remove any default padding
                       itemCount: gameData.todoList.length,
                       itemBuilder: (context, index) {
-                        final item = gameData.todoList[index];
+                        final taskData = gameData.todoList[index];
+                        final task = taskData['task'] ?? 'Unnamed Task';
+                        final category = taskData['category'] ?? 'Not Categorized';
+                        final notes = taskData['notes'] ?? 'No notes';
+                        final creationTime = taskData['creationTime'] ?? 'N/A';
+
                         return Dismissible(
-                          key: Key(item),
+                          key: Key(task),
                           onDismissed: (direction) {
                             gameData.removeTodoItem(index);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('$item dismissed'),
+                                content: Text('$task dismissed'),
                               ),
                             );
                           },
                           background: Container(color: Colors.red),
-                          child: ListTile(
-                            title: Text(item),
-                            trailing: IconButton(
-                              icon: Icon(Icons.check),
-                              onPressed: () {
-                                gameData.completeTodoItem(index);
-                              },
-                            ),
+                          child: CustomTodoListTile(
+                            taskId: index.toString(),
+                            taskCategory: category,
+                            creationTime: creationTime,
+                            tasks: task,
+                            isCompleted: false,
+                            notes: notes,
                           ),
                         );
                       },
                     ),
-            ),
-          ],
-        );
-      },
-    );
-  }
+                  ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
 
   Widget _buildFirestoreTodoList() {
   final FirestoreService firestoreService = FirestoreService();
