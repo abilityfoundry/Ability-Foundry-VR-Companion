@@ -25,7 +25,13 @@ class GameData extends ChangeNotifier {
   String? get selectedDevice => _selectedDevice;
   bool needKeyboard;
   String RTCoffer;
-  ConnectionTriState connectStatus = ConnectionTriState.idle;
+  ConnectionTriState _connectionStatus = ConnectionTriState.idle;
+  ConnectionTriState get connectionStatus => _connectionStatus;
+
+  void updateConnectStatus(ConnectionTriState status) {
+    _connectionStatus = status;
+    notifyListeners(); // Notify listeners of the change
+  }
 
   List<String> games;
   List<List<String>> controls;
@@ -340,20 +346,20 @@ class GameData extends ChangeNotifier {
     }
   }
 
-void updateConnectStatus(ConnectionTriState status) {
-  connectStatus = status;
+// void updateConnectStatus(ConnectionTriState status) {
+//   connectStatus = status;
 
-  // Check if it's safe to call notifyListeners()
-  if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle ||
-      SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks) {
-    notifyListeners();
-  } else {
-    // Schedule it for the next frame
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      notifyListeners();
-    });
-  }
-}
+//   // Check if it's safe to call notifyListeners()
+//   if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle ||
+//       SchedulerBinding.instance.schedulerPhase == SchedulerPhase.postFrameCallbacks) {
+//     notifyListeners();
+//   } else {
+//     // Schedule it for the next frame
+//     SchedulerBinding.instance.addPostFrameCallback((_) {
+//       notifyListeners();
+//     });
+//   }
+// }
 
   // Getter to display time in a formatted way
   String get timerDisplay {

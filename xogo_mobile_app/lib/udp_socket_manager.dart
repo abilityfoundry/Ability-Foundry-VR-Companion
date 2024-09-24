@@ -21,27 +21,20 @@ class UDPSocketManager {
 
   Future<void> bindSockets(BuildContext context) async {
     if (udpDiscoverySocket == null) {
-      udpDiscoverySocket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
+      udpDiscoverySocket =
+          await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
       print("Discovery socket bound on port $discoveryPort");
 
       udpDiscoverySocket?.listen((RawSocketEvent event) {
         if (event == RawSocketEvent.read) {
           Datagram? dg = udpDiscoverySocket?.receive();
           if (dg != null) {
-            String message = utf8.decode(dg.data);
-            //print("Received message: $message from ${dg.address.address}:${dg.port}");
+            String message = utf8.decode(dg.data).trim();
+            String deviceName = message;
+            String ipAddress = dg.address.address;
 
-            // Split the received message into IP and device name using the separator "|"
-            List<String> parts = message.split('|');
-            if (parts.length == 2) {
-              String ipAddress = parts[0];
-              String deviceName = parts[1];
-
-              // Update the GameData with the received IP and device name
-              Provider.of<GameData>(context, listen: false).addDevice(ipAddress, deviceName);
-            } else {
-              print("Received message is not in the expected format");
-            }
+            Provider.of<GameData>(context, listen: false)
+                .addDevice(ipAddress, deviceName);
           }
         }
       });

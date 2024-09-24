@@ -145,7 +145,7 @@ class ProfileInfoCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: _getConnectionStatusColor(
-                                tcpClient.gameData.connectStatus),
+                                tcpClient.gameData.connectionStatus),
                           ),
                         ),
                         IconButton(
