@@ -9,14 +9,13 @@ import 'package:xogo_mobile_app/webrtc/game_setting_button.dart';
 class CastingScreenHeader extends StatelessWidget {
   const CastingScreenHeader({
     super.key,
-    required this.tcpClient,
     required this.onItemTapped,
   });
-  final TcpClientHelper tcpClient;
   final Function(int) onItemTapped;
   
   @override
   Widget build(BuildContext context) {
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     final gameData = Provider.of<GameData>(context);
     return Container(
       color: Colors.transparent, // Background color
@@ -115,7 +114,7 @@ class CastingScreenHeader extends StatelessWidget {
                           ],
                         ),
                         // Switch Button
-                        SwitchProfileButton(tcpClient: tcpClient),
+                        const SwitchProfileButton(),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -153,7 +152,7 @@ class CastingScreenHeader extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            GameSettingButton(tcpClient: tcpClient),
+                            GameSettingButton(),
                           ],
                         ),
                       ),

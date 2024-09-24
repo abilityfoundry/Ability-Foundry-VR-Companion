@@ -6,10 +6,7 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class SwitchProfileButton extends StatefulWidget {
-  final TcpClientHelper tcpClient;
-  
-
- SwitchProfileButton({super.key, required this.tcpClient});
+  const SwitchProfileButton({super.key});
 
   @override
   State<SwitchProfileButton> createState() => _BottomSheetProfilesState();
@@ -17,14 +14,15 @@ class SwitchProfileButton extends StatefulWidget {
 
 class _BottomSheetProfilesState extends State<SwitchProfileButton> {
   final TextEditingController _searchController = TextEditingController();
-  final FirestoreService _firestoreService =  FirestoreService();
-  
+  final FirestoreService _firestoreService = FirestoreService();
+
   List<String> profiles = [];
   List<String> filteredProfiles = [];
   bool isAscending = true;
   OverlayEntry? _overlayEntry;
   bool _isDarkMode = false;
   String _colorBlindOption = 'Normal';
+  TcpClientHelper? tcpClient;
 
   @override
   void initState() {
@@ -34,7 +32,9 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         setState(() {
-          profiles = List.from(Provider.of<GameData>(context, listen: false).profiles);
+          profiles =
+              List.from(Provider.of<GameData>(context, listen: false).profiles);
+          tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
           filteredProfiles = List.from(profiles);
         });
       }
@@ -51,31 +51,36 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
   void _filterProfiles() {
     String searchQuery = _searchController.text.toLowerCase();
     setState(() {
-      filteredProfiles = profiles.where((profile) => profile.toLowerCase().contains(searchQuery)).toList();
+      filteredProfiles = profiles
+          .where((profile) => profile.toLowerCase().contains(searchQuery))
+          .toList();
     });
   }
 
   void _sortProfiles() {
     setState(() {
-      filteredProfiles.sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
+      filteredProfiles
+          .sort((a, b) => isAscending ? a.compareTo(b) : b.compareTo(a));
       isAscending = !isAscending;
     });
   }
 
-  void _confirmProfileChange(BuildContext context, GameData gameData, String profile) {
+  void _confirmProfileChange(
+      BuildContext context, GameData gameData, String profile) {
     _removeOverlay();
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
         return CupertinoAlertDialog(
           title: Text('Confirm Profile Switch'),
-          content: Text('Are you sure you want to switch to profile "$profile"?'),
+          content:
+              Text('Are you sure you want to switch to profile "$profile"?'),
           actions: <Widget>[
             CupertinoDialogAction(
               child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
-                Navigator.of(context).pop();  // Close the dialog only
+                Navigator.of(context).pop(); // Close the dialog only
                 //_showProfileDetails(context, profile);
               },
             ),
@@ -83,9 +88,10 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               child: Text('Confirm'),
               isDefaultAction: true,
               onPressed: () {
-                Navigator.of(context).pop();  // Close the dialog
+                Navigator.of(context).pop(); // Close the dialog
                 Navigator.pop(context); // Close the bottom sheet
-                widget.tcpClient.sendProfileSwitchCommand(profile);  // Send the TCP command
+                tcpClient
+                    ?.sendProfileSwitchCommand(profile); // Send the TCP command
               },
             ),
           ],
@@ -98,7 +104,8 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
-        final TextEditingController _newProfileController = TextEditingController();
+        final TextEditingController _newProfileController =
+            TextEditingController();
         return CupertinoAlertDialog(
           title: Text('Create New Profile'),
           content: Column(
@@ -114,7 +121,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
-                Navigator.of(context).pop();  // Close the dialog
+                Navigator.of(context).pop(); // Close the dialog
               },
             ),
             CupertinoDialogAction(
@@ -125,10 +132,9 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
                   setState(() {
                     profiles.add(_newProfileController.text);
                     filteredProfiles.add(_newProfileController.text);
-                    
                   });
                   _firestoreService.addProfile(_newProfileController.text);
-                  Navigator.of(context).pop();  // Close the dialog
+                  Navigator.of(context).pop(); // Close the dialog
                 }
               },
             ),
@@ -157,12 +163,14 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.all(16.0),
-                          child: Text('Profile Name: $profile', style: TextStyle(fontSize: 18)),
+                          child: Text('Profile Name: $profile',
+                              style: TextStyle(fontSize: 18)),
                         ),
                         _buildDarkModeSwitch(setModalState),
                         _buildColorBlindSegmentedControl(setModalState),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 20),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [
@@ -223,13 +231,20 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Color Blind Mode', style: TextStyle(fontSize: 16)),
+          const Text('Color Blind Mode', style: TextStyle(fontSize: 16)),
           CupertinoSegmentedControl<String>(
-            children: {
-              'Normal': Padding(padding: const EdgeInsets.all(8.0), child: Text('Normal')),
-              'Protanopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Protanopia')),
-              'Deuteranopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Deuteranopia')),
-              'Tritanopia': Padding(padding: const EdgeInsets.all(8.0), child: Text('Tritanopia')),
+            children: const {
+              'Normal': Padding(
+                  padding: EdgeInsets.all(8.0), child: Text('Normal')),
+              'Protanopia': Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text('Protanopia')),
+              'Deuteranopia': Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text('Deuteranopia')),
+              'Tritanopia': Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: Text('Tritanopia')),
             },
             groupValue: _colorBlindOption,
             onValueChanged: (String value) {
@@ -253,7 +268,10 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
     _overlayEntry = null;
   }
 
-  Widget _buildButton({required BuildContext context, required String text, required VoidCallback onPressed}) {
+  Widget _buildButton(
+      {required BuildContext context,
+      required String text,
+      required VoidCallback onPressed}) {
     return CupertinoButton(
       color: CupertinoColors.activeBlue,
       child: Text(text),
@@ -267,7 +285,8 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
       builder: (BuildContext context) {
         return CupertinoAlertDialog(
           title: const Text("Confirm Override"),
-          content: const Text("Are you sure you want to override the current profile?"),
+          content: const Text(
+              "Are you sure you want to override the current profile?"),
           actions: <Widget>[
             CupertinoDialogAction(
               child: const Text('Cancel'),
@@ -282,7 +301,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
                 // Send a command to override the profile
-                widget.tcpClient.sendOverrideProfileCommand();
+                tcpClient?.sendOverrideProfileCommand();
                 // Optionally show a Cupertino-style snackbar equivalent
                 showCupertinoDialog(
                   context: context,
@@ -331,7 +350,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
                 // Send a command to override the profile
-                widget.tcpClient.sendRecalibrateCommand();
+                tcpClient?.sendRecalibrateCommand();
                 // Optionally show a Cupertino-style snackbar equivalent
                 showCupertinoDialog(
                   context: context,
@@ -358,74 +377,83 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
     );
   }
 
-@override
-Widget build(BuildContext context) {
-  final gameData = Provider.of<GameData>(context);
-  return Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      OutlinedButton.icon(
-        onPressed: () => showCupertinoModalPopup<void>(
-          context: context,
-          builder: (BuildContext context) {
-            return StatefulBuilder(
-              builder: (BuildContext context, StateSetter setModalState) {
-                return Container(
-                  height: MediaQuery.of(context).size.height * 0.5,
-                  color: CupertinoColors.systemBackground.resolveFrom(context),
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CupertinoTextField(
-                                controller: _searchController,
-                                placeholder: 'Search Profiles',
-                                prefix: const Icon(CupertinoIcons.search),
-                                onChanged: (value) => setModalState(() {
-                                  _filterProfiles();
-                                }),
+  @override
+  Widget build(BuildContext context) {
+    final gameData = Provider.of<GameData>(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        OutlinedButton.icon(
+          onPressed: () => showCupertinoModalPopup<void>(
+            context: context,
+            builder: (BuildContext context) {
+              return StatefulBuilder(
+                builder: (BuildContext context, StateSetter setModalState) {
+                  return Container(
+                    height: MediaQuery.of(context).size.height * 0.5,
+                    color:
+                        CupertinoColors.systemBackground.resolveFrom(context),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: CupertinoTextField(
+                                  controller: _searchController,
+                                  placeholder: 'Search Profiles',
+                                  prefix: const Icon(CupertinoIcons.search),
+                                  onChanged: (value) => setModalState(() {
+                                    _filterProfiles();
+                                  }),
+                                ),
                               ),
-                            ),
-                            CupertinoButton(
-                              child: Icon(isAscending ? CupertinoIcons.sort_up : CupertinoIcons.sort_down),
-                              onPressed: () {
-                                _sortProfiles();
-                                setModalState(() {});
-                              },
-                            ),
-                          ],
+                              CupertinoButton(
+                                child: Icon(isAscending
+                                    ? CupertinoIcons.sort_up
+                                    : CupertinoIcons.sort_down),
+                                onPressed: () {
+                                  _sortProfiles();
+                                  setModalState(() {});
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Expanded(child: _buildProfilesList(context, setModalState, gameData)),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
-        ),
-        icon: Icon(Icons.switch_account_outlined),
-        label: Text('Switch', style: TextStyle(fontSize: 14),),
-        style: OutlinedButton.styleFrom(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-          foregroundColor: const Color.fromARGB(255, 42, 42, 42), // Text color
-          backgroundColor: Colors.white, // Background color (optional for OutlinedButton)
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+                        Expanded(
+                            child: _buildProfilesList(
+                                context, setModalState, gameData)),
+                      ],
+                    ),
+                  );
+                },
+              );
+            },
           ),
-          side: BorderSide(color: Colors.black), // Border color and width
+          icon: Icon(Icons.switch_account_outlined),
+          label: Text(
+            'Switch',
+            style: TextStyle(fontSize: 14),
+          ),
+          style: OutlinedButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+            foregroundColor:
+                const Color.fromARGB(255, 42, 42, 42), // Text color
+            backgroundColor:
+                Colors.white, // Background color (optional for OutlinedButton)
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            side: BorderSide(color: Colors.black), // Border color and width
+          ),
         ),
-      ),
-    ],
-  );
-}
+      ],
+    );
+  }
 
-
-
-  Widget _buildProfilesList(BuildContext context, StateSetter setModalState, GameData gameData) {
+  Widget _buildProfilesList(
+      BuildContext context, StateSetter setModalState, GameData gameData) {
     return Container(
       color: const Color.fromARGB(255, 225, 245, 254),
       child: Column(
@@ -436,20 +464,25 @@ Widget build(BuildContext context) {
               padding: EdgeInsets.zero, // Remove padding from ListView
               itemCount: filteredProfiles.length,
               itemBuilder: (context, index) {
-                bool isCurrentProfile = filteredProfiles[index] == gameData.currentProfile;
+                bool isCurrentProfile =
+                    filteredProfiles[index] == gameData.currentProfile;
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                   child: Row(
                     children: [
                       Expanded(
                         child: CupertinoButton(
-                          color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
+                          color: isCurrentProfile
+                              ? CupertinoColors.systemGrey
+                              : CupertinoColors.activeBlue,
                           disabledColor: CupertinoColors.systemGrey4,
                           pressedOpacity: 0.8,
                           borderRadius: BorderRadius.circular(8.0),
                           onPressed: isCurrentProfile
                               ? null
-                              : () => _confirmProfileChange(context, gameData, filteredProfiles[index]),
+                              : () => _confirmProfileChange(
+                                  context, gameData, filteredProfiles[index]),
                           child: Text(
                             filteredProfiles[index],
                             style: TextStyle(
@@ -459,13 +492,17 @@ Widget build(BuildContext context) {
                         ),
                       ),
                       CupertinoButton(
-                        color: isCurrentProfile ? CupertinoColors.systemGrey : CupertinoColors.activeBlue,
+                        color: isCurrentProfile
+                            ? CupertinoColors.systemGrey
+                            : CupertinoColors.activeBlue,
                         disabledColor: CupertinoColors.systemGrey4,
                         pressedOpacity: 0.8,
                         borderRadius: BorderRadius.circular(8.0),
                         padding: EdgeInsets.symmetric(horizontal: 8.0),
-                        onPressed: () => _showProfileDetails(context, filteredProfiles[index]),
-                        child: Icon(CupertinoIcons.settings, color: CupertinoColors.white),
+                        onPressed: () => _showProfileDetails(
+                            context, filteredProfiles[index]),
+                        child: Icon(CupertinoIcons.settings,
+                            color: CupertinoColors.white),
                       ),
                     ],
                   ),
@@ -478,7 +515,10 @@ Widget build(BuildContext context) {
             child: CupertinoButton(
               borderRadius: BorderRadius.circular(8.0),
               onPressed: _createNewProfile,
-              child: Text('Create New Profile', style: TextStyle(color: Colors.black),),
+              child: Text(
+                'Create New Profile',
+                style: TextStyle(color: Colors.black),
+              ),
               color: Colors.white,
             ),
           ),

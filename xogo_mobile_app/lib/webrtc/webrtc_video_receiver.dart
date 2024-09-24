@@ -2,15 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class WebRTCVideoReceiver extends StatefulWidget {
-  const WebRTCVideoReceiver({super.key, required this.tcpClient});
-  final TcpClientHelper tcpClient;
+  const WebRTCVideoReceiver({super.key});
 
   @override
   _WebRTCVideoReceiverState createState() => _WebRTCVideoReceiverState();
 }
+
 
 class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   final _remoteRenderer = RTCVideoRenderer();
@@ -18,29 +20,37 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   RTCDataChannel? _dataChannel;
   Timer? _timer;
   bool _hasStream = false; // Added to track if there's an active stream
+  TcpClientHelper? tcpClient;
 
   @override
   void initState() {
     super.initState();
     _initRenderer();
     _initializeWebRTC();
-    widget.tcpClient.onDataReceived = _handleIncomingMessage;
-    widget.tcpClient.sendStartRTCSteamCommand("start");
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
+      tcpClient?.onDataReceived = _handleIncomingMessage ;
+      tcpClient?.sendStartRTCSteamCommand("start");
+    });
   }
 
-  @override
-  void dispose() {
-    _cleanupEventListeners();
-    widget.tcpClient.onDataReceived = (_, __) {};
-  widget.tcpClient.dispose();
-    _timer?.cancel(); // Cancel the timer when the widget is disposed
+@override
+void dispose() {
+  _cleanupEventListeners();
 
-    _dataChannel?.close();
-    _peerConnection.close(); // Close the peer connection properly
-    _remoteRenderer.dispose(); // Dispose the video renderer
+  // Remove the callback
+  tcpClient?.onDataReceived = (_, ) {};
 
-    super.dispose();
-  }
+  _timer?.cancel();
+
+  _dataChannel?.close();
+  _peerConnection.close();
+  _remoteRenderer.dispose();
+
+  super.dispose();
+}
+
 
   Future<void> _initRenderer() async {
     try {
@@ -90,7 +100,7 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     _peerConnection.onIceCandidate = (RTCIceCandidate candidate) {
       if (candidate.candidate != null) {
         print("Sending ICE candidate: ${candidate.toMap()}");
-        widget.tcpClient.sendIceCandidate(candidate);
+        tcpClient?.sendIceCandidate(candidate);
       }
     };
 
@@ -122,24 +132,24 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
     _dataChannel?.onMessage = null;
   }
 
-  void _handleIncomingMessage(
-      Map<String, dynamic> message, BuildContext context) async {
-    try {
-      if (message['MessageType'] == 'Offer') {
-        print('Received offer!');
-        await _handleOffer(message['Value']);
-        print('Handled offer');
-      } else if (message['MessageType'] == 'Candidate') {
-        print('Received candidate! Handling candidate :' + message['Value']);
-        await _handleCandidate(jsonDecode(message['Value']));
-      } else {
-        print("Unknown message type: ${message['MessageType']}");
-        widget.tcpClient.gameData.updateFromMap(message);
-      }
-    } catch (e) {
-      print("Error handling incoming message: $e");
+void _handleIncomingMessage(Map<String, dynamic> message) async {
+  final gameData = Provider.of<GameData>(context, listen: false);
+
+  try {
+    if (message['MessageType'] == 'Offer') {
+      await _handleOffer(message['Value']);
+    } else if (message['MessageType'] == 'Candidate') {
+      await _handleCandidate(jsonDecode(message['Value']));
+    } else {
+      gameData.updateFromMap(message);
     }
+  } catch (e) {
+    print("Error handling incoming message: $e");
   }
+}
+
+
+
 
   Future<void> _handleOffer(String sdpJson) async {
     try {
@@ -155,9 +165,8 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
 
       // Send the answer back to Unity through your TCP client
       if (answer.sdp != null) {
-        widget.tcpClient.sendSDPAnswer(answer.sdp!);
-        print("Sent SDP answer");
-        print(answer.toMap());
+        tcpClient?.sendSDPAnswer(answer.sdp!);
+        print("Sent SDP answer :" + answer.toMap());
       } else {
         print("Error: SDP in the answer is null");
       }

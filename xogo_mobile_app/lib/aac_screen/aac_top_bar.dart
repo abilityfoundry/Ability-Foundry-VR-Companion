@@ -5,12 +5,12 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class AACTopBar extends StatelessWidget {
-  const AACTopBar({super.key, required this.tcpClient, required this.onItemTapped,});
-  final TcpClientHelper tcpClient;
+  const AACTopBar({super.key, required this.onItemTapped,});
 final Function(int) onItemTapped;
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     return Container(
       color:  Colors.transparent, // Background color
       child: Stack(
@@ -109,7 +109,7 @@ final Function(int) onItemTapped;
                       ],
                     ),
                     // Switch Button
-                    SwitchProfileButton(tcpClient: tcpClient),
+                    SwitchProfileButton(),
                   ],
                 ),
               ),

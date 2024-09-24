@@ -59,11 +59,11 @@ class TodoListCard extends StatelessWidget {
           // Header with full background color
           Container(
             width: double.infinity,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Color.fromARGB(255, 251, 251, 241),
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
-            child: Padding(
+            child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Text(
                 'To Do List',

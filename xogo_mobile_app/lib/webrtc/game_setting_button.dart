@@ -5,9 +5,9 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart'; // Import the TCP client
 
 class GameSettingButton extends StatefulWidget {
-  final TcpClientHelper tcpClient; // Dependency injection of the TCP client
+// Dependency injection of the TCP client
 
-  const GameSettingButton({super.key, required this.tcpClient});
+  const GameSettingButton({super.key});
 
   @override
   _GameSettingButtonState createState() => _GameSettingButtonState();
@@ -29,7 +29,7 @@ class _GameSettingButtonState extends State<GameSettingButton> {
   void _confirmGameChange(
       BuildContext context, GameData gameData, String selectedGame) {
     _removeOverlay(); // Remove the overlay before showing the dialog
-
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
@@ -47,7 +47,7 @@ class _GameSettingButtonState extends State<GameSettingButton> {
               onPressed: () {
                 Navigator.of(context).pop();
                 //gameData.updateCurrentGame(selectedGame);  // Update the game
-                widget.tcpClient
+                tcpClient
                     .sendGameSwitchCommand(selectedGame); // Send TCP message
               },
             ),

@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class BottomSheetMenu extends StatelessWidget {
-  const BottomSheetMenu({super.key, required this.tcpClient});
-
-  final TcpClientHelper tcpClient;
+  const BottomSheetMenu({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     return CupertinoButton(
       child: const Icon(CupertinoIcons.bars, color: Colors.black,),
       onPressed: () {

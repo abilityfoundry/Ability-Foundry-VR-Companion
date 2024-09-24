@@ -4,13 +4,13 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class GameControlAreaUpdated extends StatelessWidget {
-  const GameControlAreaUpdated({super.key, required this.tcpClient});
+  const GameControlAreaUpdated({super.key});
 
-  final TcpClientHelper tcpClient;
 
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     final int gameIndex = gameData.games.indexOf(gameData.currentPlaying);
     final List<String> currentGameControls = gameData.controls[gameIndex];
 

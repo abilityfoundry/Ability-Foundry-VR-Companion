@@ -2,10 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
+import 'package:xogo_mobile_app/udp_socket_manager.dart';
 
-class DeviceSelectionScreen extends StatelessWidget {
+class DeviceSelectionScreen extends StatefulWidget {
   const DeviceSelectionScreen({super.key, required this.tcpClient});
   final TcpClientHelper tcpClient;
+
+   @override
+  _DeviceSelectionScreenState createState() => _DeviceSelectionScreenState();
+}
+class _DeviceSelectionScreenState extends State<DeviceSelectionScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Bind the UDP sockets when the screen is initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UDPSocketManager().bindSockets(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    // Close the UDP sockets when the screen is disposed
+    UDPSocketManager().closeDiscoverySocket();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +80,7 @@ class DeviceSelectionScreen extends StatelessWidget {
                   deviceName: device['name']!, // Device name
                   ipAddress: device['ip']!, // IP address
                   onSelect: () {
-                    gameData.selectDevice(device['ip']!, tcpClient, context);
+                    gameData.selectDevice(device['ip']!, widget.tcpClient, context);
                     Navigator.pop(context);
                   },
                 );

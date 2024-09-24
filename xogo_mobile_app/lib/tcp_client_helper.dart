@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -10,10 +11,10 @@ class TcpClientHelper {
   static const int maxReconnectCount = 5;
   static const int reconnectDelay =
       5; // Delay in seconds before attempting to reconnect
-
+  final List<int> _incomingDataBuffer = [];
   Socket? _socket;
   final _decoder = Utf8Decoder();
-   Function(Map<String, dynamic>, BuildContext) onDataReceived;
+   Function(Map<String, dynamic>) onDataReceived;
   bool _isReconnecting = false;
   String? _address;
   int _port = defaultPort;
@@ -68,33 +69,67 @@ class TcpClientHelper {
     print('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
     gameData.updateConnectStatus(ConnectionTriState.connected);
 
-    socket.listen((data) => dataHandler(data, context),
-        onError: errorHandler, onDone: doneHandler, cancelOnError: false);
+    socket.listen(
+  dataHandler,
+  onError: errorHandler,
+  onDone: doneHandler,
+  cancelOnError: false,
+);
+
     _socket = socket;
   }
 
-void dataHandler(List<int> data, BuildContext context) {
+void dataHandler(Uint8List data) {
   if (_isDisposing) return;
-  String receivedData = _decoder.convert(data);
-  // Split the received data by the newline delimiter
-  List<String> messages = receivedData.split('\n');
 
-  for (String message in messages) {
-    // Trim any extra whitespace or newlines
-    message = message.trim();
+  _incomingDataBuffer.addAll(data);
+  int offset = 0;
 
-    if (message.isNotEmpty) {
-      try {
-        // Parse the JSON message
-        var parsedMessage = jsonDecode(message) as Map<String, dynamic>;
-        // Call the callback with context for each parsed message
-        onDataReceived(parsedMessage, context);
-      } catch (e) {
-        print("Error parsing incoming data: $e");
-      }
+  while (true) {
+    if (_incomingDataBuffer.length - offset < 4) {
+      // Not enough data to read the length
+      break;
+    }
+
+    // Read the length (first 4 bytes)
+    ByteData byteData = ByteData.sublistView(Uint8List.fromList(_incomingDataBuffer), offset);
+    int messageLength = byteData.getInt32(0, Endian.big);
+
+    if (_incomingDataBuffer.length - offset < 4 + messageLength) {
+      // Not enough data to read the full message
+      break;
+    }
+
+    // Extract the message bytes
+    List<int> messageBytes = _incomingDataBuffer.sublist(offset + 4, offset + 4 + messageLength);
+
+    // Convert the message bytes to a string
+    String messageString = utf8.decode(messageBytes);
+
+    try {
+      var parsedMessage = jsonDecode(messageString) as Map<String, dynamic>;
+      onDataReceived(parsedMessage);
+    } catch (e) {
+      print("Error parsing incoming data: $e");
+    }
+
+    offset += 4 + messageLength;
+
+    // If we've processed all data, reset the buffer
+    if (offset == _incomingDataBuffer.length) {
+      _incomingDataBuffer.clear();
+      offset = 0;
+      break;
     }
   }
+
+  // If there is unprocessed data, remove the processed part
+  if (offset > 0) {
+    _incomingDataBuffer.removeRange(0, offset);
+  }
 }
+
+
 
   void errorHandler(error) {
     if (_isDisposing) return;

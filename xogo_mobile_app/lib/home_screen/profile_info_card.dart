@@ -6,17 +6,16 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class ProfileInfoCard extends StatelessWidget {
-  final TcpClientHelper tcpClient;
   final Function onItemTapped;
 
   const ProfileInfoCard({
     super.key,
-    required this.tcpClient,
     required this.onItemTapped,
   });
 
   @override
   Widget build(BuildContext context) {
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     final gameData = Provider.of<GameData>(context);
     return Stack(
       clipBehavior: Clip.none,
@@ -59,7 +58,7 @@ class ProfileInfoCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            SwitchProfileButton(tcpClient: tcpClient),
+                            SwitchProfileButton(),
                           ],
                         ),
                         const SizedBox(height: 4),

@@ -5,8 +5,7 @@ import 'package:xogo_mobile_app/account/firestore_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class AACScreen extends StatelessWidget {
-  AACScreen({super.key, required this.tcpClient, required this.onItemTapped,});
-  final TcpClientHelper tcpClient;
+  AACScreen({super.key, required this.onItemTapped,});
   final FirestoreService firestoreService = FirestoreService();
   final Function(int) onItemTapped;
 
@@ -15,7 +14,7 @@ class AACScreen extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-        AACTopBar(tcpClient: tcpClient,onItemTapped: onItemTapped,),
+        AACTopBar(onItemTapped: onItemTapped,),
         const TodoDoneTabs(),
         ],
       ),

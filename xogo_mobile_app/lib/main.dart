@@ -22,8 +22,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print('Handling a background message: ${message.messageId}');
 }
 
-Future<void> main() async {
-  //debugPaintPointersEnabled = true;
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final localNotificationService = LocalNotificationService();
   await localNotificationService.setup();
@@ -38,10 +37,7 @@ Future<void> main() async {
     print("token is null");
   }
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => GameData(),
-      child: MyApp(),
-    ),
+    const MyApp(),
   );
 }
 
@@ -50,21 +46,62 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        scaffoldBackgroundColor:
-            Colors.white, // Set the background color to white
-        fontFamily: 'Arial',
-      ),
-      home: const AuthGate(),
-     routes: {
-        '/sign-in': (context) => const SignInPage(),
-        '/sign-up': (context) => const SignUpPage(),
-        '/forgot-password': (context) => const ForgotPasswordPage(),
-        '/account': (context) => const AccountPage(),
-        '/home': (context) => const MainScreenContainer(), 
+    return const GameDataAndTcpClientProvider();
+  }
+}
+
+class GameDataAndTcpClientProvider extends StatefulWidget {
+  const GameDataAndTcpClientProvider({super.key});
+
+  @override
+  _GameDataAndTcpClientProviderState createState() => _GameDataAndTcpClientProviderState();
+}
+
+class _GameDataAndTcpClientProviderState extends State<GameDataAndTcpClientProvider> {
+  late GameData gameData;
+  late TcpClientHelper tcpClient;
+
+  @override
+  void initState() {
+    super.initState();
+    gameData = GameData();
+    tcpClient = TcpClientHelper(
+      (data) {
+        gameData.updateFromMap(data);
       },
+      gameData,
+    );
+  }
+
+  @override
+  void dispose() {
+    tcpClient.dispose();
+    gameData.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<GameData>.value(value: gameData),
+        Provider<TcpClientHelper>.value(value: tcpClient),
+      ],
+      child: MaterialApp(
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          scaffoldBackgroundColor: Colors.white,
+          fontFamily: 'Arial',
+        ),
+        home: const AuthGate(),
+        routes: {
+          '/sign-in': (context) => const SignInPage(),
+          '/sign-up': (context) => const SignUpPage(),
+          '/forgot-password': (context) => const ForgotPasswordPage(),
+          '/account': (context) => const AccountPage(),
+          '/home': (context) => const MainScreenContainer(),
+        },
+      ),
     );
   }
 }
@@ -79,7 +116,6 @@ class MainScreenContainer extends StatefulWidget {
 class _MainScreenContainerState extends State<MainScreenContainer> {
   int _selectedIndex = 0;
   late final List<Widget> _widgetOptions;
-  late TcpClientHelper _tcpClient;
   Timer? _reconnectTimer;
   late GameData _gameData;
 
@@ -103,24 +139,14 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       }
     });
     _gameData = Provider.of<GameData>(context, listen: false);
-    _tcpClient = TcpClientHelper(
-      (data, context) {
-        _gameData.updateFromMap(data);
-      },
-      _gameData,
-    );
     _widgetOptions = [
       HomeScreen(
-        tcpClient: _tcpClient,
         onItemTapped: onItemTapped,
-      ), // MainScreen as the first option
-      //DeviceScreenUpdated(onItemTapped: onItemTapped, tcpClient: _tcpClient),
+      ), 
       CastingScreen(
-        tcpClient: _tcpClient,
         onItemTapped: onItemTapped,
       ),
       AACScreen(
-        tcpClient: _tcpClient,
         onItemTapped: onItemTapped,
       ),
       const AuthPageInApp(),
@@ -129,7 +155,6 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
 
   @override
   void dispose() {
-    _tcpClient.dispose();
     _reconnectTimer?.cancel();
     super.dispose();
   }
