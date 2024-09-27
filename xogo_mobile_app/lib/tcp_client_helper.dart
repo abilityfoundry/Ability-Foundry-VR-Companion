@@ -13,7 +13,6 @@ class TcpClientHelper {
       5; // Delay in seconds before attempting to reconnect
   final List<int> _incomingDataBuffer = [];
   Socket? _socket;
-  final _decoder = Utf8Decoder();
    Function(Map<String, dynamic>) onDataReceived;
   bool _isReconnecting = false;
   String? _address;
@@ -24,22 +23,20 @@ class TcpClientHelper {
 
   TcpClientHelper(this.onDataReceived, this.gameData);
 
-  Future<void>? connect(String address, BuildContext context,
-      {int port = defaultPort}) {
-    _address = address;
-    _port = port;
-    _context = context;
-    if (_socket != null) {
-      var socket = _socket!;
-      if (socket.remoteAddress.address != address) {
-        socket.destroy();
-        _socket = null;
-      } else {
-        return null;
-      }
-    }
-    return _connect(address, port, context);
+Future<void>? connect(String address, BuildContext context, {int port = defaultPort}) {
+  _address = address;
+  _port = port;
+  _context = context;
+
+  // Dispose of existing socket if it's connected or in an error state
+  if (_socket != null) {
+    _socket?.destroy();
+    _socket = null;
   }
+
+  return _connect(address, port, context);
+}
+
 
   Future<void> _connect(String address, int port, BuildContext context) async {
     Future<Socket> tryConnect() async {
@@ -131,46 +128,56 @@ void dataHandler(Uint8List data) {
 
 
 
-  void errorHandler(error) {
-    if (_isDisposing) return;
-    print("Error: $error");
-    gameData.updateConnectStatus(ConnectionTriState.idle);
-    attemptReconnect();
-  }
+void errorHandler(error, StackTrace trace) {
+  if (_isDisposing) return;
+  print("Error: $error");
+  gameData.updateConnectStatus(ConnectionTriState.idle);
 
-  void doneHandler() {
-    if (_isDisposing) return;
-    print("Connection has terminated.");
-    //gameData.updateConnectStatus(ConnectionTriState.idle);
-    //attemptReconnect();
-  }
+  // Close and clean up the socket
+  _socket?.destroy();
+  _socket = null;
 
-  void attemptReconnect() async {
-    if (_isReconnecting || _address == null || _context == null) return;
-    _isReconnecting = true;
+  attemptReconnect();
+}
 
-    print("Attempting to reconnect...");
-    _socket?.destroy();
-    _socket = null;
-    gameData.updateConnectStatus(ConnectionTriState.connecting);
+void doneHandler() {
+  if (_isDisposing) return;
+  print("Connection has been terminated.");
+  gameData.updateConnectStatus(ConnectionTriState.idle);
 
-    for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
-      try {
-        await _connect(_address!, _port, _context!);
-        print("Reconnected successfully.");
-        gameData.updateConnectStatus(ConnectionTriState.connected);
-        _isReconnecting = false;
-        return;
-      } catch (e) {
-        print("Reconnection attempt $attempt failed: $e");
-        await Future.delayed(Duration(seconds: reconnectDelay));
-      }
+  // Close and clean up the socket
+  _socket?.destroy();
+  _socket = null;
+
+  attemptReconnect();
+}
+
+
+void attemptReconnect() async {
+  if (_isReconnecting || _address == null || _context == null) return;
+  _isReconnecting = true;
+
+  print("Attempting to reconnect...");
+  gameData.updateConnectStatus(ConnectionTriState.connecting);
+
+  for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
+    try {
+      await _connect(_address!, _port, _context!);
+      print("Reconnected successfully.");
+      gameData.updateConnectStatus(ConnectionTriState.connected);
+      _isReconnecting = false;
+      return;
+    } catch (e) {
+      print("Reconnection attempt $attempt failed: $e");
+      await Future.delayed(Duration(seconds: reconnectDelay));
     }
-
-    print("Failed to reconnect after $maxReconnectCount attempts.");
-    gameData.updateConnectStatus(ConnectionTriState.idle);
-    _isReconnecting = false;
   }
+
+  print("Failed to reconnect after $maxReconnectCount attempts.");
+  gameData.updateConnectStatus(ConnectionTriState.idle);
+  _isReconnecting = false;
+}
+
 
 void send(String message) {
   try {
