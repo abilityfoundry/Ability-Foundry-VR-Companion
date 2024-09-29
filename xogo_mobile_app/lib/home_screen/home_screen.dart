@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen_cards.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen_header.dart';
-import 'package:xogo_mobile_app/tcp_client_helper.dart';
-
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.onItemTapped,
+    required this.showcaseKey,
+    required this.connectDeviceShowcaseKey,
   });
 
   final Function(int) onItemTapped;
+  final GlobalKey showcaseKey;
+  final GlobalKey connectDeviceShowcaseKey;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +25,7 @@ class HomeScreen extends StatelessWidget {
             left: 10,
             right: 10,
             child: HomeScreenHeader(
+              showcaseKey: showcaseKey,
               onItemTapped: onItemTapped,
             ),
           ),
@@ -33,7 +35,8 @@ class HomeScreen extends StatelessWidget {
             right: 10,
             bottom: 0,
             child: HomeScreenCards(
-              onItemTapped: onItemTapped, 
+              onItemTapped: onItemTapped,
+              connectDeviceShowcaseKey: connectDeviceShowcaseKey,
             ),
           ),
         ],

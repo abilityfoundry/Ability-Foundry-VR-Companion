@@ -125,16 +125,16 @@ class DeviceTile extends StatelessWidget {
       ),
       trailing: ElevatedButton(
         onPressed: onSelect,
-        child: const Text(
-          'Connect',
-          style: TextStyle(color: Colors.white),
-        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.blue,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(30),
           ),
           elevation: 5,
+        ),
+        child: const Text(
+          'Connect',
+          style: TextStyle(color: Colors.white),
         ),
       ),
     );

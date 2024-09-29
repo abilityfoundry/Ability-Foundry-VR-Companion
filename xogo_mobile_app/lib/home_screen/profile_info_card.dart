@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
 import 'package:xogo_mobile_app/home_screen/device_seletion_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
@@ -7,10 +8,12 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class ProfileInfoCard extends StatelessWidget {
   final Function onItemTapped;
+  final GlobalKey connectDeviceShowcaseKey;
 
   const ProfileInfoCard({
     super.key,
     required this.onItemTapped,
+    required this.connectDeviceShowcaseKey,
   });
 
   @override
@@ -72,7 +75,8 @@ class ProfileInfoCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween, // Adjust the alignment
+                  mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween, // Adjust the alignment
                   children: [
                     // Age and Gender aligned to left
                     Row(
@@ -148,16 +152,21 @@ class ProfileInfoCard extends StatelessWidget {
                                 gameData.connectionStatus),
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.chevron_right, size: 16),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => DeviceSelectionScreen(tcpClient: tcpClient),
-                              ),
-                            );
-                          },
+                        Showcase(
+                          key: connectDeviceShowcaseKey,
+                          description: 'Tap here to select a device',
+                          child: IconButton(
+                            icon: const Icon(Icons.chevron_right, size: 16),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => DeviceSelectionScreen(
+                                      tcpClient: tcpClient),
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -229,7 +238,8 @@ class ProfileInfoCard extends StatelessWidget {
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),

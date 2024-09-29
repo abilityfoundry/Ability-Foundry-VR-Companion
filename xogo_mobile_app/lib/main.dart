@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/account/account_page.dart';
 import 'package:xogo_mobile_app/account/auth_gate.dart';
@@ -106,9 +107,9 @@ class _GameDataAndTcpClientProviderState extends State<GameDataAndTcpClientProvi
   }
 }
 
-// Renamed HomeScreen to MainScreenContainer
 class MainScreenContainer extends StatefulWidget {
   const MainScreenContainer({super.key});
+
   @override
   _MainScreenContainerState createState() => _MainScreenContainerState();
 }
@@ -117,7 +118,13 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   int _selectedIndex = 0;
   late final List<Widget> _widgetOptions;
   Timer? _reconnectTimer;
-  late GameData _gameData;
+
+  // Define a GlobalKey for the Showcase
+  final GlobalKey _accountPageshowcaseKey = GlobalKey();
+  final GlobalKey _connectDeviceShowcaseKey = GlobalKey();
+
+  // Add a flag to indicate if the showcase has started
+  bool _showcaseStarted = false;
 
   @override
   void initState() {
@@ -138,11 +145,14 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
         print('Message also contained a notification: ${message.notification}');
       }
     });
-    _gameData = Provider.of<GameData>(context, listen: false);
+
     _widgetOptions = [
       HomeScreen(
         onItemTapped: onItemTapped,
-      ), 
+        showcaseKey: _accountPageshowcaseKey, // Pass the key to HomeScreen
+        connectDeviceShowcaseKey: _connectDeviceShowcaseKey,
+
+      ),
       CastingScreen(
         onItemTapped: onItemTapped,
       ),
@@ -151,7 +161,10 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       ),
       const AuthPageInApp(),
     ];
+
   }
+
+
 
   @override
   void dispose() {
@@ -165,71 +178,86 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
     });
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      //appBar: TopAppBar(onItemTapped: onItemTapped,),
-      body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
-      ),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(20.0),
-            topRight: Radius.circular(20.0),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              spreadRadius: 1,
-              blurRadius: 10,
-            ),
-          ],
+    return ShowCaseWidget(
+      builder: (context) {
+        // Start the showcase after the first frame is rendered
+        if (!_showcaseStarted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            // Delay to ensure UI is fully rendered
+            Future.delayed(Duration(milliseconds: 300), () {
+              ShowCaseWidget.of(context).startShowCase([
+                _accountPageshowcaseKey,
+                _connectDeviceShowcaseKey,
+              ]);
+            });
+          });
+          _showcaseStarted = true;
+        }
+      
+      
+      return Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: Center(
+          child: _widgetOptions.elementAt(_selectedIndex),
         ),
-        child: Theme(
-          data: Theme.of(context).copyWith(
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-          ),
-          child: BottomNavigationBar(
-            backgroundColor: const Color.fromARGB(247, 255, 255, 255),
-            items: const <BottomNavigationBarItem>[
-              BottomNavigationBarItem(
-                icon: Icon(Icons.house_outlined),
-                label: 'Device',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.sports_esports_outlined),
-                label: 'Play',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.workspaces_outlined),
-                label: 'AAC',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.account_circle_outlined),
-                label: 'Account',
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(20.0),
+              topRight: Radius.circular(20.0),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                spreadRadius: 1,
+                blurRadius: 10,
               ),
             ],
-            currentIndex: _selectedIndex,
-            selectedItemColor: Colors.blue,
-            unselectedItemColor: const Color.fromARGB(255, 125, 123, 123),
-            onTap: onItemTapped,
-            type: BottomNavigationBarType.fixed,
-            showSelectedLabels: true,
-            showUnselectedLabels: true,
-            selectedLabelStyle:
-                const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-            unselectedLabelStyle:
-                const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
-        ),
-      ),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+            ),
+            child: BottomNavigationBar(
+              backgroundColor: const Color.fromARGB(247, 255, 255, 255),
+              items: const <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.house_outlined),
+                  label: 'Device',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.sports_esports_outlined),
+                  label: 'Play',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.workspaces_outlined),
+                  label: 'AAC',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.account_circle_outlined),
+                  label: 'Account',
+                ),
+              ],
+              currentIndex: _selectedIndex,
+              selectedItemColor: Colors.blue,
+              unselectedItemColor: const Color.fromARGB(255, 125, 123, 123),
+              onTap: onItemTapped,
+              type: BottomNavigationBarType.fixed,
+              showSelectedLabels: true,
+              showUnselectedLabels: true,
+              selectedLabelStyle: const TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.bold),
+              unselectedLabelStyle: const TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+          ),
+        )
+      );
+      }
     );
   }
 }
