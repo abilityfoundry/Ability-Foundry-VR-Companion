@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
 import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
-import 'package:xogo_mobile_app/home_screen/device_seletion_screen.dart';
+import 'package:xogo_mobile_app/home_screen/device_selection_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -72,24 +72,26 @@ class ProfileInfoCard extends StatelessWidget {
               ),
               const Divider(),
               // Three columns for Age, Gender, and Device
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
                   mainAxisAlignment:
                       MainAxisAlignment.spaceBetween, // Adjust the alignment
                   children: [
                     // Age and Gender aligned to left
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Column(
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
                               'Age',
                               style: TextStyle(
                                 fontSize: 16,
                               ),
                             ),
+                            SizedBox(width: 10),
                             Text(
                               '32', // Replace with dynamic data
                               style: TextStyle(
@@ -99,16 +101,17 @@ class ProfileInfoCard extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(width: 20), // Add space between columns
-                        Column(
+                        SizedBox(width: 25), // Add space between columns
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
+                          children: [
                             Text(
                               'Gender',
                               style: TextStyle(
                                 fontSize: 16,
                               ),
                             ),
+                            SizedBox(width: 10),
                             Text(
                               'Male', // Replace with dynamic data
                               style: TextStyle(
@@ -120,56 +123,7 @@ class ProfileInfoCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // Device, Button, and Indicator aligned to right
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Device',
-                              style: TextStyle(
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              '${gameData.selectedDevice}', // Replace with dynamic data
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(width: 5),
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _getConnectionStatusColor(
-                                gameData.connectionStatus),
-                          ),
-                        ),
-                        Showcase(
-                          key: connectDeviceShowcaseKey,
-                          description: 'Tap here to select a device',
-                          child: IconButton(
-                            icon: const Icon(Icons.chevron_right, size: 16),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => DeviceSelectionScreen(
-                                      tcpClient: tcpClient),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                   
                   ],
                 ),
               ),

@@ -19,7 +19,7 @@ class TcpClientHelper {
   int _port = defaultPort;
   BuildContext? _context;
   GameData gameData;
-  bool _isDisposing = false;
+  //bool _isDisposing = false;
 
   TcpClientHelper(this.onDataReceived, this.gameData);
 
@@ -77,7 +77,7 @@ Future<void>? connect(String address, BuildContext context, {int port = defaultP
   }
 
 void dataHandler(Uint8List data) {
-  if (_isDisposing) return;
+  //if (_isDisposing) return;
 
   _incomingDataBuffer.addAll(data);
   int offset = 0;
@@ -129,7 +129,7 @@ void dataHandler(Uint8List data) {
 
 
 void errorHandler(error, StackTrace trace) {
-  if (_isDisposing) return;
+  //if (_isDisposing) return;
   print("Error: $error");
   gameData.updateConnectStatus(ConnectionTriState.idle);
 
@@ -141,7 +141,7 @@ void errorHandler(error, StackTrace trace) {
 }
 
 void doneHandler() {
-  if (_isDisposing) return;
+  //if (_isDisposing) return;
   print("Connection has been terminated.");
   gameData.updateConnectStatus(ConnectionTriState.idle);
 
@@ -149,7 +149,7 @@ void doneHandler() {
   _socket?.destroy();
   _socket = null;
 
-  attemptReconnect();
+  //attemptReconnect();
 }
 
 
@@ -272,9 +272,14 @@ void sendIceCandidate(RTCIceCandidate candidate) {
       print("Error sending control command: $e");
     }
   }
+    void disconnect() {
+    //_isDisposing = true;
+    _socket?.destroy();
+    _socket = null;
+  }
 
   void dispose() {
-    _isDisposing = true;
+    //_isDisposing = true;
     _socket?.destroy();
     _socket = null; // Nullify the socket
   }

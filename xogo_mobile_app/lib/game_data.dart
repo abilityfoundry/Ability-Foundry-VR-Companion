@@ -22,6 +22,8 @@ class GameData extends ChangeNotifier {
   final List<Map<String, String>> _detectedDevices = [];
   List<Map<String, String>> get detectedDevices => _detectedDevices;
   String? _selectedDevice;
+  String? selectedDeviceIP;
+  String? selectedDeviceName;
   String? get selectedDevice => _selectedDevice;
   bool needKeyboard;
   String RTCoffer;
@@ -119,10 +121,19 @@ class GameData extends ChangeNotifier {
     notifyListeners();
   }
 
-  void selectDevice(
-      String deviceName, TcpClientHelper tcpClient, BuildContext context) {
-    tcpClient.connect(deviceName, context);
-    _selectedDevice = deviceName;
+
+  void selectDevice(String ip, String name, TcpClientHelper tcpClient, BuildContext context) {
+    selectedDeviceIP = ip;
+    selectedDeviceName = name;
+    tcpClient.connect(ip, context);
+    notifyListeners();
+  }
+
+  void disconnectDevice(TcpClientHelper tcpClient) {
+    selectedDeviceIP = null;
+    selectedDeviceName = null;
+    tcpClient.disconnect();
+    updateConnectStatus(ConnectionTriState.idle);
     notifyListeners();
   }
 

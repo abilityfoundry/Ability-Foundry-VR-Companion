@@ -431,8 +431,8 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               );
             },
           ),
-          icon: Icon(Icons.switch_account_outlined),
-          label: Text(
+          icon: const Icon(Icons.switch_account_outlined),
+          label: const Text(
             'Switch',
             style: TextStyle(fontSize: 14),
           ),
