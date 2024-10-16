@@ -182,20 +182,20 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   Widget build(BuildContext context) {
     return ShowCaseWidget(
       builder: (context) {
-        //! start showcase here 
+        // ! start showcase here 
         // Start the showcase after the first frame is rendered
-        // if (!_showcaseStarted) {
-        //   WidgetsBinding.instance.addPostFrameCallback((_) {
-        //     // Delay to ensure UI is fully rendered
-        //     Future.delayed(Duration(milliseconds: 300), () {
-        //       ShowCaseWidget.of(context).startShowCase([
-        //         _accountPageshowcaseKey,
-        //         _connectDeviceShowcaseKey,
-        //       ]);
-        //     });
-        //   });
-        //   _showcaseStarted = true;
-        // }
+        if (!_showcaseStarted) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            // Delay to ensure UI is fully rendered
+            Future.delayed(Duration(milliseconds: 300), () {
+              ShowCaseWidget.of(context).startShowCase([
+                _accountPageshowcaseKey,
+                _connectDeviceShowcaseKey,
+              ]);
+            });
+          });
+          _showcaseStarted = true;
+        }
       
       
       return Scaffold(

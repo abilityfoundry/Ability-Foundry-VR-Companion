@@ -8,12 +8,10 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class ProfileInfoCard extends StatelessWidget {
   final Function onItemTapped;
-  final GlobalKey connectDeviceShowcaseKey;
 
   const ProfileInfoCard({
     super.key,
     required this.onItemTapped,
-    required this.connectDeviceShowcaseKey,
   });
 
   @override

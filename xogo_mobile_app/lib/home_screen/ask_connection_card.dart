@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:showcaseview/showcaseview.dart';
 import 'package:xogo_mobile_app/home_screen/device_selection_screen.dart';
 
 class AskConnectionCard extends StatelessWidget {
   const AskConnectionCard({
     super.key,
+    required this.connectDeviceShowcaseKey,
   });
+
+  final GlobalKey connectDeviceShowcaseKey;
 
   @override
   Widget build(BuildContext context) {
@@ -44,29 +48,33 @@ class AskConnectionCard extends StatelessWidget {
                       fontSize: 20,
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const DeviceSelectionScreen(),
+                  Showcase(
+                    key: connectDeviceShowcaseKey,
+                    description: 'You can connect your device here',
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const DeviceSelectionScreen(),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 0),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 15, vertical: 0),
-                    ),
-                    child: const Text(
-                      "Connect",
-                      style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold),
+                      child: const Text(
+                        "Connect",
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],

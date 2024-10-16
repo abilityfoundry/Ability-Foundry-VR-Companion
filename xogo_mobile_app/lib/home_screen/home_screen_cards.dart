@@ -40,7 +40,6 @@ class _HomeScreenCardsState extends State<HomeScreenCards> {
               children: [
                 ProfileInfoCard(
                   onItemTapped: widget.onItemTapped,
-                  connectDeviceShowcaseKey: widget.connectDeviceShowcaseKey,
                 ),
                 const SizedBox(height: 20),
                 const ConnectedCard(),
@@ -49,7 +48,7 @@ class _HomeScreenCardsState extends State<HomeScreenCards> {
           ),
           Visibility(
             visible: connectionStatus == ConnectionTriState.idle,
-            child: const AskConnectionCard(),
+            child:  AskConnectionCard(connectDeviceShowcaseKey:widget.connectDeviceShowcaseKey, ),
           ),
           const SizedBox(height: 20),
           TodoListCard(onItemTapped: widget.onItemTapped),
