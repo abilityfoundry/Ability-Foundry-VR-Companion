@@ -3,7 +3,9 @@ const admin = require('firebase-admin');
 const sgMail = require('@sendgrid/mail');
 admin.initializeApp();
 
-sgMail.setApiKey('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'); // Replace with your SendGrid API Key
+const SENDGRID_API_KEY = functions.config().SENDGRID_API_KEY
+const VERIFIED_SENDER_EMAIL = functions.config().sendgrid.sender_email;
+sgMail.setApiKey(SENDGRID_API_KEY);
 
 // Cloud Function to send a login request email with the approval link
 exports.loginRequest = functions.https.onRequest((req, res) => {
@@ -31,7 +33,7 @@ exports.loginRequest = functions.https.onRequest((req, res) => {
     // Send approval link via SendGrid
     const msg = {
         to: email,
-        from: 'jim.qinyifan@hotmail.com',  // Use a verified sender email
+        from: VERIFIED_SENDER_EMAIL,  // Use a verified sender email
         subject: 'Approve Your Login',
         text: `Click the link to approve your login: ${approvalLink}`,
         html: `<p>Click the link to approve your login: <a href="${approvalLink}">Approve Login</a></p>`
