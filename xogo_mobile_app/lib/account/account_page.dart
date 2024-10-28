@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:xogo_mobile_app/account/sign_in_background.dart';
-import 'package:xogo_mobile_app/account/subscribe_button.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 
 class AccountPage extends StatefulWidget {
@@ -15,6 +15,20 @@ class _AccountPageState extends State<AccountPage> {
   final _auth = FirebaseAuth.instance;
   User? user;
 
+  // Shared BoxDecoration for containers
+  final BoxDecoration _containerDecoration = BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withOpacity(0.1),
+        spreadRadius: 2,
+        blurRadius: 5,
+        offset: const Offset(0, 3),
+      ),
+    ],
+  );
+
   @override
   void initState() {
     super.initState();
@@ -23,123 +37,193 @@ class _AccountPageState extends State<AccountPage> {
 
   // Sign out the user
   void _signOut() async {
-    await _auth.signOut();
-    Navigator.pushReplacementNamed(context, '/sign-in');
+    final confirm = await _showConfirmationDialog(
+        'Sign Out', 'Are you sure you want to sign out?');
+    if (confirm) {
+      await _auth.signOut();
+      Navigator.pushReplacementNamed(context, '/sign-in');
+    }
   }
 
   // Delete the user account
   void _deleteAccount() async {
-    try {
-      await user?.delete();
-      Navigator.pushReplacementNamed(context, '/sign-in');
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete account: ${e.toString()}')),
-      );
+    final confirm = await _showConfirmationDialog('Delete Account',
+        'Are you sure you want to delete your account? This action cannot be undone.');
+    if (confirm) {
+      try {
+        await user?.delete();
+        Navigator.pushReplacementNamed(context, '/sign-in');
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete account: ${e.toString()}')),
+        );
+      }
     }
+  }
+
+  // Confirmation dialog
+  Future<bool> _showConfirmationDialog(String title, String message) async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Confirm'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          // Gradient background (same as SignInPage)
-          const SignInBackground(),
-
-          // Foreground content
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Avatar at the top
-                    const CircleAvatar(
-                      radius: 50,
-                      backgroundColor: Colors.blue,
-                      child: Icon(
-                        Icons.person,
-                        size: 60,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-
-                    // Display user's email or ID
-                    Text(
-                      'Hello, ${user?.email ?? 'User'}!',
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 30),
-
-                    // Sign Out Button
-                    ElevatedButton(
-                      onPressed: _signOut,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text(
-                        'Sign Out',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-
-                    // Delete Account Button
-                    ElevatedButton(
-                      onPressed: _deleteAccount,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text(
-                        'Delete Account',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                    const SubscribeButton(),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => SubscribedClientsList()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(40),
-                        ),
-                      ),
-                      child: const Text(
-                        'subscribed clients',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
-                  ],
-                ),
+      appBar: AppBar(
+        backgroundColor: xogoBlue,
+        title: const Text(
+          'Account',
+          style: TextStyle(
+              fontSize: 25, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Profile avatar and information
+            const CircleAvatar(
+              radius: 40,
+              backgroundColor: Colors.blue,
+              child: Icon(
+                Icons.person,
+                size: 50,
+                color: Colors.white,
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  user?.displayName ?? 'User001',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.edit,
+                  size: 18,
+                ),
+              ],
+            ),
+            Text(
+              user?.email ?? 'Email Address',
+              style: const TextStyle(
+                  fontSize: 14, color: Color.fromARGB(255, 103, 103, 103)),
+            ),
+            const SizedBox(height: 30),
+
+            // ConnectedCard
+            const ConnectedCard(),
+            const SizedBox(height: 16),
+
+            // Sign Out button
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: _containerDecoration,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.black54),
+                      SizedBox(width: 8),
+                      Text(
+                        'Sign out',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right, color: Colors.black54),
+                    onPressed: _signOut,
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 16),
+
+            // Subscribed Clients button
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: _containerDecoration,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.people, color: Colors.black54),
+                      SizedBox(width: 8),
+                      Text(
+                        'Subscribed Clients',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right, color: Colors.black54),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => SubscribedClientsList()),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Delete Account button
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: _containerDecoration,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(Icons.delete, color: Colors.red),
+                      SizedBox(width: 8),
+                      Text(
+                        'Delete Account',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.chevron_right, color: Colors.red),
+                    onPressed: _deleteAccount,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

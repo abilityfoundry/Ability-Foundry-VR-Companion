@@ -30,59 +30,61 @@ class ConnectedCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: isConnectedOrConnecting
-            ? Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Device',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        "${gameData.selectedDeviceName}", // Dynamic device name
-                        style: const TextStyle(
-                          fontSize: 16,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: _getConnectionStatusColor(
-                              gameData.connectionStatus),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.chevron_right, size: 20),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const DeviceSelectionScreen(),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              )
-            : Center(
-                child: Text(
-                  'No device connected',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ),
+        child: _buildDeviceConnectionRow(
+          context,
+          isConnectedOrConnecting
+              ? gameData.selectedDeviceName ?? "Connected"
+              : "Not Connected",
+          _getConnectionStatusColor(gameData.connectionStatus),
+        ),
       ),
+    );
+  }
+
+  Widget _buildDeviceConnectionRow(BuildContext context, String statusText, Color statusColor) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Row(
+          children: const [
+            Icon(Icons.devices, color: Colors.black54),
+            SizedBox(width: 8),
+            Text(
+              'Device',
+              style: TextStyle(fontSize: 16),
+            ),
+          ],
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Text(
+              statusText,
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(width: 5),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: statusColor,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.chevron_right, size: 20),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const DeviceSelectionScreen(),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ],
     );
   }
 

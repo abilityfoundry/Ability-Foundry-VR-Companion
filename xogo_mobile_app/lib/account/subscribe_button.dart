@@ -2,23 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 
 class SubscribeButton extends StatelessWidget {
   const SubscribeButton({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      child: Text('Subscribe to Client'),
-      onPressed: () {
-        showDialog(
-          context: context,
-          builder: (context) {
-            return SubscribeDialog();
-          },
-        );
+return ElevatedButton(
+  style: ButtonStyle(
+    backgroundColor: WidgetStateProperty.all(xogoBlue), // Corrected foreground color
+    foregroundColor: WidgetStateProperty.all(Colors.white), // Corrected background color
+  ),
+  child: const Text('Subscribe to Client'),
+  onPressed: () {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return SubscribeDialog();
       },
     );
+  },
+);
+
   }
 }
 

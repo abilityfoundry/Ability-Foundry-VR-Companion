@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:xogo_mobile_app/account/subscribe_button.dart'; // Import SubscribeButton
 
 class SubscribedClientsList extends StatefulWidget {
+  const SubscribedClientsList({super.key});
+
   @override
   _SubscribedClientsListState createState() => _SubscribedClientsListState();
 }
@@ -151,35 +154,45 @@ class _SubscribedClientsListState extends State<SubscribedClientsList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Subscribed Clients'),
+        title: const Text('Subscribed Clients'),
       ),
-      body: _isLoading
-          ? Center(child: CircularProgressIndicator())
-          : _errorMessage.isNotEmpty
-              ? Center(child: Text(_errorMessage))
-              : _clients.isEmpty
-                  ? Center(child: Text('No subscribed clients found.'))
-                  : ListView.builder(
-                      itemCount: _clients.length,
-                      itemBuilder: (context, index) {
-                        final client = _clients[index];
-                        return ListTile(
-                          leading: Icon(Icons.person),
-                          title: Text(client['nickname'].isNotEmpty
-                              ? client['nickname']
-                              : client['email']),
-                          subtitle: client['nickname'].isNotEmpty
-                              ? Text(client['email'])
-                              : null,
-                          trailing: IconButton(
-                            icon: Icon(Icons.remove_circle, color: Colors.red),
-                            onPressed: () {
-                              _confirmUnsubscribe(client['email'], client['subscription_id']);
+      body: Column(
+        children: [
+          Expanded(
+            child: _isLoading
+                ? Center(child: CircularProgressIndicator())
+                : _errorMessage.isNotEmpty
+                    ? Center(child: Text(_errorMessage))
+                    : _clients.isEmpty
+                        ? Center(child: Text('No subscribed clients found.'))
+                        : ListView.builder(
+                            itemCount: _clients.length,
+                            itemBuilder: (context, index) {
+                              final client = _clients[index];
+                              return ListTile(
+                                leading: Icon(Icons.person),
+                                title: Text(client['nickname'].isNotEmpty
+                                    ? client['nickname']
+                                    : client['email']),
+                                subtitle: client['nickname'].isNotEmpty
+                                    ? Text(client['email'])
+                                    : null,
+                                trailing: IconButton(
+                                  icon: Icon(Icons.remove_circle, color: Colors.red),
+                                  onPressed: () {
+                                    _confirmUnsubscribe(client['email'], client['subscription_id']);
+                                  },
+                                ),
+                              );
                             },
                           ),
-                        );
-                      },
-                    ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: SubscribeButton(), // Add the SubscribeButton here
+          ),
+        ],
+      ),
     );
   }
 }
