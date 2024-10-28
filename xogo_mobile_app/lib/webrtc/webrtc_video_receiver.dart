@@ -250,7 +250,7 @@ void _onGameDataChanged() {
       children: [
         SizedBox(
           width: 400,
-          height: 320,
+          height: 250,
           child: Center(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),

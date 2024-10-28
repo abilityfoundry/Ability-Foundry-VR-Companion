@@ -40,7 +40,7 @@ class SignInBackground extends StatelessWidget {
           top: 80, // Adjust the distance from the top as needed
           left: 30, // Adjust the distance from the left as needed
           child: Image.asset(
-            'assets/images/xogo-logo.png', // Ensure the correct path to the logo
+            'assets/images/Xogo-Logo-New-Colors.png', // Ensure the correct path to the logo
             height: 40, // Adjust size of the logo as needed
           ),
         ),

@@ -1,11 +1,12 @@
-const functions = require('firebase-functions');
+//const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const sgMail = require('@sendgrid/mail');
 admin.initializeApp();
 
-const SENDGRID_API_KEY = functions.config().SENDGRID_API_KEY
-const VERIFIED_SENDER_EMAIL = functions.config().sendgrid.sender_email;
-sgMail.setApiKey(SENDGRID_API_KEY);
+sgMail.setApiKey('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'); // Replace with your SendGrid API Key
+const functions = require('firebase-functions/v2');
+const logger = require('firebase-functions/logger');
+const emailSender = "jim.qinyifan@hotmail.com";
 
 // Cloud Function to send a login request email with the approval link
 exports.loginRequest = functions.https.onRequest((req, res) => {
@@ -33,7 +34,7 @@ exports.loginRequest = functions.https.onRequest((req, res) => {
     // Send approval link via SendGrid
     const msg = {
         to: email,
-        from: VERIFIED_SENDER_EMAIL,  // Use a verified sender email
+        from: 'jim.qinyifan@hotmail.com',  // Use a verified sender email
         subject: 'Approve Your Login',
         text: `Click the link to approve your login: ${approvalLink}`,
         html: `<p>Click the link to approve your login: <a href="${approvalLink}">Approve Login</a></p>`
@@ -161,3 +162,161 @@ exports.getCustomToken = functions.https.onCall(async (data, context) => {
     }
 });
 
+
+
+
+// Callable Cloud Function to send a subscription request
+exports.subscribeRequest = functions.https.onCall(async (request) => {
+    // Verify that the caretaker is authenticated
+    const auth = request.auth;
+    if (!auth) {
+        throw new functions.https.HttpsError('unauthenticated', 'The function must be called while authenticated.');
+    }
+
+    const caretakerUid = auth.uid;
+    const clientEmail = request.data.email;
+
+    // Validate clientEmail
+    if (!clientEmail) {
+        throw new functions.https.HttpsError('invalid-argument', 'Client email is required.');
+    }
+
+    // Generate a unique token
+    const subscribeToken = Math.random().toString(36).substring(2);
+
+    // Store the session in Firestore
+    const expirationTime = Date.now() + 300000; // Token expires after 5 minutes
+    await admin.firestore().collection('subscribeSessions').doc(subscribeToken).set({
+        caretakerUid: caretakerUid,
+        clientEmail: clientEmail,
+        approved: false,
+        expirationTime: expirationTime
+    });
+
+    // Create the approval link
+    const approvalLink = `https://approvesubscribe-pqqffneoia-uc.a.run.app?token=${subscribeToken}`;
+
+    // Send approval link via SendGrid
+    const msg = {
+        to: clientEmail,
+        from: emailSender, // Use a verified sender email
+        subject: 'Approve Subscription Request',
+        text: `Hello,
+
+A caretaker has requested to subscribe to notifications for you. If you approve, please click the link below:
+
+${approvalLink}
+
+If you did not expect this email, you can ignore it.
+
+Thank you.`,
+        html: `<p>Hello,</p>
+<p>A caretaker has requested to subscribe to notifications for you. If you approve, please click the link below:</p>
+<p><a href="${approvalLink}">Approve Subscription</a></p>
+<p>If you did not expect this email, you can ignore it.</p>
+<p>Thank you.</p>`
+    };
+
+    try {
+        await sgMail.send(msg);
+        return { message: 'Subscription request sent.' };
+    } catch (error) {
+        logger.error('Error sending approval link:', error);
+        throw new functions.https.HttpsError('internal', 'Error sending approval link: ' + error.message);
+    }
+});
+
+// Import FieldValue for array operations
+const { FieldValue } = require('firebase-admin').firestore;
+
+// Cloud Function to handle subscription approval
+exports.approveSubscribe = functions.https.onRequest(async (request, response) => {
+    const token = request.query.token;
+
+    if (!token) {
+        return response.status(400).send("Token is required.");
+    }
+
+    // Retrieve the subscription session from Firestore
+    const sessionRef = admin.firestore().collection('subscribeSessions').doc(token);
+    const sessionDoc = await sessionRef.get();
+
+    if (!sessionDoc.exists) {
+        logger.error("Invalid token:", token);
+        return response.status(400).send("Invalid or expired token.");
+    }
+
+    const sessionData = sessionDoc.data();
+
+    // Check if the token has expired
+    if (Date.now() > sessionData.expirationTime) {
+        logger.error("Token expired for:", token);
+        return response.status(400).send("Token has expired.");
+    }
+
+    // Mark the session as approved
+    await sessionRef.update({ approved: true });
+
+    const caretakerUid = sessionData.caretakerUid;
+    const clientEmail = sessionData.clientEmail;
+
+    // Get client_id from clientEmail
+    const clientQuerySnapshot = await admin.firestore()
+        .collection('client_accounts')
+        .where('email', '==', clientEmail)
+        .limit(1)
+        .get();
+
+    if (clientQuerySnapshot.empty) {
+        logger.error("Client with email not found:", clientEmail);
+        return response.status(400).send("Client account not found.");
+    }
+
+    const clientDoc = clientQuerySnapshot.docs[0];
+    const clientId = clientDoc.id;
+
+    // Ensure caretaker account exists
+    const caretakerAccountRef = admin.firestore().collection('caretaker_accounts').doc(caretakerUid);
+    const caretakerDoc = await caretakerAccountRef.get();
+
+    if (!caretakerDoc.exists) {
+        // Caretaker account does not exist, create it
+        try {
+            const userRecord = await admin.auth().getUser(caretakerUid);
+            const caretakerEmail = userRecord.email || '';
+
+            // Create the caretaker account document
+            await caretakerAccountRef.set({
+                email: caretakerEmail,
+                nickname: ''
+            });
+        } catch (error) {
+            logger.error("Error fetching caretaker's email:", error);
+            return response.status(500).send("Error fetching caretaker's email.");
+        }
+    }
+
+    // Check if the subscription already exists
+    const subscriptionQuerySnapshot = await admin.firestore()
+        .collection('subscriptions')
+        .where('caretaker_id', '==', caretakerUid)
+        .where('client_id', '==', clientId)
+        .limit(1)
+        .get();
+
+    if (!subscriptionQuerySnapshot.empty) {
+        // Subscription already exists
+        response.status(200).send('Subscription already exists. You can now close this window.');
+        return;
+    }
+
+    // Create a new subscription document
+    const subscriptionsRef = admin.firestore().collection('subscriptions');
+    await subscriptionsRef.add({
+        caretaker_id: caretakerUid,
+        client_id: clientId
+    });
+
+    // Inform the user in the browser
+    response.status(200).send('Subscription approved. You can now close this window.');
+});

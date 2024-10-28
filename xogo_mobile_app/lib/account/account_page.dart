@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/sign_in_background.dart';
+import 'package:xogo_mobile_app/account/subscribe_button.dart';
+import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -109,6 +111,26 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                       child: const Text(
                         'Delete Account',
+                        style: TextStyle(fontSize: 18),
+                      ),
+                    ),
+                    const SubscribeButton(),
+                    ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => SubscribedClientsList()),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(40),
+                        ),
+                      ),
+                      child: const Text(
+                        'subscribed clients',
                         style: TextStyle(fontSize: 18),
                       ),
                     ),

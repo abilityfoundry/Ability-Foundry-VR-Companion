@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 import 'package:xogo_mobile_app/home_screen/ask_connection_card.dart';
+import 'package:xogo_mobile_app/home_screen/client_card.dart';
 import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/home_screen/control_settings_card.dart';
 import 'package:xogo_mobile_app/home_screen/profile_info_card.dart';
@@ -53,7 +55,7 @@ class _HomeScreenCardsState extends State<HomeScreenCards> {
           const SizedBox(height: 20),
           TodoListCard(onItemTapped: widget.onItemTapped),
           const SizedBox(height: 20),
-          const ControlSettingsCard(),
+           SubscribedClientsList(),
         ],
       ),
     );

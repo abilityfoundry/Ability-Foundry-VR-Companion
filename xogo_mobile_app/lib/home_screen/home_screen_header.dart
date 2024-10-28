@@ -26,7 +26,7 @@ class HomeScreenHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Image.asset(
-            'assets/images/xogo-logo.png',
+            'assets/images/Xogo-Logo-New-Colors.png',
             width: 100,
           ),
           Row(
@@ -42,7 +42,7 @@ class HomeScreenHeader extends StatelessWidget {
                 child: IconButton(
                   icon: const Icon(Icons.menu, color: Colors.black),
                   onPressed: () {
-                    onItemTapped(3);
+                    onItemTapped(2);
                   },
                 ),
               ),

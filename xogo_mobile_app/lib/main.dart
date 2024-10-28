@@ -12,6 +12,7 @@ import 'package:xogo_mobile_app/account/auth_page_in_app.dart';
 import 'package:xogo_mobile_app/account/forgot_password_page.dart';
 import 'package:xogo_mobile_app/account/sign_in_page.dart';
 import 'package:xogo_mobile_app/account/sign_up_page.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen.dart';
 import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
 import 'package:xogo_mobile_app/account/firebase_options.dart';
@@ -155,10 +156,11 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       ),
       CastingScreen(
         onItemTapped: onItemTapped,
+        connectDeviceShowcaseKey: _connectDeviceShowcaseKey,
       ),
-      AACScreen(
-        onItemTapped: onItemTapped,
-      ),
+      // AACScreen(
+      //   onItemTapped: onItemTapped,
+      // ),
       const AuthPageInApp(),
     ];
 
@@ -184,18 +186,18 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       builder: (context) {
         // ! start showcase here 
         // Start the showcase after the first frame is rendered
-        if (!_showcaseStarted) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            // Delay to ensure UI is fully rendered
-            Future.delayed(Duration(milliseconds: 300), () {
-              ShowCaseWidget.of(context).startShowCase([
-                _accountPageshowcaseKey,
-                _connectDeviceShowcaseKey,
-              ]);
-            });
-          });
-          _showcaseStarted = true;
-        }
+        // if (!_showcaseStarted) {
+        //   WidgetsBinding.instance.addPostFrameCallback((_) {
+        //     // Delay to ensure UI is fully rendered
+        //     Future.delayed(Duration(milliseconds: 300), () {
+        //       ShowCaseWidget.of(context).startShowCase([
+        //         _accountPageshowcaseKey,
+        //         _connectDeviceShowcaseKey,
+        //       ]);
+        //     });
+        //   });
+        //   _showcaseStarted = true;
+        // }
       
       
       return Scaffold(
@@ -228,23 +230,23 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
               items: const <BottomNavigationBarItem>[
                 BottomNavigationBarItem(
                   icon: Icon(Icons.house_outlined),
-                  label: 'Device',
+                  label: 'Home',
                 ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.sports_esports_outlined),
                   label: 'Play',
                 ),
-                BottomNavigationBarItem(
-                  icon: Icon(Icons.workspaces_outlined),
-                  label: 'AAC',
-                ),
+                // BottomNavigationBarItem(
+                //   icon: Icon(Icons.workspaces_outlined),
+                //   label: 'AAC',
+                // ),
                 BottomNavigationBarItem(
                   icon: Icon(Icons.account_circle_outlined),
                   label: 'Account',
                 ),
               ],
               currentIndex: _selectedIndex,
-              selectedItemColor: Colors.blue,
+              selectedItemColor: xogoBlue,
               unselectedItemColor: const Color.fromARGB(255, 125, 123, 123),
               onTap: onItemTapped,
               type: BottomNavigationBarType.fixed,

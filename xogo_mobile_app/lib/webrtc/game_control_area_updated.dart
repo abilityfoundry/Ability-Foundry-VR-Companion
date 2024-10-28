@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -26,7 +27,7 @@ class GameControlAreaUpdated extends StatelessWidget {
               tcpClient.sendControlCommand(gameData.currentPlaying, control);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blueAccent.shade700,
+              backgroundColor: xogoBlue,
               foregroundColor: Colors.white,
               textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

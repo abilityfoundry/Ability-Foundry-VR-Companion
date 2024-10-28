@@ -12,7 +12,7 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: Colors.white,
       title: Image.asset(
-        'assets/images/xogo-logo.png',
+        'assets/images/Xogo-Logo-New-Colors.png',
         width: 70,
       ),
       actions: [

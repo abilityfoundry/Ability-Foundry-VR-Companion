@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/udp_socket_manager.dart';
@@ -47,7 +48,7 @@ class _DeviceSelectionScreenState extends State<DeviceSelectionScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.blue,
+        backgroundColor: xogoBlue,
         iconTheme: const IconThemeData(
           color:
               Colors.white, // This will change the back button color to white
@@ -209,7 +210,7 @@ class DeviceTile extends StatelessWidget {
             ElevatedButton(
               onPressed: onSelect,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
+                backgroundColor: xogoBlue,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
