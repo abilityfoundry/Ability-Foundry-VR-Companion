@@ -150,10 +150,10 @@ class GameData extends ChangeNotifier {
 
     void addTodoItem(Map<String, String> item) {
     todoList.add(item);
-    localNotificationService.showLocalNotification(
-      'New Task Added!',
-      item['task'] ?? 'Unnamed Task',
-    );
+    // localNotificationService.showLocalNotification(
+    //   'New Task Added!',
+    //   item['task'] ?? 'Unnamed Task',
+    // );
     _saveData(); // Save updated list to SharedPreferences
     notifyListeners();
   }
@@ -178,10 +178,10 @@ class GameData extends ChangeNotifier {
   }
 
   void editingTodoListTask(String task) {
-    localNotificationService.showLocalNotification(
-      'Editing a new task...!',
-      task,
-    );
+    // localNotificationService.showLocalNotification(
+    //   'Editing a new task...!',
+    //   task,
+    // );
     notifyListeners();
   }
 

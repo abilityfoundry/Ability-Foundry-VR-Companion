@@ -323,62 +323,103 @@ exports.approveSubscribe = functions.https.onRequest(async (request, response) =
     response.status(200).send('Subscription approved. You can now close this window.');
 });
 
-
+// Cloud Function triggered on creation of a new task document
 exports.sendTaskNotification = onDocumentCreated('tasks/{taskId}', async (event) => {
     const taskData = event.data.data();
+    const taskId = event.params.taskId;
     const clientId = taskData.uid;
-
+  
     // Get all caretakers subscribed to this client
     const subscriptionsSnapshot = await admin.firestore()
-        .collection('subscriptions')
-        .where('client_id', '==', clientId)
-        .get();
-
+      .collection('subscriptions')
+      .where('client_id', '==', clientId)
+      .get();
+  
     if (subscriptionsSnapshot.empty) {
-        logger.info('No caretakers subscribed to this client.');
-        return;
+      logger.info('No caretakers subscribed to this client.');
+      return;
     }
-
+  
     const caretakerIds = subscriptionsSnapshot.docs.map(doc => doc.data().caretaker_id);
-
+  
     // Get FCM tokens for each caretaker
     let tokens = [];
-
+  
     for (const caretakerId of caretakerIds) {
-        const caretakerDoc = await admin.firestore()
+      const caretakerDoc = await admin.firestore()
+        .collection('caretaker_accounts')
+        .doc(caretakerId)
+        .get();
+  
+      if (caretakerDoc.exists && caretakerDoc.data().fcm_tokens) {
+        tokens = tokens.concat(caretakerDoc.data().fcm_tokens);
+      }
+    }
+  
+    if (tokens.length === 0) {
+      logger.info('No tokens to send notifications to.');
+      return;
+    }
+  
+    // Create the message payload with platform-specific sound settings
+    const message = {
+      notification: {
+        title: 'New Task Created',
+        body: `A new task "${taskData.task}" has been created.`,
+      },
+      data: {
+        click_action: 'FLUTTER_NOTIFICATION_CLICK',
+        taskId: taskId,
+        clientId: clientId,
+      },
+      android: {
+        notification: {
+          sound: 'default',
+        },
+      },
+      apns: {
+        payload: {
+          aps: {
+            sound: 'default',
+          },
+        },
+      },
+      tokens: tokens, // Include the tokens array here
+    };
+  
+    // Send notifications to all tokens using sendMulticast
+    try {
+      const response = await admin.messaging().sendEachForMulticast(message);
+  
+      // Handle potential invalid tokens
+      const failedTokens = [];
+      response.responses.forEach((resp, idx) => {
+        if (!resp.success) {
+          logger.error('Failure sending notification to', tokens[idx], resp.error);
+          if (
+            resp.error.code === 'messaging/invalid-registration-token' ||
+            resp.error.code === 'messaging/registration-token-not-registered'
+          ) {
+            // Add the invalid token to the list
+            failedTokens.push(tokens[idx]);
+          }
+        }
+      });
+  
+      // Remove invalid tokens from the database
+      if (failedTokens.length > 0) {
+        for (const caretakerId of caretakerIds) {
+          await admin.firestore()
             .collection('caretaker_accounts')
             .doc(caretakerId)
-            .get();
-
-        if (caretakerDoc.exists && caretakerDoc.data().fcm_tokens) {
-            tokens = tokens.concat(caretakerDoc.data().fcm_tokens);
+            .update({
+              fcm_tokens: admin.firestore.FieldValue.arrayRemove(...failedTokens),
+            });
         }
-    }
-
-    if (tokens.length === 0) {
-        logger.info('No tokens to send notifications to.');
-        return;
-    }
-
-    // Create the notification payload
-    const payload = {
-        notification: {
-            title: 'New Task Created',
-            body: `A new task "${taskData.task}" has been created.`,
-            sound: 'default',
-        },
-        data: {
-            click_action: 'FLUTTER_NOTIFICATION_CLICK',
-            taskId: event.params.taskId,
-            clientId: clientId,
-        },
-    };
-
-    // Send notifications to all tokens
-    try {
-        const response = await admin.messaging().sendToDevice(tokens, payload);
-        logger.info('Notifications sent:', response);
+      }
+  
+      logger.info('Notifications sent:', response);
     } catch (error) {
-        logger.error('Error sending notifications:', error);
+      logger.error('Error sending notifications:', error);
     }
-});
+  });

@@ -191,7 +191,8 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
 
     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
       print('User granted permission');
-    } else if (settings.authorizationStatus == AuthorizationStatus.provisional) {
+    } else if (settings.authorizationStatus ==
+        AuthorizationStatus.provisional) {
       print('User granted provisional permission');
     } else {
       print('User declined or has not accepted permission');
@@ -201,11 +202,14 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   // Get the token and save it to Firestore
   void _getToken() async {
     print("called getToken");
-    String? token = await _messaging.getToken();
-    print("FCM Token: $token");
-
-    if (token != null) {
-      await FirestoreService().saveTokenToFirestore(token);
+    try {
+      String? token = await FirebaseMessaging.instance.getToken();
+      print('FCM Token: $token');
+      if (token != null) {
+        await FirestoreService().saveTokenToFirestore(token);
+      }
+    } catch (e) {
+      print('Error getting FCM token: $e');
     }
 
     // Handle token refresh
@@ -311,10 +315,10 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
                 type: BottomNavigationBarType.fixed,
                 showSelectedLabels: true,
                 showUnselectedLabels: true,
-                selectedLabelStyle: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.bold),
-                unselectedLabelStyle: const TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w500),
+                selectedLabelStyle:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                unselectedLabelStyle:
+                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ),
           ));
