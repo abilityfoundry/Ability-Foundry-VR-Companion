@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 
 class TermsAndPolicy extends StatelessWidget {
   const TermsAndPolicy({super.key});
@@ -19,7 +20,7 @@ class TermsAndPolicy extends StatelessWidget {
               text: 'terms and privacy policy',
               style: const TextStyle(
                 fontSize: 14,
-                color: Colors.blue, // Make the link part blue
+                color: xogoBlue, // Make the link part blue
                 decoration: TextDecoration.underline, // Underline for a link style
               ),
               recognizer: TapGestureRecognizer(), // Add gesture recognizer (no function yet)

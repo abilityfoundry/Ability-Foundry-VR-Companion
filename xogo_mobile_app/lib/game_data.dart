@@ -192,9 +192,7 @@ class GameData extends ChangeNotifier {
       showDialog(
         context: context,
         builder: (context) {
-          return CustomKeyboard(
-            tcpClient: tcpClient,
-          );
+          return CustomKeyboard();
         },
       );
     }

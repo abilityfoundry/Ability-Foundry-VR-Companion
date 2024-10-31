@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/sign_in_background.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({super.key});
@@ -74,7 +75,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                           borderSide: BorderSide(color: Colors.grey, width: 1),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.blue, width: 2),
+                          borderSide: BorderSide(color: xogoBlue, width: 2),
                         ),
                         contentPadding: EdgeInsets.all(20),
                       ),
@@ -88,7 +89,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
-                        backgroundColor: Colors.blue,
+                        backgroundColor: xogoBlue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text('RESET PASSWORD'),
@@ -100,7 +101,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                       },
                       child: const Text(
                         'Back to Sign In',
-                        style: TextStyle(color: Colors.blue),
+                        style: TextStyle(color: xogoBlue),
                       ),
                     ),
                   ],

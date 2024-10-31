@@ -1189,7 +1189,7 @@ PODS:
     - Firebase/DynamicLinks (= 11.2.0)
     - firebase_core
     - Flutter
-  - firebase_messaging (15.1.2):
+  - firebase_messaging (15.1.3):
     - Firebase/Messaging (= 11.2.0)
     - firebase_core
     - Flutter
@@ -1484,7 +1484,7 @@ SPEC CHECKSUMS:
   firebase_auth: 0c77e299a8f2d1c74d1b1f6b78b3d4d802c19f47
   firebase_core: 2bedc3136ec7c7b8561c6123ed0239387b53f2af
   firebase_dynamic_links: 05f75c772f10262a61bf061e62aac6ca3af4e7f5
-  firebase_messaging: ef181a4e0d85767142b899d5bf86a24fc6a38492
+  firebase_messaging: 15d114e1a41fc31e4fbabcd48d765a19eec94a38
   FirebaseAppCheckInterop: 1b9643ae2f1ee214488caa2f8e32b7bc2f0f3735
   FirebaseAuth: 2a198b8cdbbbd457f08d74df7040feb0a0e7777a
   FirebaseAuthInterop: 9ac948965ac13ec9d8a080f39490ddb2bda30520

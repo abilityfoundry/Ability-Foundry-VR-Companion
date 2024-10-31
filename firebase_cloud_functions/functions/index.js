@@ -6,7 +6,9 @@ admin.initializeApp();
 sgMail.setApiKey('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'); // Replace with your SendGrid API Key
 const functions = require('firebase-functions/v2');
 const logger = require('firebase-functions/logger');
-const emailSender = "jim.qinyifan@hotmail.com";
+const emailSender = "noreply@myxogo.com";
+const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+
 
 // Cloud Function to send a login request email with the approval link
 exports.loginRequest = functions.https.onRequest((req, res) => {
@@ -34,7 +36,7 @@ exports.loginRequest = functions.https.onRequest((req, res) => {
     // Send approval link via SendGrid
     const msg = {
         to: email,
-        from: 'jim.qinyifan@hotmail.com',  // Use a verified sender email
+        from: emailSender,  // Use a verified sender email
         subject: 'Approve Your Login',
         text: `Click the link to approve your login: ${approvalLink}`,
         html: `<p>Click the link to approve your login: <a href="${approvalLink}">Approve Login</a></p>`
@@ -319,4 +321,64 @@ exports.approveSubscribe = functions.https.onRequest(async (request, response) =
 
     // Inform the user in the browser
     response.status(200).send('Subscription approved. You can now close this window.');
+});
+
+
+exports.sendTaskNotification = onDocumentCreated('tasks/{taskId}', async (event) => {
+    const taskData = event.data.data();
+    const clientId = taskData.uid;
+
+    // Get all caretakers subscribed to this client
+    const subscriptionsSnapshot = await admin.firestore()
+        .collection('subscriptions')
+        .where('client_id', '==', clientId)
+        .get();
+
+    if (subscriptionsSnapshot.empty) {
+        logger.info('No caretakers subscribed to this client.');
+        return;
+    }
+
+    const caretakerIds = subscriptionsSnapshot.docs.map(doc => doc.data().caretaker_id);
+
+    // Get FCM tokens for each caretaker
+    let tokens = [];
+
+    for (const caretakerId of caretakerIds) {
+        const caretakerDoc = await admin.firestore()
+            .collection('caretaker_accounts')
+            .doc(caretakerId)
+            .get();
+
+        if (caretakerDoc.exists && caretakerDoc.data().fcm_tokens) {
+            tokens = tokens.concat(caretakerDoc.data().fcm_tokens);
+        }
+    }
+
+    if (tokens.length === 0) {
+        logger.info('No tokens to send notifications to.');
+        return;
+    }
+
+    // Create the notification payload
+    const payload = {
+        notification: {
+            title: 'New Task Created',
+            body: `A new task "${taskData.task}" has been created.`,
+            sound: 'default',
+        },
+        data: {
+            click_action: 'FLUTTER_NOTIFICATION_CLICK',
+            taskId: event.params.taskId,
+            clientId: clientId,
+        },
+    };
+
+    // Send notifications to all tokens
+    try {
+        const response = await admin.messaging().sendToDevice(tokens, payload);
+        logger.info('Notifications sent:', response);
+    } catch (error) {
+        logger.error('Error sending notifications:', error);
+    }
 });

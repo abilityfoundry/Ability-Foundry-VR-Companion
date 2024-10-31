@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/sign_in_background.dart';
 import 'package:xogo_mobile_app/account/terms_and_policy.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -43,7 +44,7 @@ class _SignUpPageState extends State<SignUpPage> {
         borderSide: BorderSide(color: Colors.grey, width: 1),
       ),
       focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Colors.blue, width: 2),
+        borderSide: BorderSide(color: xogoBlue, width: 2),
       ),
       contentPadding: const EdgeInsets.all(20),
     );
@@ -167,7 +168,7 @@ class _SignUpPageState extends State<SignUpPage> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
-                        backgroundColor: Colors.blue,
+                        backgroundColor: xogoBlue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text(
@@ -186,7 +187,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           },
                           child: const Text(
                             'SIGN IN',
-                            style: TextStyle(color: Colors.blue),
+                            style: TextStyle(color: xogoBlue),
                           ),
                         ),
                       ],

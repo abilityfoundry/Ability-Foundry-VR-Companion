@@ -111,35 +111,19 @@ class FirestoreService {
     }
   }
 
-  Future<void> saveTokenToFirestore() async {
+Future<void> saveTokenToFirestore(String token) async {
     try {
-      // Fetch the current Firebase Messaging token
-      String? token = await FirebaseMessaging.instance.getToken();
       final user = FirebaseAuth.instance.currentUser;
-
-      // Ensure both the token and the user are not null
-      if (token != null && user != null) {
-        // Save the token to Firestore under the user's UID
+      if (user != null) {
         await FirebaseFirestore.instance
-            .collection('user_tokens')
+            .collection('caretaker_accounts')
             .doc(user.uid)
             .set({
-          'token': token,
-          'createdAt': FieldValue.serverTimestamp(), // Save the timestamp
-        });
-        print('FCM Token saved to Firestore for user: ${user.uid}');
-      } else {
-        // Handle cases where token or user is null
-        if (token == null) {
-          print('Error: Failed to fetch FCM token');
-        }
-        if (user == null) {
-          print('Error: No user is currently logged in');
-        }
+          'fcm_tokens': FieldValue.arrayUnion([token]),
+        }, SetOptions(merge: true));
       }
     } catch (e) {
-      // Log any errors that occur during the process
-      print('Error saving FCM token to Firestore: $e');
+      print('Error saving FCM token: $e');
     }
   }
 

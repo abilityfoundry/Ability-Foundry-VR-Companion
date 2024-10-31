@@ -27,13 +27,17 @@ class CaretakerTasksList extends StatelessWidget {
         final subscriptions = subscriptionSnapshot.data?.docs ?? [];
 
         if (subscriptions.isEmpty) {
-          return const Center(
+          return Center(
             child: Column(
               mainAxisSize:
                   MainAxisSize.min, // Centers the column content vertically
               children: [
-                Text('Link to a profile to see the task'),
-                SubscribeButton(),
+                Image.asset(
+                  'assets/images/nothing-todo.png',
+                  width: 200,
+                ),
+                const Text('Link to a profile to see the task'),
+                const SubscribeButton(),
               ],
             ),
           );

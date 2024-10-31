@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/caretaker_tasks_list.dart';
 import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen_cards.dart';
@@ -53,17 +54,38 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        Image.asset(
+                          'assets/images/nothing-todo.png',
+                          width: 200,
+                        ),
                         const Text(
                           'Login to view the tasks',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
                           onPressed: () {
-                            // Navigate to the login page or perform login action
-                            onItemTapped(2); // Example navigation callback
+                            onItemTapped(2);
                           },
-                          child: const Text('Login'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: xogoBlue,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                          ),
+                          child: const Text(
+                            "Login or Sign Up",
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ],
                     ),

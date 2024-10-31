@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class CustomKeyboard extends StatefulWidget {
-  final TcpClientHelper tcpClient;
 
-  CustomKeyboard({super.key, required this.tcpClient});
+  CustomKeyboard({super.key});
 
   @override
   _CustomKeyboardState createState() => _CustomKeyboardState();
@@ -33,6 +33,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
 
   @override
   Widget build(BuildContext context) {
+    final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: GestureDetector(
@@ -53,7 +54,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(10.0),
-                  boxShadow: [
+                  boxShadow: const [
                     BoxShadow(
                       color: Colors.black26,
                       blurRadius: 10.0,
@@ -66,7 +67,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                   focusNode: _focusNode,
                   onChanged: (value) {
                     print("keyboard input: $value");
-                    widget.tcpClient.sendKeyboardInput(value);
+                    tcpClient.sendKeyboardInput(value);
                   },
                   placeholder: 'Enter Text',
                 ),

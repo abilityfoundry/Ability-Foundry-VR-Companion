@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/sign_in_background.dart';
+import 'package:xogo_mobile_app/env/colors.dart';
 
 class SignInPage extends StatefulWidget {
   const SignInPage({super.key});
@@ -87,7 +88,7 @@ class _SignInPageState extends State<SignInPage> {
                           borderSide: BorderSide(color: Colors.grey, width: 1),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.blue, width: 2),
+                          borderSide: BorderSide(color: xogoBlue, width: 2),
                         ),
                         contentPadding: EdgeInsets.all(20),
                       ),
@@ -118,7 +119,7 @@ class _SignInPageState extends State<SignInPage> {
                           borderSide: BorderSide(color: Colors.grey, width: 1),
                         ),
                         focusedBorder: const OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.blue, width: 2),
+                          borderSide: BorderSide(color: xogoBlue, width: 2),
                         ),
                         contentPadding: const EdgeInsets.all(20),
                         suffixIcon: IconButton(
@@ -141,7 +142,7 @@ class _SignInPageState extends State<SignInPage> {
                         },
                         child: const Text(
                           'Forgotten your password?',
-                          style: TextStyle(color: Colors.blue),
+                          style: TextStyle(color: xogoBlue),
                         ),
                       ),
                     ),
@@ -153,7 +154,7 @@ class _SignInPageState extends State<SignInPage> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(40),
                         ),
-                        backgroundColor: Colors.blue,
+                        backgroundColor: xogoBlue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text(
@@ -191,7 +192,7 @@ class _SignInPageState extends State<SignInPage> {
                           },
                           child: const Text(
                             'SIGN UP',
-                            style: TextStyle(color: Colors.blue),
+                            style: TextStyle(color: xogoBlue),
                           ),
                         ),
                       ],
