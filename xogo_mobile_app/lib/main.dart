@@ -20,28 +20,44 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/account/firestore_service.dart'; // Import your FirestoreService
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'; // Import for local notifications
 
 // Background message handler
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp(); // Ensure Firebase is initialized
   print('Handling a background message: ${message.messageId}');
   // Handle background message
+  // You can also show a notification here using LocalNotificationService
+  LocalNotificationService().showNotification(message);
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final localNotificationService = LocalNotificationService();
-  await localNotificationService.setup();
+
+  // Initialize Firebase
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Initialize LocalNotificationService
+  final localNotificationService = LocalNotificationService();
+  await localNotificationService.setup();
+
+  // Set up background message handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-  if (apnsToken != null) {
-    print("APNs Token: $apnsToken");
-  } else {
-    print("APNs token is null");
-  }
+
+  // For iOS, request permission for notifications
+  await FirebaseMessaging.instance.requestPermission();
+
+  // For Android 13 and above, request notification permission
+  // Note: Ensure you have added the permission in AndroidManifest.xml
+  await FirebaseMessaging.instance
+      .setForegroundNotificationPresentationOptions(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
   runApp(
     const MyApp(),
   );
@@ -136,6 +152,10 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   // Add Firebase Messaging instance
   late FirebaseMessaging _messaging;
 
+  // Add LocalNotificationService instance
+  final LocalNotificationService _localNotificationService =
+      LocalNotificationService();
+
   @override
   void initState() {
     super.initState();
@@ -197,13 +217,20 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
     } else {
       print('User declined or has not accepted permission');
     }
+
+    // For Android 13 and above, set foreground notification presentation options
+    await _messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
   }
 
   // Get the token and save it to Firestore
   void _getToken() async {
-    print("called getToken");
+    print("Called getToken");
     try {
-      String? token = await FirebaseMessaging.instance.getToken();
+      String? token = await _messaging.getToken();
       print('FCM Token: $token');
       if (token != null) {
         await FirestoreService().saveTokenToFirestore(token);
@@ -227,22 +254,46 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       print('Message data: ${message.data}');
       if (message.notification != null) {
         print('Message also contained a notification: ${message.notification}');
-        // You can show a dialog or notification here
-        // For example, using a local notification package
+        // Display the notification using LocalNotificationService
+        _localNotificationService.showNotification(message);
       }
     });
 
-    // Handle when the app is opened from a notification
+    // Handle when the app is opened from a notification (background & terminated)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       print('Message clicked!');
-      // Navigate to the relevant screen based on the message data
-      String? taskId = message.data['taskId'];
-      String? clientId = message.data['clientId'];
-
-      if (taskId != null && clientId != null) {
-        // Navigate to task details or client page
-      }
+      _handleMessage(message);
     });
+
+    // Check for initial message when app is opened from terminated state
+    _checkForInitialMessage();
+  }
+
+  // Check for initial message when app is opened from a terminated state
+  void _checkForInitialMessage() async {
+    RemoteMessage? initialMessage =
+        await FirebaseMessaging.instance.getInitialMessage();
+
+    if (initialMessage != null) {
+      _handleMessage(initialMessage);
+    }
+  }
+
+  // Handle messages and navigate accordingly
+  void _handleMessage(RemoteMessage message) {
+    print('Handling a message: ${message.messageId}');
+    String? taskId = message.data['taskId'];
+    String? clientId = message.data['clientId'];
+
+    if (taskId != null && clientId != null) {
+      print("Implement navigation logic here");
+      // Implement navigation logic here
+      // For example, navigate to the task details screen
+      // Navigator.pushNamed(context, '/task-details', arguments: {
+      //   'taskId': taskId,
+      //   'clientId': clientId,
+      // });
+    }
   }
 
   @override

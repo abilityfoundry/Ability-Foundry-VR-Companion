@@ -147,7 +147,11 @@ exports.getCustomToken = functions.https.onCall(async (data, context) => {
                 email: email,
                 aac_data: {},
                 game_data: {},
-                nickname: ''
+                nickname: '',
+                gender: null,
+                date_of_birth: null,
+                description: null,
+                avatar_url: null,
             });
 
             console.log(`Created client account document for user ID: ${clientId}`);

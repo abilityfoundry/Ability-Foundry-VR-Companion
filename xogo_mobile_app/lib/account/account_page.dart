@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
@@ -138,7 +139,42 @@ class _AccountPageState extends State<AccountPage> {
             // ConnectedCard
             const ConnectedCard(),
             const SizedBox(height: 16),
-
+            // Subscribed Clients button
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: _containerDecoration,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Row(
+                    children: [
+                      Icon(
+                        FontAwesomeIcons.heart,
+                        color: Colors.black54,
+                      ),
+                      SizedBox(width: 8),
+                      Text(
+                        'Connections',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
+                  IconButton(
+                    icon:
+                        const Icon(Icons.chevron_right, color: Colors.black54),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                const SubscribedClientsList()),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             // Sign Out button
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -157,45 +193,14 @@ class _AccountPageState extends State<AccountPage> {
                     ],
                   ),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right, color: Colors.black54),
+                    icon:
+                        const Icon(Icons.chevron_right, color: Colors.black54),
                     onPressed: _signOut,
                   ),
                 ],
               ),
             ),
-            
-            const SizedBox(height: 16),
 
-            // Subscribed Clients button
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: _containerDecoration,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.people, color: Colors.black54),
-                      SizedBox(width: 8),
-                      Text(
-                        'Subscribed Clients',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right, color: Colors.black54),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => SubscribedClientsList()),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 16),
 
             // Delete Account button
@@ -211,7 +216,7 @@ class _AccountPageState extends State<AccountPage> {
                       SizedBox(width: 8),
                       Text(
                         'Delete Account',
-                        style: TextStyle(fontSize: 16),
+                        style: TextStyle(fontSize: 16, color: Colors.red),
                       ),
                     ],
                   ),

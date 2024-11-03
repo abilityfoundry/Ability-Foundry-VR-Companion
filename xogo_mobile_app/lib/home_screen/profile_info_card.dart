@@ -59,7 +59,6 @@ class ProfileInfoCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            SwitchProfileButton(),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -84,14 +83,14 @@ class ProfileInfoCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Age',
+                              'Date of Birth',
                               style: TextStyle(
                                 fontSize: 16,
                               ),
                             ),
                             SizedBox(width: 10),
                             Text(
-                              '32', // Replace with dynamic data
+                              'mm/dd/yyyy', // Replace with dynamic data
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,

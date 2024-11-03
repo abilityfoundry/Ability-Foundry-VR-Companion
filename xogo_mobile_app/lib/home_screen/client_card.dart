@@ -3,13 +3,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/add_task_bottom_sheet.dart';
 import 'package:xogo_mobile_app/account/firestore_service.dart';
+import 'package:xogo_mobile_app/home_screen/client_info_bottom_sheet.dart';
 
 class ClientCard extends StatefulWidget {
   final String clientId;
   final String clientEmail;
 
-  const ClientCard(
-      {super.key, required this.clientId, required this.clientEmail});
+  const ClientCard({Key? key, required this.clientId, required this.clientEmail})
+      : super(key: key);
 
   @override
   _ClientCardState createState() => _ClientCardState();
@@ -18,6 +19,7 @@ class ClientCard extends StatefulWidget {
 class _ClientCardState extends State<ClientCard> {
   bool _isExpanded = false;
   bool _showCompletedTasks = false; // New state variable
+
   final FirestoreService firestoreService =
       FirestoreService(); // For updating tasks
 
@@ -39,160 +41,209 @@ class _ClientCardState extends State<ClientCard> {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Profile section
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 28,
-                    backgroundImage: AssetImage('assets/images/profile.png'),
-                  ),
-                  SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance
+              .collection('client_accounts')
+              .doc(widget.clientId)
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text('Error: ${snapshot.error}'),
+              );
+            }
+
+            if (!snapshot.hasData || !snapshot.data!.exists) {
+              return Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text('Loading...'),
+              );
+            }
+
+            var data = snapshot.data!.data() as Map<String, dynamic>;
+            String? dateOfBirth = data['date_of_birth'];
+            String? gender = data['gender'];
+            String? avatarUrl = data['avatar_url'];
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Profile section
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
                     children: [
-                      Text(
-                        widget.clientEmail,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      GestureDetector(
+                        onTap: () {
+                          // Show the ClientInfoBottomSheet for this client
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(20),
+                              ),
+                            ),
+                            builder: (context) => ClientInfoBottomSheet(
+                              clientId: widget.clientId,
+                            ),
+                          );
+                        },
+                        child: CircleAvatar(
+                          radius: 28,
+                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : AssetImage('assets/images/profile.png')
+                                  as ImageProvider,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 4),
-                      Row(
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.clientEmail,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Text(
+                                  'Age ',
+                                  style: TextStyle(color: Colors.black54),
+                                ),
+                                Text(
+                                  _calculateAge(dateOfBirth) ?? 'N/A',
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                const Text(
+                                  '  |  Gender ',
+                                  style: TextStyle(color: Colors.black54),
+                                ),
+                                Text(
+                                  gender ?? 'N/A',
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.add_circle, color: xogoBlue),
+                                  onPressed: () {
+                                    // Show the AddTaskBottomSheet for this client
+                                    showModalBottomSheet(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(20),
+                                        ),
+                                      ),
+                                      builder: (context) => AddTaskBottomSheet(
+                                        clientId: widget.clientId,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // TodoList section with Firestore Stream
+                StreamBuilder<QuerySnapshot>(
+                  stream: _getTaskStream(),
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text('Error: ${snapshot.error}'),
+                      );
+                    }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+
+                    final tasks = snapshot.data?.docs ?? [];
+
+                    if (tasks.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(9, 5, 9, 19),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildTodoListHeader(),
+                            const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Text('No tasks'),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // Separate incomplete and completed tasks
+                    final incompleteTasks = tasks
+                        .where((task) => !(task['completed'] ?? false))
+                        .toList();
+                    final completedTasks = tasks
+                        .where((task) => (task['completed'] ?? false))
+                        .toList();
+
+                    int taskCount = incompleteTasks.length;
+                    int displayCount =
+                        _isExpanded ? taskCount : (taskCount > 3 ? 3 : taskCount);
+
+                    List<Widget> taskWidgets = [];
+
+                    // Display incomplete tasks
+                    for (int i = 0; i < displayCount; i++) {
+                      var taskData = incompleteTasks[i];
+                      taskWidgets.add(_buildToDoItem(taskData));
+                    }
+
+                    // Display completed tasks if enabled
+                    if (_showCompletedTasks && completedTasks.isNotEmpty) {
+                      // Add a separator
+                      taskWidgets.add(Divider());
+                      taskWidgets.add(const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 4),
+                        child: Text(
+                          'Completed Tasks',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ));
+                      for (var taskData in completedTasks) {
+                        taskWidgets.add(_buildToDoItem(taskData));
+                      }
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(9, 5, 9, 19),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Age ',
-                            style: TextStyle(color: Colors.black54),
-                          ),
-                          Text(
-                            '32',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            '  |  Gender ',
-                            style: TextStyle(color: Colors.black54),
-                          ),
-                          Text(
-                            'Male',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          IconButton(
-                            icon: Icon(Icons.add_circle, color: xogoBlue),
-                            onPressed: () {
-                              // Show the AddTaskBottomSheet for this client
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(20),
-                                  ),
-                                ),
-                                builder: (context) => AddTaskBottomSheet(
-                                  clientId: widget.clientId,
-                                ),
-                              );
-                            },
-                          ),
+                          _buildTodoListHeader(),
+                          ...taskWidgets,
+                          if (taskCount > 3) _buildExpandButton(),
                         ],
                       ),
-                    ],
-                  )
-                ],
-              ),
-            ),
-            // TodoList section with Firestore Stream
-            StreamBuilder<QuerySnapshot>(
-              stream: _getTaskStream(),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text('Error: ${snapshot.error}'),
-                  );
-                }
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(child: CircularProgressIndicator());
-                }
-
-                final tasks = snapshot.data?.docs ?? [];
-
-                if (tasks.isEmpty) {
-                  return Padding(
-                    padding: const EdgeInsets.fromLTRB(9, 5, 9, 19),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildTodoListHeader(),
-                        const Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Text('No tasks'),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                // Separate incomplete and completed tasks
-                final incompleteTasks = tasks
-                    .where((task) => !(task['completed'] ?? false))
-                    .toList();
-                final completedTasks = tasks
-                    .where((task) => (task['completed'] ?? false))
-                    .toList();
-
-                int taskCount = incompleteTasks.length;
-                int displayCount =
-                    _isExpanded ? taskCount : (taskCount > 3 ? 3 : taskCount);
-
-                List<Widget> taskWidgets = [];
-
-                // Display incomplete tasks
-                for (int i = 0; i < displayCount; i++) {
-                  var taskData = incompleteTasks[i];
-                  taskWidgets.add(_buildToDoItem(taskData));
-                }
-
-                // Display completed tasks if enabled
-                if (_showCompletedTasks && completedTasks.isNotEmpty) {
-                  // Add a separator
-                  taskWidgets.add(Divider());
-                  taskWidgets.add(Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 4),
-                    child: Text(
-                      'Completed Tasks',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black54,
-                      ),
-                    ),
-                  ));
-                  for (var taskData in completedTasks) {
-                    taskWidgets.add(_buildToDoItem(taskData));
-                  }
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(9, 5, 9, 19),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildTodoListHeader(),
-                      ...taskWidgets,
-                      if (taskCount > 3) _buildExpandButton(),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
+                    );
+                  },
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -215,6 +266,32 @@ class _ClientCardState extends State<ClientCard> {
           .where('completed', isEqualTo: false)
           .orderBy('timestamp', descending: true)
           .snapshots();
+    }
+  }
+
+  String? _calculateAge(String? dateOfBirth) {
+    if (dateOfBirth != null && dateOfBirth.isNotEmpty) {
+      try {
+        List<String> parts = dateOfBirth.split('/');
+        int month = int.parse(parts[0]);
+        int day = int.parse(parts[1]);
+        int year = int.parse(parts[2]);
+
+        DateTime birthDate = DateTime(year, month, day);
+        DateTime today = DateTime.now();
+
+        int age = today.year - birthDate.year;
+        if (today.month < birthDate.month ||
+            (today.month == birthDate.month && today.day < birthDate.day)) {
+          age--;
+        }
+        return age.toString();
+      } catch (e) {
+        print('Error calculating age: $e');
+        return 'N/A';
+      }
+    } else {
+      return 'N/A';
     }
   }
 
