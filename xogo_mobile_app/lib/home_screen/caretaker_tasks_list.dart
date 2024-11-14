@@ -55,13 +55,14 @@ class CaretakerTasksList extends StatelessWidget {
             }
             if (clientCardsSnapshot.connectionState ==
                 ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             }
 
             List<ClientCard> clientCards = clientCardsSnapshot.data ?? [];
 
             return ListView(
               children: clientCards,
+              padding: EdgeInsets.all(0),
             );
           },
         );

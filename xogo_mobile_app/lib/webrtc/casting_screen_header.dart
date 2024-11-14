@@ -39,10 +39,11 @@ class CastingScreenHeader extends StatelessWidget {
                 height: 130,
                 color: xogoBlue,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16),
+                  padding: const EdgeInsets.only(left: 16, right: 16,top: 40),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+               
                       const Text(
                         "VR Preview",
                         style: TextStyle(
@@ -65,7 +66,7 @@ class CastingScreenHeader extends StatelessWidget {
           ),
           // White container occupying the same space but only showing content when connected or connecting
           Positioned(
-            top: 90, // Adjust this value to control overlap
+            top: 120, // Adjust this value to control overlap
             left: 8,
             right: 8,
             child: Material(

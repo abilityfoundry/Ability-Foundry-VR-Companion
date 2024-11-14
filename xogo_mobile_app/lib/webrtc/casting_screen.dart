@@ -31,13 +31,17 @@ class CastingScreen extends StatelessWidget {
           CastingScreenHeader(
             onItemTapped: onItemTapped,
           ),
+          SizedBox(height: 30,),
           Visibility(
             visible: connectionStatus == ConnectionTriState.connected ||
                 connectionStatus == ConnectionTriState.connecting,
-            child: const ConnectedCard(),
+            child: Padding(
+              padding:  EdgeInsets.symmetric(horizontal: 8),
+              child:  ConnectedCard(),
+            ),
           ),
           const SizedBox(
-            height: 20,
+            height: 10,
           ),
           const Stack(
             children: [

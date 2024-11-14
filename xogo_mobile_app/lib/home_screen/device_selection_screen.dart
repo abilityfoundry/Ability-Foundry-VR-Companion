@@ -54,6 +54,7 @@ class _DeviceSelectionScreenState extends State<DeviceSelectionScreen> {
               Colors.white, // This will change the back button color to white
         ),
       ),
+          backgroundColor: Colors.white, // Set Scaffold background color to white
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

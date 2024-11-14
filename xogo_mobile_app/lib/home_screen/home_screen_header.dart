@@ -36,15 +36,9 @@ class HomeScreenHeader extends StatelessWidget {
                 style: const TextStyle(color: Colors.black, fontSize: 18),
               ),
               const SizedBox(width: 10),
-              Showcase(
-                key: showcaseKey,
-                description: 'You can login your account here',
-                child: IconButton(
-                  icon: const Icon(Icons.menu, color: Colors.black),
-                  onPressed: () {
-                    onItemTapped(2);
-                  },
-                ),
+              IconButton(
+                icon: const Icon(Icons.menu, color: Colors.black),
+                onPressed: () => onItemTapped(2),
               ),
             ],
           ),

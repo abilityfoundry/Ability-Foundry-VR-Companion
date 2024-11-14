@@ -51,8 +51,7 @@ void main() async {
 
   // For Android 13 and above, request notification permission
   // Note: Ensure you have added the permission in AndroidManifest.xml
-  await FirebaseMessaging.instance
-      .setForegroundNotificationPresentationOptions(
+  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
     alert: true,
     badge: true,
     sound: true,
@@ -293,6 +292,13 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       //   'taskId': taskId,
       //   'clientId': clientId,
       // });
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+            builder: (context) => MainScreenContainer(),),
+        (route) => false, // This removes all previous routes
+      );
     }
   }
 

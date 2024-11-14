@@ -70,6 +70,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                     tcpClient.sendKeyboardInput(value);
                   },
                   placeholder: 'Enter Text',
+                  onSubmitted: (value) => tcpClient.sendSubmitEmailCommand(),
                 ),
               ),
             ),

@@ -427,3 +427,23 @@ exports.sendTaskNotification = onDocumentCreated('tasks/{taskId}', async (event)
       logger.error('Error sending notifications:', error);
     }
   });
+
+  exports.generateCustomToken = functions.https.onCall(async (request)  => {
+    // Verify the request is authenticated and authorized
+    // if (!request.auth) {
+    //   throw new HttpsError('unauthenticated', 'Request not authenticated');
+    // }
+  
+    const userId = request.data.userId;
+    if (!userId) {
+      throw new HttpsError('invalid-argument', 'User ID is required');
+    }
+  
+    try {
+      const customToken = await admin.auth().createCustomToken(userId);
+      return { customToken };
+    } catch (error) {
+      logger.error('Error creating custom token:', error);
+      throw new HttpsError('internal', error.message);
+    }
+  });

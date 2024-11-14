@@ -6,7 +6,7 @@ import 'package:xogo_mobile_app/home_screen/client_info_bottom_sheet.dart';
 import 'subscribe_text_field.dart'; // Import the new widget
 
 class SubscribedClientsList extends StatefulWidget {
-  const SubscribedClientsList({Key? key}) : super(key: key);
+  const SubscribedClientsList({super.key});
 
   @override
   _SubscribedClientsListState createState() => _SubscribedClientsListState();
@@ -179,6 +179,7 @@ class _SubscribedClientsListState extends State<SubscribedClientsList> {
           ),
           centerTitle: true,
         ),
+            backgroundColor: Colors.white, // Set Scaffold background color to white
         body: Column(
           children: [
             // Use the new SubscribeTextField widget

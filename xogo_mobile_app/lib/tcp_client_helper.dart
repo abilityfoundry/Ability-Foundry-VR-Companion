@@ -13,7 +13,7 @@ class TcpClientHelper {
       5; // Delay in seconds before attempting to reconnect
   final List<int> _incomingDataBuffer = [];
   Socket? _socket;
-   Function(Map<String, dynamic>) onDataReceived;
+  Function(Map<String, dynamic>) onDataReceived;
   bool _isReconnecting = false;
   String? _address;
   int _port = defaultPort;
@@ -23,20 +23,20 @@ class TcpClientHelper {
 
   TcpClientHelper(this.onDataReceived, this.gameData);
 
-Future<void>? connect(String address, BuildContext context, {int port = defaultPort}) {
-  _address = address;
-  _port = port;
-  _context = context;
+  Future<void>? connect(String address, BuildContext context,
+      {int port = defaultPort}) {
+    _address = address;
+    _port = port;
+    _context = context;
 
-  // Dispose of existing socket if it's connected or in an error state
-  if (_socket != null) {
-    _socket?.destroy();
-    _socket = null;
+    // Dispose of existing socket if it's connected or in an error state
+    if (_socket != null) {
+      _socket?.destroy();
+      _socket = null;
+    }
+
+    return _connect(address, port, context);
   }
-
-  return _connect(address, port, context);
-}
-
 
   Future<void> _connect(String address, int port, BuildContext context) async {
     Future<Socket> tryConnect() async {
@@ -67,127 +67,125 @@ Future<void>? connect(String address, BuildContext context, {int port = defaultP
     gameData.updateConnectStatus(ConnectionTriState.connected);
 
     socket.listen(
-  dataHandler,
-  onError: errorHandler,
-  onDone: doneHandler,
-  cancelOnError: false,
-);
+      dataHandler,
+      onError: errorHandler,
+      onDone: doneHandler,
+      cancelOnError: false,
+    );
 
     _socket = socket;
   }
 
-void dataHandler(Uint8List data) {
-  //if (_isDisposing) return;
+  void dataHandler(Uint8List data) {
+    //if (_isDisposing) return;
 
-  _incomingDataBuffer.addAll(data);
-  int offset = 0;
+    _incomingDataBuffer.addAll(data);
+    int offset = 0;
 
-  while (true) {
-    if (_incomingDataBuffer.length - offset < 4) {
-      // Not enough data to read the length
-      break;
+    while (true) {
+      if (_incomingDataBuffer.length - offset < 4) {
+        // Not enough data to read the length
+        break;
+      }
+
+      // Read the length (first 4 bytes)
+      ByteData byteData =
+          ByteData.sublistView(Uint8List.fromList(_incomingDataBuffer), offset);
+      int messageLength = byteData.getInt32(0, Endian.big);
+
+      if (_incomingDataBuffer.length - offset < 4 + messageLength) {
+        // Not enough data to read the full message
+        break;
+      }
+
+      // Extract the message bytes
+      List<int> messageBytes =
+          _incomingDataBuffer.sublist(offset + 4, offset + 4 + messageLength);
+
+      // Convert the message bytes to a string
+      String messageString = utf8.decode(messageBytes);
+
+      try {
+        var parsedMessage = jsonDecode(messageString) as Map<String, dynamic>;
+        onDataReceived(parsedMessage);
+      } catch (e) {
+        print("Error parsing incoming data: $e");
+      }
+
+      offset += 4 + messageLength;
+
+      // If we've processed all data, reset the buffer
+      if (offset == _incomingDataBuffer.length) {
+        _incomingDataBuffer.clear();
+        offset = 0;
+        break;
+      }
     }
 
-    // Read the length (first 4 bytes)
-    ByteData byteData = ByteData.sublistView(Uint8List.fromList(_incomingDataBuffer), offset);
-    int messageLength = byteData.getInt32(0, Endian.big);
+    // If there is unprocessed data, remove the processed part
+    if (offset > 0) {
+      _incomingDataBuffer.removeRange(0, offset);
+    }
+  }
 
-    if (_incomingDataBuffer.length - offset < 4 + messageLength) {
-      // Not enough data to read the full message
-      break;
+  void errorHandler(error, StackTrace trace) {
+    //if (_isDisposing) return;
+    print("Error: $error");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+
+    // Close and clean up the socket
+    _socket?.destroy();
+    _socket = null;
+
+    attemptReconnect();
+  }
+
+  void doneHandler() {
+    //if (_isDisposing) return;
+    print("Connection has been terminated.");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+
+    // Close and clean up the socket
+    _socket?.destroy();
+    _socket = null;
+
+    //attemptReconnect();
+  }
+
+  void attemptReconnect() async {
+    if (_isReconnecting || _address == null || _context == null) return;
+    _isReconnecting = true;
+
+    print("Attempting to reconnect...");
+    gameData.updateConnectStatus(ConnectionTriState.connecting);
+
+    for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
+      try {
+        await _connect(_address!, _port, _context!);
+        print("Reconnected successfully.");
+        gameData.updateConnectStatus(ConnectionTriState.connected);
+        _isReconnecting = false;
+        return;
+      } catch (e) {
+        print("Reconnection attempt $attempt failed: $e");
+        await Future.delayed(Duration(seconds: reconnectDelay));
+      }
     }
 
-    // Extract the message bytes
-    List<int> messageBytes = _incomingDataBuffer.sublist(offset + 4, offset + 4 + messageLength);
+    print("Failed to reconnect after $maxReconnectCount attempts.");
+    gameData.updateConnectStatus(ConnectionTriState.idle);
+    _isReconnecting = false;
+  }
 
-    // Convert the message bytes to a string
-    String messageString = utf8.decode(messageBytes);
-
+  void send(String message) {
     try {
-      var parsedMessage = jsonDecode(messageString) as Map<String, dynamic>;
-      onDataReceived(parsedMessage);
+      final delimitedMessage = '$message\n';
+      _socket!.write(delimitedMessage);
+      print('TCP server sent message: $delimitedMessage');
     } catch (e) {
-      print("Error parsing incoming data: $e");
-    }
-
-    offset += 4 + messageLength;
-
-    // If we've processed all data, reset the buffer
-    if (offset == _incomingDataBuffer.length) {
-      _incomingDataBuffer.clear();
-      offset = 0;
-      break;
+      print("Error sending message: $e , $message");
     }
   }
-
-  // If there is unprocessed data, remove the processed part
-  if (offset > 0) {
-    _incomingDataBuffer.removeRange(0, offset);
-  }
-}
-
-
-
-void errorHandler(error, StackTrace trace) {
-  //if (_isDisposing) return;
-  print("Error: $error");
-  gameData.updateConnectStatus(ConnectionTriState.idle);
-
-  // Close and clean up the socket
-  _socket?.destroy();
-  _socket = null;
-
-  attemptReconnect();
-}
-
-void doneHandler() {
-  //if (_isDisposing) return;
-  print("Connection has been terminated.");
-  gameData.updateConnectStatus(ConnectionTriState.idle);
-
-  // Close and clean up the socket
-  _socket?.destroy();
-  _socket = null;
-
-  //attemptReconnect();
-}
-
-
-void attemptReconnect() async {
-  if (_isReconnecting || _address == null || _context == null) return;
-  _isReconnecting = true;
-
-  print("Attempting to reconnect...");
-  gameData.updateConnectStatus(ConnectionTriState.connecting);
-
-  for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
-    try {
-      await _connect(_address!, _port, _context!);
-      print("Reconnected successfully.");
-      gameData.updateConnectStatus(ConnectionTriState.connected);
-      _isReconnecting = false;
-      return;
-    } catch (e) {
-      print("Reconnection attempt $attempt failed: $e");
-      await Future.delayed(Duration(seconds: reconnectDelay));
-    }
-  }
-
-  print("Failed to reconnect after $maxReconnectCount attempts.");
-  gameData.updateConnectStatus(ConnectionTriState.idle);
-  _isReconnecting = false;
-}
-
-
-void send(String message) {
-  try {
-    final delimitedMessage = '$message\n';
-    _socket!.write(delimitedMessage);
-    print('TCP server sent message: $delimitedMessage');
-  } catch (e) {
-    print("Error sending message: $e , $message");
-  }
-}
 
   void sendKeyboardInput(String text) {
     String json = jsonEncode({"command": "keyboard_input", "text": text});
@@ -238,28 +236,31 @@ void send(String message) {
     send(jsonEncode({"command": "exit_game"}));
   }
 
-void sendSDPAnswer(String sdp) {
-  String json = jsonEncode({
-    'command': 'answer',
-    'sdp': sdp,
-    'sdpMid': null,
-    'sdpMLineIndex': null,
-  });
-  send(json);
-}
+  void sendSubmitEmailCommand() {
+    send(jsonEncode({"command": "submit_email"}));
+  }
 
-void sendIceCandidate(RTCIceCandidate candidate) {
-  String json = jsonEncode({
-    'command': 'candidate',
-    'candidate': jsonEncode({
-      'candidate': candidate.candidate,
-      'sdpMid': candidate.sdpMid,
-      'sdpMLineIndex': candidate.sdpMLineIndex,
-    }),
-  });
-  send(json);
-}
+  void sendSDPAnswer(String sdp) {
+    String json = jsonEncode({
+      'command': 'answer',
+      'sdp': sdp,
+      'sdpMid': null,
+      'sdpMLineIndex': null,
+    });
+    send(json);
+  }
 
+  void sendIceCandidate(RTCIceCandidate candidate) {
+    String json = jsonEncode({
+      'command': 'candidate',
+      'candidate': jsonEncode({
+        'candidate': candidate.candidate,
+        'sdpMid': candidate.sdpMid,
+        'sdpMLineIndex': candidate.sdpMLineIndex,
+      }),
+    });
+    send(json);
+  }
 
   void sendControlCommand(String game, String control) {
     // This method sends a control command to the server
@@ -272,7 +273,8 @@ void sendIceCandidate(RTCIceCandidate candidate) {
       print("Error sending control command: $e");
     }
   }
-    void disconnect() {
+
+  void disconnect() {
     //_isDisposing = true;
     _socket?.destroy();
     _socket = null;

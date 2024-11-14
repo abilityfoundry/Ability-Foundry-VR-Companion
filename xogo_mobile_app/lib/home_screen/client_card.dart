@@ -326,44 +326,54 @@ class _ClientCardState extends State<ClientCard> {
   }
 
   Widget _buildToDoItem(QueryDocumentSnapshot taskData) {
-    String task = taskData['task'] ?? 'Unnamed Task';
-    String notes = taskData['notes'] ?? 'No notes';
-    bool completed = taskData['completed'] ?? false;
-    String taskId = taskData.id;
+  String task = taskData['task'] ?? 'Unnamed Task';
+  String notes = taskData['notes'] ?? '';
+  bool completed = taskData['completed'] ?? false;
+  String taskId = taskData.id;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => _toggleTaskCompletion(taskId, completed),
-            child: Icon(
-              completed ? Icons.check_circle : Icons.circle_outlined,
-              color: completed ? xogoBlue : null,
-            ),
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () => _toggleTaskCompletion(taskId, completed),
+          child: Icon(
+            completed ? Icons.check_circle : Icons.circle_outlined,
+            color: completed ? xogoBlue : null,
           ),
-          SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              task,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                decoration: completed ? TextDecoration.lineThrough : null,
-                color: completed ? Colors.black54 : null,
+        ),
+        SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                task,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  decoration: completed ? TextDecoration.lineThrough : null,
+                  color: completed ? Colors.black54 : null,
+                ),
               ),
-            ),
+              if (notes.isNotEmpty)
+                SizedBox(height: 4),
+              if (notes.isNotEmpty)
+                Text(
+                  notes,
+                  style: TextStyle(
+                    color: completed ? Colors.black54 : Colors.black,
+                    decoration: completed ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+            ],
           ),
-          Text(
-            ' ($notes)',
-            style: TextStyle(
-              color: completed ? Colors.black54 : Colors.black,
-              decoration: completed ? TextDecoration.lineThrough : null,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
   void _toggleTaskCompletion(String taskId, bool currentStatus) async {
     try {

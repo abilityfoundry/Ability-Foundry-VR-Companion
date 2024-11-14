@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class SubscribeTextField extends StatefulWidget {
-  const SubscribeTextField({Key? key}) : super(key: key);
+  const SubscribeTextField({super.key});
 
   @override
   _SubscribeTextFieldState createState() => _SubscribeTextFieldState();
@@ -203,7 +203,7 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
           child: TextField(
             controller: _emailController,
             focusNode: _focusNode,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'Add new connection by email',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.search),

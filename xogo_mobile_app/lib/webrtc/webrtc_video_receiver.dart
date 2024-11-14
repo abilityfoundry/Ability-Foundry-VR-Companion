@@ -23,48 +23,58 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   GameData? gameData;
 
   @override
-void initState() {
-  super.initState();
-  _initRenderer();
+  void initState() {
+    super.initState();
+    _initRenderer();
 
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
-    gameData = Provider.of<GameData>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
+      gameData = Provider.of<GameData>(context, listen: false);
 
-    // Always add listener to monitor connection status
-    gameData!.addListener(_onGameDataChanged);
+      // Always add listener to monitor connection status
+      gameData!.addListener(_onGameDataChanged);
 
-    if (gameData!.connectionStatus == ConnectionTriState.connected) {
-      _initializeWebRTC();
-      tcpClient?.onDataReceived = _handleIncomingMessage;
-      tcpClient?.sendStartRTCSteamCommand("start");
-    }
-  });
-}
-
-
-void _onGameDataChanged() {
-  if (gameData!.connectionStatus == ConnectionTriState.connected) {
-    // Reinitialize WebRTC if not already initialized
-    if (_peerConnection == null ||
-        _peerConnection!.connectionState ==
-            RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
-      _initializeWebRTC();
-      tcpClient?.onDataReceived = _handleIncomingMessage;
-      tcpClient?.sendStartRTCSteamCommand("start");
-    }
-  } else if (gameData!.connectionStatus == ConnectionTriState.idle) {
-    // Connection lost, clean up WebRTC components
-    _cleanupEventListeners();
-    _dataChannel?.close();
-    _peerConnection?.close();
-    _dataChannel = null;
-    _peerConnection = null;
-    _hasStream = false;
-    setState(() {
-      _remoteRenderer.srcObject = null;
+      if (gameData!.connectionStatus == ConnectionTriState.connected) {
+        _initializeWebRTC();
+        tcpClient?.onDataReceived = _handleIncomingMessage;
+        _tryStartRTCStream();
+      }
     });
   }
+
+  void _onGameDataChanged() {
+    if (gameData!.connectionStatus == ConnectionTriState.connected) {
+      // Reinitialize WebRTC if not already initialized
+      if (_peerConnection == null ||
+          _peerConnection!.connectionState ==
+              RTCPeerConnectionState.RTCPeerConnectionStateClosed) {
+        _initializeWebRTC();
+        tcpClient?.onDataReceived = _handleIncomingMessage;
+        _tryStartRTCStream();
+      }
+    } else if (gameData!.connectionStatus == ConnectionTriState.idle) {
+      // Connection lost, clean up WebRTC components
+      _cleanupEventListeners();
+      _dataChannel?.close();
+      _peerConnection?.close();
+      _dataChannel = null;
+      _peerConnection = null;
+      _hasStream = false;
+      setState(() {
+        _remoteRenderer.srcObject = null;
+      });
+    }
+  }
+
+  void _tryStartRTCStream() {
+    tcpClient?.sendStartRTCSteamCommand("start");
+  Timer.periodic(const Duration(seconds: 1), (timer) {
+    if (gameData!.connectionStatus == ConnectionTriState.connected &&
+                          !_hasStream) {
+      tcpClient?.sendStartRTCSteamCommand("start");
+      timer.cancel(); // Stop the timer once the command is sent
+    }
+  });
 }
 
 

@@ -35,8 +35,6 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
   void initState() {
     super.initState();
     _fetchClientData();
-     _listAvatarFiles();
-     _listAvatarFilesFromRoot();
   }
 
   @override
@@ -174,8 +172,8 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
               child: Text('Female'),
             ),
             SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, 'Other'),
-              child: Text('Other'),
+              onPressed: () => Navigator.pop(context, 'Prefer not to say'),
+              child: Text('Prefer not to say'),
             ),
           ],
         );
@@ -229,104 +227,72 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
     }
   }
 
-  void _listAvatarFiles() async {
-  try {
-    // Reference to the avatars folder
-    Reference avatarsRef = FirebaseStorage.instance.ref().child('avatars');
 
-    // List all items (files) in the avatars folder
-    ListResult result = await avatarsRef.listAll();
+void _changeAvatar() async {
+  final picker = ImagePicker();
+  final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
-    // Print all file names
-    for (var item in result.items) {
-      print('File name: ${item.name}');
-    }
-  } on FirebaseException catch (e) {
-    print('Error listing files in avatars folder: ${e.code} - ${e.message}');
-  } catch (e) {
-    print('Unexpected error: $e');
-  }
-}
-void _listAvatarFilesFromRoot() async {
-  try {
-    // Reference to the root
-    Reference rootRef = FirebaseStorage.instance.ref();
+  if (pickedFile != null) {
+    // Store the old avatar URL before updating
+    String? oldAvatarUrl = avatarUrl;
 
-    // List all items (folders/files) in the root directory
-    ListResult result = await rootRef.listAll();
+    try {
+      String fileName =
+          '${widget.clientId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      Reference storageRef = FirebaseStorage.instance.refFromURL('gs://xogo-test.firebasestorage.app/avatars/${fileName}');
 
-    // Check if avatars folder exists in the root
-    for (var prefix in result.prefixes) {
-      if (prefix.name == 'avatars') {
-        print('Avatars folder found');
-        // If found, list all items in the avatars folder
-        ListResult avatarsResult = await prefix.listAll();
-        for (var item in avatarsResult.items) {
-          print('File name in avatars: ${item.name}');
+      File file = File(pickedFile.path);
+      print("File path: ${pickedFile.path}");
+      print('Storage reference path: ${storageRef.fullPath}');
+      print('Uploading file: $fileName');
+
+      // Upload the new avatar
+      UploadTask uploadTask = storageRef.putFile(file);
+
+      // Listen to the upload progress
+      uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
+        double progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        print('Upload progress: $progress%');
+      }, onError: (e) {
+        print('Upload error: $e');
+      });
+
+      // Wait for the upload to complete
+      await uploadTask;
+
+      print('Upload complete');
+
+      // Get the download URL
+      String downloadUrl = await storageRef.getDownloadURL();
+
+      print('Download URL: $downloadUrl');
+
+      setState(() {
+        avatarUrl = downloadUrl;
+      });
+
+      // Update the avatar_url in Firestore
+      _updateClientData({'avatar_url': downloadUrl});
+
+      // Delete the old avatar after the new one is uploaded and Firestore is updated
+      if (oldAvatarUrl != null && oldAvatarUrl.isNotEmpty) {
+        try {
+          Reference oldAvatarRef = FirebaseStorage.instance.refFromURL(oldAvatarUrl);
+          await oldAvatarRef.delete();
+          print('Old avatar deleted successfully.');
+        } catch (e) {
+          print('Error deleting old avatar: $e');
         }
-        return;
       }
+    } on FirebaseException catch (e) {
+      print('Firebase error: ${e.code} - ${e.message}');
+    } catch (e) {
+      print('Error uploading avatar: $e');
     }
-    print('Avatars folder not found in root directory');
-  } on FirebaseException catch (e) {
-    print('Error listing files in root directory: ${e.code} - ${e.message}');
-  } catch (e) {
-    print('Unexpected error: $e');
+  } else {
+    print('No image selected.');
   }
 }
-
-
-
-  void _changeAvatar() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-
-    if (pickedFile != null) {
-      try {
-        String fileName =
-            '${widget.clientId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        Reference storageRef =
-            FirebaseStorage.instance.ref().child('avatars/$fileName');
-
-        File file = File(pickedFile.path);
-        print("File path: ${pickedFile.path}");
-        print('Storage reference path: ${storageRef.fullPath}');
-        print('Uploading file: $fileName');
-
-        UploadTask uploadTask = storageRef.putFile(file);
-
-        // Listen to the upload progress
-        uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
-          print(
-              'Upload progress: ${(snapshot.bytesTransferred / snapshot.totalBytes) * 100}%');
-        }, onError: (e) {
-          print('Upload error: $e');
-        });
-
-        // Wait for the upload to complete
-        await uploadTask;
-
-        print('Upload complete');
-
-        // Get the download URL
-        String downloadUrl = await storageRef.getDownloadURL();
-
-        print('Download URL: $downloadUrl');
-
-        setState(() {
-          avatarUrl = downloadUrl;
-        });
-
-        _updateClientData({'avatar_url': downloadUrl});
-      } on FirebaseException catch (e) {
-        print('Firebase error: ${e.code} - ${e.message}');
-      } catch (e) {
-        print('Error uploading avatar: $e');
-      }
-    } else {
-      print('No image selected.');
-    }
-  }
 
   String? _calculateAge(String? dateOfBirth) {
     if (dateOfBirth != null && dateOfBirth.isNotEmpty) {
