@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:xogo_mobile_app/account/sign_in_background.dart';
 import 'package:xogo_mobile_app/account/terms_and_policy.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -12,7 +13,7 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
-  final _nameController = TextEditingController();
+  final _nicknameController = TextEditingController(); // Changed from _nameController
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -65,12 +66,55 @@ class _SignUpPageState extends State<SignUpPage> {
       return;
     }
 
+    final email = _emailController.text.trim();
+
     try {
-      await _auth.createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
+      // Check if the email is already registered as a client account
+      final clientAccountSnapshot = await FirebaseFirestore.instance
+          .collection('client_accounts')
+          .where('email', isEqualTo: email)
+          .get();
+
+      if (clientAccountSnapshot.docs.isNotEmpty) {
+        // Email is already registered as a client account
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This email is already registered as a client account.'),
+          ),
+        );
+        return;
+      }
+
+      // Proceed with sign-up
+      UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+        email: email,
         password: _passwordController.text.trim(),
       );
-      Navigator.pushReplacementNamed(context, '/home');
+
+      // Get the user
+      final user = userCredential.user;
+      if (user != null) {
+        // Create a document under 'caretaker_accounts' with UID as the document ID
+        await FirebaseFirestore.instance
+            .collection('caretaker_accounts')
+            .doc(user.uid)
+            .set({
+          'nickname': _nicknameController.text.trim(),
+          'email': email,
+          // You can add more fields if needed
+        });
+
+        // Optionally, update the user's display name with the nickname
+        await user.updateDisplayName(_nicknameController.text.trim());
+
+        // Navigate to the home page or wherever appropriate
+        Navigator.pushReplacementNamed(context, '/home');
+      } else {
+        // Handle the case where user is null
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to sign up. Please try again.')),
+        );
+      }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to sign up: ${e.toString()}')),
@@ -84,7 +128,7 @@ class _SignUpPageState extends State<SignUpPage> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-           const SignInBackground(),
+          const SignInBackground(),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -93,7 +137,6 @@ class _SignUpPageState extends State<SignUpPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                  
                     const SizedBox(height: 100),
                     const Text(
                       'Create Your Account',
@@ -105,12 +148,12 @@ class _SignUpPageState extends State<SignUpPage> {
                       textAlign: TextAlign.left,
                     ),
                     const SizedBox(height: 20),
-                    // Full Name TextField
+                    // Nickname TextField
                     TextField(
-                      controller: _nameController,
+                      controller: _nicknameController,
                       decoration: _buildInputDecoration(
-                        labelText: 'Full Name',
-                        hintText: 'Enter Your Full Name',
+                        labelText: 'Nickname',
+                        hintText: 'Enter Your Nickname',
                       ),
                       keyboardType: TextInputType.name,
                     ),
