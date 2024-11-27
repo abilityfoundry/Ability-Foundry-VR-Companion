@@ -447,3 +447,151 @@ exports.sendTaskNotification = onDocumentCreated('tasks/{taskId}', async (event)
       throw new HttpsError('internal', error.message);
     }
   });
+
+
+  // Function to change avatar
+exports.changeAvatar = functions.https.onCall(async (request) => {
+  // Verify that the user is authenticated
+  if (!request.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
+  }
+
+  const caretakerUid = request.auth.uid;
+  const base64Image = request.data.base64Image;
+
+  if (!base64Image) {
+    throw new functions.https.HttpsError('invalid-argument', 'Image data is required.');
+  }
+
+  try {
+    // Decode the Base64 image
+    const buffer = Buffer.from(base64Image, 'base64');
+
+    // Define the file path and name
+    const fileName = `avatars/${caretakerUid}_${Date.now()}.jpg`;
+    const file = admin.storage().bucket().file(fileName);
+
+    // Upload the image to Firebase Storage
+    await file.save(buffer, {
+      metadata: {
+        contentType: 'image/jpeg',
+      },
+    });
+
+    // Get the download URL
+    const [downloadURL] = await file.getSignedUrl({
+      action: 'read',
+      expires: '03-01-2500',
+    });
+
+    // Get caretaker's current avatar file path
+    const caretakerRef = admin.firestore().collection('caretaker_accounts').doc(caretakerUid);
+    const caretakerDoc = await caretakerRef.get();
+
+    let oldAvatarFilePath = null;
+
+    if (caretakerDoc.exists) {
+      const data = caretakerDoc.data();
+      oldAvatarFilePath = data.avatar_file_path;
+    }
+
+    // Update Firestore with new avatar URL and file path
+    await caretakerRef.update({
+      avatar_url: downloadURL,
+      avatar_file_path: fileName, // Store the new file path
+    });
+
+    // Delete old avatar from Storage if it exists
+    if (oldAvatarFilePath) {
+      const oldFile = admin.storage().bucket().file(oldAvatarFilePath);
+      await oldFile.delete().catch((error) => {
+        console.error('Error deleting old avatar:', error);
+      });
+    }
+
+    return { avatarUrl: downloadURL };
+  } catch (error) {
+    console.error('Error in changeAvatar function:', error);
+    throw new functions.https.HttpsError('internal', 'Error changing avatar.');
+  }
+});
+
+// Function to change client's avatar
+exports.changeClientAvatar = functions.https.onCall(async (request) => {
+  // Verify that the user is authenticated
+  if (!request.auth) {
+    throw new functions.https.HttpsError('unauthenticated', 'User must be authenticated.');
+  }
+
+  const caretakerUid = request.auth.uid;
+  const clientUid = request.data.clientUid;
+  const base64Image = request.data.base64Image;
+
+  if (!clientUid || !base64Image) {
+    throw new functions.https.HttpsError('invalid-argument', 'Client UID and image data are required.');
+  }
+
+  try {
+    // Check if the caretaker is subscribed to the client
+    const subscriptionsRef = admin.firestore().collection('subscriptions');
+    const subscriptionSnapshot = await subscriptionsRef
+      .where('caretaker_id', '==', caretakerUid)
+      .where('client_id', '==', clientUid)
+      .limit(1)
+      .get();
+
+    if (subscriptionSnapshot.empty) {
+      throw new functions.https.HttpsError('permission-denied', 'Caretaker is not subscribed to this client.');
+    }
+
+    // Decode the Base64 image
+    const buffer = Buffer.from(base64Image, 'base64');
+
+    // Define the file path and name
+    const fileName = `client_avatars/${clientUid}_${Date.now()}.jpg`;
+    const file = admin.storage().bucket().file(fileName);
+
+    // Upload the image to Firebase Storage
+    await file.save(buffer, {
+      metadata: {
+        contentType: 'image/jpeg',
+      },
+    });
+
+    // Get the download URL
+    const [downloadURL] = await file.getSignedUrl({
+      action: 'read',
+      expires: '03-01-2500',
+    });
+
+    // Get client's current avatar file path
+    const clientRef = admin.firestore().collection('client_accounts').doc(clientUid);
+    const clientDoc = await clientRef.get();
+
+    let oldAvatarFilePath = null;
+
+    if (clientDoc.exists) {
+      const data = clientDoc.data();
+      oldAvatarFilePath = data.avatar_file_path;
+    }
+
+    // Update Firestore with new avatar URL and file path
+    await clientRef.update({
+      avatar_url: downloadURL,
+      avatar_file_path: fileName, // Store the new file path
+    });
+
+    // Delete old avatar from Storage if it exists
+    if (oldAvatarFilePath) {
+      const oldFile = admin.storage().bucket().file(oldAvatarFilePath);
+      await oldFile.delete().catch((error) => {
+        console.error('Error deleting old avatar:', error);
+      });
+    }
+
+    return { avatarUrl: downloadURL };
+  } catch (error) {
+    console.error('Error in changeClientAvatar function:', error);
+    throw new functions.https.HttpsError('internal', 'Error changing client avatar.');
+  }
+});
