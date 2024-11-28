@@ -449,7 +449,7 @@ exports.sendTaskNotification = onDocumentCreated('tasks/{taskId}', async (event)
   });
 
 
-  // Function to change avatar
+// Function to change caretaker's avatar
 exports.changeAvatar = functions.https.onCall(async (request) => {
   // Verify that the user is authenticated
   if (!request.auth) {
@@ -467,15 +467,21 @@ exports.changeAvatar = functions.https.onCall(async (request) => {
     // Decode the Base64 image
     const buffer = Buffer.from(base64Image, 'base64');
 
-    // Define the file path and name
-    const fileName = `avatars/${caretakerUid}_${Date.now()}.jpg`;
+    // Define the file path and name (store under avatars/)
+    const fileName = `avatars/${caretakerUid}.jpg`;
     const file = admin.storage().bucket().file(fileName);
+
+    // Delete old avatar if it exists
+    await file.delete().catch(() => {
+      // Ignore errors if the file does not exist
+    });
 
     // Upload the image to Firebase Storage
     await file.save(buffer, {
       metadata: {
         contentType: 'image/jpeg',
       },
+      resumable: false,
     });
 
     // Get the download URL
@@ -484,30 +490,11 @@ exports.changeAvatar = functions.https.onCall(async (request) => {
       expires: '03-01-2500',
     });
 
-    // Get caretaker's current avatar file path
+    // Update Firestore with new avatar URL
     const caretakerRef = admin.firestore().collection('caretaker_accounts').doc(caretakerUid);
-    const caretakerDoc = await caretakerRef.get();
-
-    let oldAvatarFilePath = null;
-
-    if (caretakerDoc.exists) {
-      const data = caretakerDoc.data();
-      oldAvatarFilePath = data.avatar_file_path;
-    }
-
-    // Update Firestore with new avatar URL and file path
     await caretakerRef.update({
       avatar_url: downloadURL,
-      avatar_file_path: fileName, // Store the new file path
     });
-
-    // Delete old avatar from Storage if it exists
-    if (oldAvatarFilePath) {
-      const oldFile = admin.storage().bucket().file(oldAvatarFilePath);
-      await oldFile.delete().catch((error) => {
-        console.error('Error deleting old avatar:', error);
-      });
-    }
 
     return { avatarUrl: downloadURL };
   } catch (error) {
@@ -516,7 +503,9 @@ exports.changeAvatar = functions.https.onCall(async (request) => {
   }
 });
 
-// Function to change client's avatar
+
+
+  // Function to change client's avatar
 exports.changeClientAvatar = functions.https.onCall(async (request) => {
   // Verify that the user is authenticated
   if (!request.auth) {
@@ -547,15 +536,21 @@ exports.changeClientAvatar = functions.https.onCall(async (request) => {
     // Decode the Base64 image
     const buffer = Buffer.from(base64Image, 'base64');
 
-    // Define the file path and name
-    const fileName = `client_avatars/${clientUid}_${Date.now()}.jpg`;
+    // Define the file path and name (store under avatars/)
+    const fileName = `avatars/${clientUid}.jpg`;
     const file = admin.storage().bucket().file(fileName);
+
+    // Delete old avatar if it exists
+    await file.delete().catch(() => {
+      // Ignore errors if the file does not exist
+    });
 
     // Upload the image to Firebase Storage
     await file.save(buffer, {
       metadata: {
         contentType: 'image/jpeg',
       },
+      resumable: false,
     });
 
     // Get the download URL
@@ -564,30 +559,11 @@ exports.changeClientAvatar = functions.https.onCall(async (request) => {
       expires: '03-01-2500',
     });
 
-    // Get client's current avatar file path
+    // Update Firestore with new avatar URL
     const clientRef = admin.firestore().collection('client_accounts').doc(clientUid);
-    const clientDoc = await clientRef.get();
-
-    let oldAvatarFilePath = null;
-
-    if (clientDoc.exists) {
-      const data = clientDoc.data();
-      oldAvatarFilePath = data.avatar_file_path;
-    }
-
-    // Update Firestore with new avatar URL and file path
     await clientRef.update({
       avatar_url: downloadURL,
-      avatar_file_path: fileName, // Store the new file path
     });
-
-    // Delete old avatar from Storage if it exists
-    if (oldAvatarFilePath) {
-      const oldFile = admin.storage().bucket().file(oldAvatarFilePath);
-      await oldFile.delete().catch((error) => {
-        console.error('Error deleting old avatar:', error);
-      });
-    }
 
     return { avatarUrl: downloadURL };
   } catch (error) {

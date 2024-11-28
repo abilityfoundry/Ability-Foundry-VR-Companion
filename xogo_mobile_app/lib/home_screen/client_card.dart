@@ -18,10 +18,12 @@ class ClientCard extends StatefulWidget {
 
 class _ClientCardState extends State<ClientCard> {
   bool _isExpanded = false;
-  bool _showCompletedTasks = false; // New state variable
+  bool _showCompletedTasks = false;
 
-  final FirestoreService firestoreService =
-      FirestoreService(); // For updating tasks
+  final FirestoreService firestoreService = FirestoreService();
+
+  String? avatarUrl;
+  String? displayAvatarUrl; // For displaying the avatar with timestamp
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,14 @@ class _ClientCardState extends State<ClientCard> {
             var data = snapshot.data!.data() as Map<String, dynamic>;
             String? dateOfBirth = data['date_of_birth'];
             String? gender = data['gender'];
-            String? avatarUrl = data['avatar_url'];
+            avatarUrl = data['avatar_url'];
+
+            // Append timestamp to avatarUrl to force image refresh
+            if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+              displayAvatarUrl = _appendTimestampToUrl(avatarUrl!);
+            } else {
+              displayAvatarUrl = null;
+            }
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,8 +101,9 @@ class _ClientCardState extends State<ClientCard> {
                         },
                         child: CircleAvatar(
                           radius: 28,
-                          backgroundImage: avatarUrl != null && avatarUrl.isNotEmpty
-                              ? NetworkImage(avatarUrl)
+                          backgroundImage: displayAvatarUrl != null &&
+                                  displayAvatarUrl!.isNotEmpty
+                              ? NetworkImage(displayAvatarUrl!)
                               : AssetImage('assets/images/profile.png')
                                   as ImageProvider,
                         ),
@@ -120,7 +130,8 @@ class _ClientCardState extends State<ClientCard> {
                                 ),
                                 Text(
                                   _calculateAge(dateOfBirth) ?? 'N/A',
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style:
+                                      const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 const Text(
                                   '  |  Gender ',
@@ -128,7 +139,8 @@ class _ClientCardState extends State<ClientCard> {
                                 ),
                                 Text(
                                   gender ?? 'N/A',
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style:
+                                      const TextStyle(fontWeight: FontWeight.bold),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.add_circle, color: xogoBlue),
@@ -249,6 +261,12 @@ class _ClientCardState extends State<ClientCard> {
     );
   }
 
+  // Helper function to append timestamp to URL
+  String _appendTimestampToUrl(String url) {
+    String separator = url.contains('?') ? '&' : '?';
+    return '$url${separator}ts=${DateTime.now().millisecondsSinceEpoch}';
+  }
+
   // Modified method to get task stream based on _showCompletedTasks
   Stream<QuerySnapshot> _getTaskStream() {
     if (_showCompletedTasks) {
@@ -326,54 +344,54 @@ class _ClientCardState extends State<ClientCard> {
   }
 
   Widget _buildToDoItem(QueryDocumentSnapshot taskData) {
-  String task = taskData['task'] ?? 'Unnamed Task';
-  String notes = taskData['notes'] ?? '';
-  bool completed = taskData['completed'] ?? false;
-  String taskId = taskData.id;
+    String task = taskData['task'] ?? 'Unnamed Task';
+    String notes = taskData['notes'] ?? '';
+    bool completed = taskData['completed'] ?? false;
+    String taskId = taskData.id;
 
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GestureDetector(
-          onTap: () => _toggleTaskCompletion(taskId, completed),
-          child: Icon(
-            completed ? Icons.check_circle : Icons.circle_outlined,
-            color: completed ? xogoBlue : null,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTap: () => _toggleTaskCompletion(taskId, completed),
+            child: Icon(
+              completed ? Icons.check_circle : Icons.circle_outlined,
+              color: completed ? xogoBlue : null,
+            ),
           ),
-        ),
-        SizedBox(width: 8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                task,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                  decoration: completed ? TextDecoration.lineThrough : null,
-                  color: completed ? Colors.black54 : null,
-                ),
-              ),
-              if (notes.isNotEmpty)
-                SizedBox(height: 4),
-              if (notes.isNotEmpty)
+          SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  notes,
+                  task,
                   style: TextStyle(
-                    color: completed ? Colors.black54 : Colors.black,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
                     decoration: completed ? TextDecoration.lineThrough : null,
+                    color: completed ? Colors.black54 : null,
                   ),
                 ),
-            ],
+                if (notes.isNotEmpty)
+                  SizedBox(height: 4),
+                if (notes.isNotEmpty)
+                  Text(
+                    notes,
+                    style: TextStyle(
+                      color: completed ? Colors.black54 : Colors.black,
+                      decoration: completed ? TextDecoration.lineThrough : null,
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 
   void _toggleTaskCompletion(String taskId, bool currentStatus) async {
     try {

@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+// Remove direct Firebase Storage import
+// import 'package:firebase_storage/firebase_storage.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 
 class ClientInfoBottomSheet extends StatefulWidget {
@@ -23,6 +26,7 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
 
   // Client data variables
   String? avatarUrl;
+  String? displayAvatarUrl; // This will be used to display the avatar with a timestamp
   String? email;
   String? nickname;
   String? dateOfBirth;
@@ -66,6 +70,13 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
           _dobController.text = dateOfBirth ?? '';
           _genderController.text = gender ?? '';
           _descriptionController.text = description ?? '';
+
+          // Update displayAvatarUrl with timestamp
+          if (avatarUrl != null && avatarUrl!.isNotEmpty) {
+            displayAvatarUrl = _appendTimestampToUrl(avatarUrl!);
+          } else {
+            displayAvatarUrl = null;
+          }
         });
       }
     } catch (e) {
@@ -227,72 +238,55 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
     }
   }
 
+  void _changeAvatar() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
-void _changeAvatar() async {
-  final picker = ImagePicker();
-  final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      try {
+        // Read the file as bytes
+        File file = File(pickedFile.path);
+        List<int> imageBytes = await file.readAsBytes();
+        String base64Image = base64Encode(imageBytes);
 
-  if (pickedFile != null) {
-    // Store the old avatar URL before updating
-    String? oldAvatarUrl = avatarUrl;
+        // Call the Cloud Function
+        final HttpsCallable changeClientAvatar =
+            FirebaseFunctions.instance.httpsCallable('changeClientAvatar');
 
-    try {
-      String fileName =
-          '${widget.clientId}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference storageRef = FirebaseStorage.instance.refFromURL('gs://xogo-test.firebasestorage.app/avatars/${fileName}');
+        final result = await changeClientAvatar.call(<String, dynamic>{
+          'clientUid': widget.clientId,
+          'base64Image': base64Image,
+        });
 
-      File file = File(pickedFile.path);
-      print("File path: ${pickedFile.path}");
-      print('Storage reference path: ${storageRef.fullPath}');
-      print('Uploading file: $fileName');
+        String downloadUrl = result.data['avatarUrl'];
 
-      // Upload the new avatar
-      UploadTask uploadTask = storageRef.putFile(file);
+        setState(() {
+          avatarUrl = downloadUrl;
+          // Update displayAvatarUrl with a new timestamp to force reload
+          displayAvatarUrl = _appendTimestampToUrl(avatarUrl!);
+        });
 
-      // Listen to the upload progress
-      uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
-        double progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        print('Upload progress: $progress%');
-      }, onError: (e) {
-        print('Upload error: $e');
-      });
+        // Update the avatar_url in Firestore
+        _updateClientData({'avatar_url': downloadUrl});
 
-      // Wait for the upload to complete
-      await uploadTask;
-
-      print('Upload complete');
-
-      // Get the download URL
-      String downloadUrl = await storageRef.getDownloadURL();
-
-      print('Download URL: $downloadUrl');
-
-      setState(() {
-        avatarUrl = downloadUrl;
-      });
-
-      // Update the avatar_url in Firestore
-      _updateClientData({'avatar_url': downloadUrl});
-
-      // Delete the old avatar after the new one is uploaded and Firestore is updated
-      if (oldAvatarUrl != null && oldAvatarUrl.isNotEmpty) {
-        try {
-          Reference oldAvatarRef = FirebaseStorage.instance.refFromURL(oldAvatarUrl);
-          await oldAvatarRef.delete();
-          print('Old avatar deleted successfully.');
-        } catch (e) {
-          print('Error deleting old avatar: $e');
-        }
+        print('Avatar updated successfully.');
+      } catch (e) {
+        print('Error uploading avatar: $e');
+        // Optionally show an error message to the user
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error uploading avatar. Please try again.')),
+        );
       }
-    } on FirebaseException catch (e) {
-      print('Firebase error: ${e.code} - ${e.message}');
-    } catch (e) {
-      print('Error uploading avatar: $e');
+    } else {
+      print('No image selected.');
     }
-  } else {
-    print('No image selected.');
   }
-}
+
+  // Helper function to append timestamp to URL
+  String _appendTimestampToUrl(String url) {
+    String separator = url.contains('?') ? '&' : '?';
+    return '$url${separator}ts=${DateTime.now().millisecondsSinceEpoch}';
+  }
 
   String? _calculateAge(String? dateOfBirth) {
     if (dateOfBirth != null && dateOfBirth.isNotEmpty) {
@@ -346,11 +340,11 @@ void _changeAvatar() async {
                         onTap: _changeAvatar,
                         child: CircleAvatar(
                           radius: 40,
-                          backgroundImage:
-                              avatarUrl != null && avatarUrl!.isNotEmpty
-                                  ? NetworkImage(avatarUrl!)
-                                  : AssetImage('assets/images/profile.png')
-                                      as ImageProvider,
+                          backgroundImage: displayAvatarUrl != null &&
+                                  displayAvatarUrl!.isNotEmpty
+                              ? NetworkImage(displayAvatarUrl!)
+                              : AssetImage('assets/images/profile.png')
+                                  as ImageProvider,
                         ),
                       ),
                       SizedBox(width: 16),
