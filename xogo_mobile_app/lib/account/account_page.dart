@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -130,61 +132,55 @@ class _AccountPageState extends State<AccountPage> {
     }
   }
 
-  // Change avatar
-  void _changeAvatar() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+ void _changeAvatar() async {
+  final picker = ImagePicker();
+  final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
-    if (pickedFile != null) {
-      String? oldAvatarUrl = avatarUrl;
+  if (pickedFile != null) {
+    try {
+      // Read the file as bytes
+      File file = File(pickedFile.path);
+      List<int> imageBytes = await file.readAsBytes();
+      String base64Image = base64Encode(imageBytes);
 
-      try {
-        String fileName =
-            '${user!.uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
-        Reference storageRef = FirebaseStorage.instance.refFromURL(
-            'gs://xogo-test.firebasestorage.app/avatars/${fileName}');
+      // Call the Cloud Function
+      final HttpsCallable changeClientAvatar =
+          FirebaseFunctions.instance.httpsCallable('changeAvatar');
 
-        File file = File(pickedFile.path);
+      final result = await changeClientAvatar.call(<String, dynamic>{
+        'clientUid': user!.uid,
+        'base64Image': base64Image,
+      });
 
-        print('Uploading file: $fileName');
-        UploadTask uploadTask = storageRef.putFile(file);
+      String downloadUrl = result.data['avatarUrl'];
 
-        // Wait for the upload to complete
-        TaskSnapshot taskSnapshot = await uploadTask;
-
-        print('Upload complete');
-
-        // Get the download URL
-        String downloadUrl = await taskSnapshot.ref.getDownloadURL();
-
-        print('Download URL: $downloadUrl');
-
-        setState(() {
-          avatarUrl = downloadUrl;
-        });
-
-        _updateCaretakerData({'avatar_url': downloadUrl});
-
-        // Delete old avatar
-        if (oldAvatarUrl != null && oldAvatarUrl.isNotEmpty) {
-          try {
-            Reference oldAvatarRef =
-                FirebaseStorage.instance.refFromURL(oldAvatarUrl);
-            await oldAvatarRef.delete();
-            print('Old avatar deleted successfully.');
-          } catch (e) {
-            print('Error deleting old avatar: $e');
-          }
-        }
-      } on FirebaseException catch (e) {
-        print('Error uploading avatar: $e');
-      } catch (e) {
-        print('Error uploading avatar: $e');
+      // Check if the URL already contains query parameters
+      String updatedAvatarUrl;
+      if (downloadUrl.contains('?')) {
+        updatedAvatarUrl =
+            '$downloadUrl&t=${DateTime.now().millisecondsSinceEpoch}';
+      } else {
+        updatedAvatarUrl =
+            '$downloadUrl?t=${DateTime.now().millisecondsSinceEpoch}';
       }
-    } else {
-      print('No image selected.');
+
+      setState(() {
+        avatarUrl = updatedAvatarUrl;
+      });
+
+      print('Avatar updated successfully.');
+    } catch (e) {
+      print('Error uploading avatar: $e');
+      // Optionally show an error message to the user
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error uploading avatar. Please try again.')),
+      );
     }
+  } else {
+    print('No image selected.');
   }
+}
+
 
   // Sign out the user
   void _signOut() async {

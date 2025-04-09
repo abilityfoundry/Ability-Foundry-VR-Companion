@@ -14,7 +14,6 @@ class SwitchProfileButton extends StatefulWidget {
 
 class _BottomSheetProfilesState extends State<SwitchProfileButton> {
   final TextEditingController _searchController = TextEditingController();
-  final FirestoreService _firestoreService = FirestoreService();
 
   List<String> profiles = [];
   List<String> filteredProfiles = [];
@@ -133,7 +132,6 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
                     profiles.add(_newProfileController.text);
                     filteredProfiles.add(_newProfileController.text);
                   });
-                  _firestoreService.addProfile(_newProfileController.text);
                   Navigator.of(context).pop(); // Close the dialog
                 }
               },

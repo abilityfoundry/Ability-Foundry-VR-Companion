@@ -7,6 +7,7 @@ import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/webrtc/game_setting_button.dart';
+import 'package:xogo_mobile_app/webrtc/switch_profile_button_new.dart';
 
 class CastingScreenHeader extends StatelessWidget {
   const CastingScreenHeader({
@@ -39,11 +40,10 @@ class CastingScreenHeader extends StatelessWidget {
                 height: 130,
                 color: xogoBlue,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16,top: 40),
+                  padding: const EdgeInsets.only(left: 16, right: 16, top: 40),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-               
                       const Text(
                         "VR Preview",
                         style: TextStyle(
@@ -91,39 +91,46 @@ class CastingScreenHeader extends StatelessWidget {
                     ? Column(
                         children: [
                           Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Profile Info
-                              Row(
-                                children: [
-                                  const CircleAvatar(
-                                    radius: 30,
-                                    backgroundColor: Colors.white,
-                                    child: CircleAvatar(
-                                      radius: 30,
-                                      backgroundImage: AssetImage(
-                                          'assets/images/profile.png'), // Replace with your profile image
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  // Name and Status
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        gameData.currentProfile,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 24,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                              // Avatar
+                              const CircleAvatar(
+                                radius: 30,
+                                backgroundColor: Colors.white,
+                                child: CircleAvatar(
+                                  radius: 30,
+                                  backgroundImage: AssetImage(
+                                      'assets/images/profile.png'), // Replace with your profile image
+                                ),
                               ),
-                              // Switch Button
-                              const SwitchProfileButton(),
+                              const SizedBox(width: 16),
+                              // Expanded Column containing the profile name and switch button
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Row for profile name and switch button
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Profile Name
+                                        Expanded(
+                                          child: Text(
+                                            gameData.currentProfile,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
+                                            softWrap: true,
+                                          ),
+                                        ),
+                                        // Switch Button
+                                        const SwitchProfileButtonNew(),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 16),

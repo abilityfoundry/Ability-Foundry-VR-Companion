@@ -68,7 +68,7 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
       context: context,
       builder: (BuildContext context) {
         return CupertinoAlertDialog(
-          title: Text('Confirm Profile Switch'),
+          title: const Text('Confirm Profile Switch'),
           content: Text('Are you sure you want to switch to profile "$profile"?'),
           actions: <Widget>[
             CupertinoDialogAction(

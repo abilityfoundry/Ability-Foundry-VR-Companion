@@ -5,8 +5,9 @@ admin.initializeApp();
 
 sgMail.setApiKey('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'); // Replace with your SendGrid API Key
 const functions = require('firebase-functions/v2');
+const functionsV1 = require("firebase-functions/v1");
 const logger = require('firebase-functions/logger');
-const emailSender = "noreply@myxogo.com";
+const emailSender = "noreply@playxogo.com";
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 
 
@@ -145,8 +146,6 @@ exports.getCustomToken = functions.https.onCall(async (data, context) => {
 
             await clientAccountRef.set({
                 email: email,
-                aac_data: {},
-                game_data: {},
                 nickname: '',
                 gender: null,
                 date_of_birth: null,
@@ -569,5 +568,37 @@ exports.changeClientAvatar = functions.https.onCall(async (request) => {
   } catch (error) {
     console.error('Error in changeClientAvatar function:', error);
     throw new functions.https.HttpsError('internal', 'Error changing client avatar.');
+  }
+});
+
+
+// Triggered when a new user is created in Firebase Authentication
+exports.sendWelcomeEmail = functionsV1.auth.user().onCreate(async (user) => {
+  const email = user.email;
+  const displayName = user.displayName || 'User';
+
+  if (!email) {
+    console.log('No email available for new user. Skipping welcome email.');
+    return;
+  }
+
+  // Compose the welcome email
+  const msg = {
+    to: email,
+    from: emailSender, // Use a verified sender email
+    subject: 'Welcome to XOGO!',
+    text: `Hi ${displayName},\n\nWelcome to XOGO! We're excited to have you on board.\n\nBest Regards,\nThe XOGO Team`,
+    html: `
+      <p>Hi ${displayName},</p>
+      <p>Welcome to <strong>XOGO</strong>! We're excited to have you on board.</p>
+      <p>Best Regards,<br/>The XOGO Team</p>
+    `,
+  };
+
+  try {
+    await sgMail.send(msg);
+    console.log(`Welcome email sent to ${email}`);
+  } catch (error) {
+    console.error('Error sending welcome email:', error);
   }
 });

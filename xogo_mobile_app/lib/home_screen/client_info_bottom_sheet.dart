@@ -238,49 +238,53 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
     }
   }
 
-  void _changeAvatar() async {
-    final picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+ void _changeAvatar() async {
+  final picker = ImagePicker();
+  final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
-    if (pickedFile != null) {
-      try {
-        // Read the file as bytes
-        File file = File(pickedFile.path);
-        List<int> imageBytes = await file.readAsBytes();
-        String base64Image = base64Encode(imageBytes);
+  if (pickedFile != null) {
+    try {
+      // Read the file as bytes
+      File file = File(pickedFile.path);
+      List<int> imageBytes = await file.readAsBytes();
+      String base64Image = base64Encode(imageBytes);
 
-        // Call the Cloud Function
-        final HttpsCallable changeClientAvatar =
-            FirebaseFunctions.instance.httpsCallable('changeClientAvatar');
+      // Call the Cloud Function
+      final HttpsCallable changeClientAvatar =
+          FirebaseFunctions.instance.httpsCallable('changeClientAvatar');
 
-        final result = await changeClientAvatar.call(<String, dynamic>{
-          'clientUid': widget.clientId,
-          'base64Image': base64Image,
-        });
+      final result = await changeClientAvatar.call(<String, dynamic>{
+        'clientUid': widget.clientId,
+        'base64Image': base64Image,
+      });
 
-        String downloadUrl = result.data['avatarUrl'];
+      String downloadUrl = result.data['avatarUrl'];
 
-        setState(() {
-          avatarUrl = downloadUrl;
-          // Update displayAvatarUrl with a new timestamp to force reload
-          displayAvatarUrl = _appendTimestampToUrl(avatarUrl!);
-        });
+      // **Update the 'avatar_url' field in Firestore**
+     // await _updateClientData({'avatar_url': downloadUrl});
 
-        // Update the avatar_url in Firestore
-        _updateClientData({'avatar_url': downloadUrl});
+      // **Append timestamp to the URL**
+      String updatedAvatarUrl = _appendTimestampToUrl(downloadUrl);
 
-        print('Avatar updated successfully.');
-      } catch (e) {
-        print('Error uploading avatar: $e');
-        // Optionally show an error message to the user
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error uploading avatar. Please try again.')),
-        );
-      }
-    } else {
-      print('No image selected.');
+      setState(() {
+        avatarUrl = downloadUrl;
+        displayAvatarUrl = updatedAvatarUrl;
+      });
+
+      print('Avatar updated successfully.');
+    } catch (e) {
+      print('Error uploading avatar: $e');
+      // Optionally show an error message to the user
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error uploading avatar. Please try again.')),
+      );
     }
+  } else {
+    print('No image selected.');
   }
+}
+
+
 
   // Helper function to append timestamp to URL
   String _appendTimestampToUrl(String url) {
