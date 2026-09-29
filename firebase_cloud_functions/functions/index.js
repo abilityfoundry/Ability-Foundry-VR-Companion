@@ -3,7 +3,7 @@ const admin = require('firebase-admin');
 const sgMail = require('@sendgrid/mail');
 admin.initializeApp();
 
-sgMail.setApiKey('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'); // Replace with your SendGrid API Key
+// SendGrid key removed (revoked 2026-09-29). These functions are being retired; see the companion app migration doc.
 const functions = require('firebase-functions/v2');
 const functionsV1 = require('firebase-functions/v1');
 const logger = require('firebase-functions/logger');
