@@ -61,8 +61,8 @@ class CaretakerTasksList extends StatelessWidget {
             List<ClientCard> clientCards = clientCardsSnapshot.data ?? [];
 
             return ListView(
-              children: clientCards,
               padding: EdgeInsets.all(0),
+              children: clientCards,
             );
           },
         );

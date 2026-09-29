@@ -10,7 +10,7 @@ class PopupIconButton extends StatefulWidget {
   const PopupIconButton({super.key, required this.tcpClient});
 
   @override
-  _PopupIconButtonState createState() => _PopupIconButtonState();
+  State<PopupIconButton> createState() => _PopupIconButtonState();
 }
 
 class _PopupIconButtonState extends State<PopupIconButton> {
@@ -18,7 +18,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
 
   void _showOverlay(BuildContext context) {
     _overlayEntry = _createOverlayEntry(context);
-    Overlay.of(context)?.insert(_overlayEntry!);
+    Overlay.of(context).insert(_overlayEntry!);
   }
 
   void _removeOverlay() {
@@ -37,9 +37,9 @@ class _PopupIconButtonState extends State<PopupIconButton> {
           content: Text('Are you sure you want to switch to "$selectedGame"?'),
           actions: <CupertinoDialogAction>[
             CupertinoDialogAction(
-              child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancel'),
             ),
             CupertinoDialogAction(
               child: Text('Confirm'),
@@ -104,7 +104,7 @@ class _PopupIconButtonState extends State<PopupIconButton> {
                             if (isCurrentGame)
                               Positioned.fill(
                                 child: Container(
-                                  color: CupertinoColors.black.withOpacity(0.5),
+                                  color: CupertinoColors.black.withValues(alpha: 0.5),
                                   child: const Center(
                                     child: Text(
                                       'Currently Playing',

@@ -11,8 +11,7 @@ import 'package:xogo_mobile_app/env/colors.dart';
 class ClientInfoBottomSheet extends StatefulWidget {
   final String clientId;
 
-  const ClientInfoBottomSheet({Key? key, required this.clientId})
-      : super(key: key);
+  const ClientInfoBottomSheet({super.key, required this.clientId});
 
   @override
   _ClientInfoBottomSheetState createState() => _ClientInfoBottomSheetState();
@@ -325,7 +324,7 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
       padding: EdgeInsets.symmetric(
           horizontal: 25.0, vertical: 20), // Add horizontal padding
       child: isLoading
-          ? Container(
+          ? SizedBox(
               height: 200,
               child: Center(child: CircularProgressIndicator()),
             )

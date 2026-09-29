@@ -7,10 +7,10 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class WebRTCVideoReceiver extends StatefulWidget {
-  const WebRTCVideoReceiver({Key? key}) : super(key: key);
+  const WebRTCVideoReceiver({super.key});
 
   @override
-  _WebRTCVideoReceiverState createState() => _WebRTCVideoReceiverState();
+  State<WebRTCVideoReceiver> createState() => _WebRTCVideoReceiverState();
 }
 
 class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
@@ -102,9 +102,9 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   Future<void> _initRenderer() async {
     try {
       await _remoteRenderer.initialize();
-      print("Renderer initialized successfully");
+      debugPrint("Renderer initialized successfully");
     } catch (e) {
-      print("Error initializing renderer: $e");
+      debugPrint("Error initializing renderer: $e");
     }
   }
 
@@ -118,11 +118,11 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
       };
 
       _peerConnection = await createPeerConnection(configuration);
-      print("Peer connection created successfully");
+      debugPrint("Peer connection created successfully");
 
       _peerConnection!.onTrack = (RTCTrackEvent event) {
         if (event.streams.isNotEmpty) {
-          print("Stream added to renderer: ${event.streams[0].id}");
+          debugPrint("Stream added to renderer: ${event.streams[0].id}");
 
           // Clear the previous stream and force update
           if (_remoteRenderer.srcObject != null) {
@@ -135,21 +135,21 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
             _hasStream = true; // Set true when there's a new stream
           });
 
-          print("Renderer updated with new stream");
+          debugPrint("Renderer updated with new stream");
         } else {
-          print("No streams found in track event.");
+          debugPrint("No streams found in track event.");
         }
       };
 
       _peerConnection!.onIceCandidate = (RTCIceCandidate candidate) {
         if (candidate.candidate != null) {
-          print("Sending ICE candidate: ${candidate.toMap()}");
+          debugPrint("Sending ICE candidate: ${candidate.toMap()}");
           tcpClient?.sendIceCandidate(candidate);
         }
       };
 
       _peerConnection!.onIceConnectionState = (RTCIceConnectionState state) {
-        print("ICE Connection State: $state");
+        debugPrint("ICE Connection State: $state");
 
         if (state == RTCIceConnectionState.RTCIceConnectionStateDisconnected ||
             state == RTCIceConnectionState.RTCIceConnectionStateFailed) {
@@ -163,15 +163,15 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
 
       _peerConnection!.onDataChannel = (RTCDataChannel dataChannel) {
         _dataChannel = dataChannel;
-        print("Data Channel Received: ${dataChannel.label}");
+        debugPrint("Data Channel Received: ${dataChannel.label}");
 
         _dataChannel!.onMessage = (RTCDataChannelMessage message) {
-          print("Received message from Unity: ${message.text}");
+          debugPrint("Received message from Unity: ${message.text}");
           // Handle the received message
         };
       };
     } catch (e) {
-      print("Error initializing WebRTC: $e");
+      debugPrint("Error initializing WebRTC: $e");
     }
   }
 
@@ -194,7 +194,7 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
         gameData.updateFromMap(message);
       }
     } catch (e) {
-      print("Error handling incoming message: $e");
+      debugPrint("Error handling incoming message: $e");
     }
   }
 
@@ -203,22 +203,22 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
       final offerData = jsonDecode(sdpJson);
       RTCSessionDescription offer =
           RTCSessionDescription(offerData['Sdp'], offerData['SessionType']);
-      print("Setting remote description with offer: $offer");
+      debugPrint("Setting remote description with offer: $offer");
       await _peerConnection!.setRemoteDescription(offer);
 
       RTCSessionDescription answer = await _peerConnection!.createAnswer();
-      print("Created answer: $answer");
+      debugPrint("Created answer: $answer");
       await _peerConnection!.setLocalDescription(answer);
 
       // Send the answer back to Unity through your TCP client
       if (answer.sdp != null) {
         tcpClient?.sendSDPAnswer(answer.sdp!);
-        print("Sent SDP answer: ${answer.toMap()}");
+        debugPrint("Sent SDP answer: ${answer.toMap()}");
       } else {
-        print("Error: SDP in the answer is null");
+        debugPrint("Error: SDP in the answer is null");
       }
     } catch (e) {
-      print("Error handling offer: $e");
+      debugPrint("Error handling offer: $e");
     }
   }
 
@@ -229,26 +229,10 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
         candidate['sdpMid'],
         candidate['sdpMLineIndex'],
       );
-      print("Adding ICE candidate: $iceCandidate");
+      debugPrint("Adding ICE candidate: $iceCandidate");
       await _peerConnection!.addCandidate(iceCandidate);
     } catch (e) {
-      print("Error handling candidate: $e");
-    }
-  }
-
-  void _startSendingMessages() {
-    _timer = Timer.periodic(Duration(seconds: 2), (timer) {
-      _sendMessageToUnity("Hello from Flutter!");
-    });
-  }
-
-  void _sendMessageToUnity(String message) {
-    if (_dataChannel != null &&
-        _dataChannel!.state == RTCDataChannelState.RTCDataChannelOpen) {
-      _dataChannel!.send(RTCDataChannelMessage(message));
-      print("Sent message to Unity: $message");
-    } else {
-      print("DataChannel is not open, message not sent.");
+      debugPrint("Error handling candidate: $e");
     }
   }
 

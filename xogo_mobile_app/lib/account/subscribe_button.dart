@@ -29,6 +29,8 @@ return ElevatedButton(
 }
 
 class SubscribeDialog extends StatefulWidget {
+  const SubscribeDialog({super.key});
+
   @override
   _SubscribeDialogState createState() => _SubscribeDialogState();
 }
@@ -124,7 +126,7 @@ class _SubscribeDialogState extends State<SubscribeDialog> {
       return snapshot.docs.isNotEmpty;
     } catch (error) {
       print('Error checking email existence: $error');
-      throw error;
+      rethrow;
     }
   }
 
@@ -157,7 +159,7 @@ class _SubscribeDialogState extends State<SubscribeDialog> {
       return subscriptionSnapshot.docs.isNotEmpty;
     } catch (error) {
       print('Error checking subscription existence: $error');
-      throw error;
+      rethrow;
     }
   }
 
@@ -177,10 +179,10 @@ Future<void> _callSubscribeRequestFunction(String email) async {
     print('Cloud Function returned an error: ${error.code}');
     print('Message: ${error.message}');
     print('Details: ${error.details}');
-    throw error;
+    rethrow;
   } catch (error) {
     print('Error calling subscribeRequest function: $error');
-    throw error;
+    rethrow;
   }
 }
 
@@ -212,8 +214,8 @@ Future<void> _callSubscribeRequestFunction(String email) async {
             onPressed: () => Navigator.of(context).pop(),
           ),
           ElevatedButton(
-            child: Text('Subscribe'),
             onPressed: _subscribe,
+            child: Text('Subscribe'),
           ),
         ],
       ],

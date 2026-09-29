@@ -124,7 +124,7 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
       return snapshot.docs.isNotEmpty;
     } catch (error) {
       print('Error checking email existence: $error');
-      throw error;
+      rethrow;
     }
   }
 
@@ -157,7 +157,7 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
       return subscriptionSnapshot.docs.isNotEmpty;
     } catch (error) {
       print('Error checking subscription existence: $error');
-      throw error;
+      rethrow;
     }
   }
 
@@ -177,10 +177,10 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
       print('Cloud Function returned an error: ${error.code}');
       print('Message: ${error.message}');
       print('Details: ${error.details}');
-      throw error;
+      rethrow;
     } catch (error) {
       print('Error calling subscribeRequest function: $error');
-      throw error;
+      rethrow;
     }
   }
 

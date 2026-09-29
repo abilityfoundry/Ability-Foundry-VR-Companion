@@ -21,7 +21,7 @@ class ConnectedCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             spreadRadius: 2,
             blurRadius: 5,
             offset: const Offset(0, 3),
@@ -95,9 +95,6 @@ class ConnectedCard extends StatelessWidget {
       case ConnectionTriState.connecting:
         return Colors.yellow;
       case ConnectionTriState.connected:
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
+        return Colors.green;    }
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/account/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -76,15 +75,14 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               Text('Are you sure you want to switch to profile "$profile"?'),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog only
                 //_showProfileDetails(context, profile);
               },
+              child: Text('Cancel'),
             ),
             CupertinoDialogAction(
-              child: Text('Confirm'),
               isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
@@ -92,6 +90,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
                 tcpClient
                     ?.sendProfileSwitchCommand(profile); // Send the TCP command
               },
+              child: Text('Confirm'),
             ),
           ],
         );
@@ -103,38 +102,38 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
     showCupertinoDialog(
       context: context,
       builder: (BuildContext context) {
-        final TextEditingController _newProfileController =
+        final TextEditingController newProfileController =
             TextEditingController();
         return CupertinoAlertDialog(
           title: Text('Create New Profile'),
           content: Column(
             children: [
               CupertinoTextField(
-                controller: _newProfileController,
+                controller: newProfileController,
                 placeholder: 'Enter profile name',
               ),
             ],
           ),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
               },
+              child: Text('Cancel'),
             ),
             CupertinoDialogAction(
-              child: Text('Create'),
               isDefaultAction: true,
               onPressed: () {
-                if (_newProfileController.text.isNotEmpty) {
+                if (newProfileController.text.isNotEmpty) {
                   setState(() {
-                    profiles.add(_newProfileController.text);
-                    filteredProfiles.add(_newProfileController.text);
+                    profiles.add(newProfileController.text);
+                    filteredProfiles.add(newProfileController.text);
                   });
                   Navigator.of(context).pop(); // Close the dialog
                 }
               },
+              child: Text('Create'),
             ),
           ],
         );
@@ -258,7 +257,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
 
   void _showProfileDetails(BuildContext context, String profile) {
     _overlayEntry = _createOverlayEntry(context, profile);
-    Overlay.of(context)!.insert(_overlayEntry!);
+    Overlay.of(context).insert(_overlayEntry!);
   }
 
   void _removeOverlay() {
@@ -272,8 +271,8 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
       required VoidCallback onPressed}) {
     return CupertinoButton(
       color: CupertinoColors.activeBlue,
-      child: Text(text),
       onPressed: onPressed,
+      child: Text(text),
     );
   }
 
@@ -287,12 +286,12 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
               "Are you sure you want to override the current profile?"),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: const Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop();
                 _showProfileDetails(context, 'Profile');
               },
+              child: const Text('Cancel'),
             ),
             CupertinoDialogAction(
               child: const Text('Yes'),
@@ -335,15 +334,14 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
           content: const Text("Are you sure you want to start recalibration?"),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: const Text('Cancel'),
               onPressed: () {
                 Navigator.of(context).pop();
                 _showProfileDetails(context, 'Profile');
               },
               isDestructiveAction: true,
+              child: const Text('Cancel'),
             ),
             CupertinoDialogAction(
-              child: const Text('Yes'),
               isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
@@ -368,6 +366,7 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
                   },
                 );
               },
+              child: const Text('Yes'),
             ),
           ],
         );
@@ -513,11 +512,11 @@ class _BottomSheetProfilesState extends State<SwitchProfileButton> {
             child: CupertinoButton(
               borderRadius: BorderRadius.circular(8.0),
               onPressed: _createNewProfile,
+              color: Colors.white,
               child: Text(
                 'Create New Profile',
                 style: TextStyle(color: Colors.black),
               ),
-              color: Colors.white,
             ),
           ),
         ],

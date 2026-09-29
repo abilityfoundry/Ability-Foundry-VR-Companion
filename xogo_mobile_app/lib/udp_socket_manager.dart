@@ -23,7 +23,7 @@ class UDPSocketManager {
     if (udpDiscoverySocket == null) {
       udpDiscoverySocket =
           await RawDatagramSocket.bind(InternetAddress.anyIPv4, discoveryPort);
-      print("Discovery socket bound on port $discoveryPort");
+      debugPrint("Discovery socket bound on port $discoveryPort");
 
       udpDiscoverySocket?.listen((RawSocketEvent event) {
         if (event == RawSocketEvent.read) {
@@ -39,7 +39,7 @@ class UDPSocketManager {
         }
       });
     } else {
-      print("Discovery socket already bound");
+      debugPrint("Discovery socket already bound");
     }
   }
 
@@ -47,7 +47,7 @@ class UDPSocketManager {
     if (udpDiscoverySocket != null) {
       udpDiscoverySocket!.close();
       udpDiscoverySocket = null;
-      print("Discovery socket closed");
+      debugPrint("Discovery socket closed");
     }
   }
 }

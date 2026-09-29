@@ -88,11 +88,11 @@ class BottomSheetMenu extends StatelessWidget {
         width: double.infinity,
         child: CupertinoButton(
           color: color,
+          onPressed: onPressed,
           child: Text(
             text,
             style: TextStyle(color: CupertinoColors.white, ),
           ),
-          onPressed: onPressed,
         ),
       ),
     );

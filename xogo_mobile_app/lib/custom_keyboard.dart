@@ -5,15 +5,15 @@ import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class CustomKeyboard extends StatefulWidget {
 
-  CustomKeyboard({super.key});
+  const CustomKeyboard({super.key});
 
   @override
-  _CustomKeyboardState createState() => _CustomKeyboardState();
+  State<CustomKeyboard> createState() => _CustomKeyboardState();
 }
 
 class _CustomKeyboardState extends State<CustomKeyboard> {
-  TextEditingController _controller = TextEditingController();
-  FocusNode _focusNode = FocusNode();
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -66,7 +66,7 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                   controller: _controller,
                   focusNode: _focusNode,
                   onChanged: (value) {
-                    print("keyboard input: $value");
+                    debugPrint("keyboard input: $value");
                     tcpClient.sendKeyboardInput(value);
                   },
                   placeholder: 'Enter Text',

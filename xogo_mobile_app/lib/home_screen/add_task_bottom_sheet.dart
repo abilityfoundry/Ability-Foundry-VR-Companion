@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:xogo_mobile_app/account/firestore_service.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 

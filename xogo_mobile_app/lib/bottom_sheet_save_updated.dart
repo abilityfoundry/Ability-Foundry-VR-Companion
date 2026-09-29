@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';  // Assuming TcpClientHelper is in this package
 
 class BottomSheetSaveUpdated extends StatelessWidget {
@@ -70,14 +69,14 @@ class BottomSheetSaveUpdated extends StatelessWidget {
         width: double.infinity, // Make the button take the full width of the container
         child: CupertinoButton(
           color: CupertinoColors.activeBlue,
-          child: Text(text),
           onPressed: onPressed,
+          child: Text(text),
         ),
       ),
     );
   }
   void _showCreateProfileDialog(BuildContext rootContext, BuildContext dialogContext) {
-    TextEditingController _profileNameController = TextEditingController();
+    TextEditingController profileNameController = TextEditingController();
 
     showCupertinoDialog(
       context: dialogContext,
@@ -85,21 +84,21 @@ class BottomSheetSaveUpdated extends StatelessWidget {
         return CupertinoAlertDialog(
           title: const Text("Create New Profile"),
           content: CupertinoTextField(
-            controller: _profileNameController,
+            controller: profileNameController,
             placeholder: "Enter profile name",
           ),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: const Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () {
                 Navigator.of(context).pop();  // Close the dialog
               },
+              child: const Text('Cancel'),
             ),
             CupertinoDialogAction(
               child: const Text('Save'),
               onPressed: () {
-                String profileName = _profileNameController.text;
+                String profileName = profileNameController.text;
                 Navigator.of(context).pop(); // Close the dialog
                 Navigator.of(rootContext).pop(); // Close the bottom sheet
                 // Send profile name to the server
@@ -137,9 +136,9 @@ class BottomSheetSaveUpdated extends StatelessWidget {
           content: const Text("Are you sure you want to override the current profile?"),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: const Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
             ),
             CupertinoDialogAction(
               child: const Text('Yes'),
@@ -179,12 +178,11 @@ class BottomSheetSaveUpdated extends StatelessWidget {
           content: const Text("Are you sure you want to start recalibration?"),
           actions: <Widget>[
             CupertinoDialogAction(
-              child: const Text('Cancel'),
               onPressed: () => Navigator.of(context).pop(),
               isDestructiveAction: true,
+              child: const Text('Cancel'),
             ),
             CupertinoDialogAction(
-              child: const Text('Yes'),
               isDefaultAction: true,
               onPressed: () {
                 Navigator.of(context).pop(); // Close the dialog
@@ -206,6 +204,7 @@ class BottomSheetSaveUpdated extends StatelessWidget {
                   },
                 );
               },
+              child: const Text('Yes'),
             ),
           ],
         );

@@ -8,7 +8,6 @@ import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AccountPage extends StatefulWidget {
@@ -35,7 +34,7 @@ class _AccountPageState extends State<AccountPage> {
     borderRadius: BorderRadius.circular(20),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.1),
+        color: Colors.black.withValues(alpha: 0.1),
         spreadRadius: 2,
         blurRadius: 5,
         offset: const Offset(0, 3),
@@ -265,6 +264,7 @@ class _AccountPageState extends State<AccountPage> {
                     backgroundImage: avatarUrl != null && avatarUrl!.isNotEmpty
                         ? NetworkImage(avatarUrl!)
                         : null,
+                    backgroundColor: Colors.blue,
                     child: avatarUrl == null || avatarUrl!.isEmpty
                         ? Icon(
                             Icons.person,
@@ -272,7 +272,6 @@ class _AccountPageState extends State<AccountPage> {
                             color: Colors.white,
                           )
                         : null,
-                    backgroundColor: Colors.blue,
                   ),
                 ),
                 const SizedBox(width: 16),

@@ -10,7 +10,7 @@ class GameSettingButton extends StatefulWidget {
   const GameSettingButton({super.key});
 
   @override
-  _GameSettingButtonState createState() => _GameSettingButtonState();
+  State<GameSettingButton> createState() => _GameSettingButtonState();
 }
 
 class _GameSettingButtonState extends State<GameSettingButton> {
@@ -18,7 +18,7 @@ class _GameSettingButtonState extends State<GameSettingButton> {
 
   void _showOverlay(BuildContext context) {
     _overlayEntry = _createOverlayEntry(context);
-    Overlay.of(context)?.insert(_overlayEntry!);
+    Overlay.of(context).insert(_overlayEntry!);
   }
 
   void _removeOverlay() {
@@ -38,9 +38,9 @@ class _GameSettingButtonState extends State<GameSettingButton> {
           content: Text('Are you sure you want to switch to "$selectedGame"?'),
           actions: <CupertinoDialogAction>[
             CupertinoDialogAction(
-              child: Text('Cancel'),
               isDestructiveAction: true,
               onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancel'),
             ),
             CupertinoDialogAction(
               child: Text('Confirm'),
@@ -113,7 +113,7 @@ class _GameSettingButtonState extends State<GameSettingButton> {
                             if (isCurrentGame)
                               Positioned.fill(
                                 child: Container(
-                                  color: CupertinoColors.black.withOpacity(0.5),
+                                  color: CupertinoColors.black.withValues(alpha: 0.5),
                                   child: const Center(
                                     child: Text(
                                       'Currently Playing',

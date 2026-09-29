@@ -5,7 +5,6 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
-import 'package:xogo_mobile_app/aac_screen/aac_screen.dart';
 import 'package:xogo_mobile_app/account/account_page.dart';
 import 'package:xogo_mobile_app/account/auth_gate.dart';
 import 'package:xogo_mobile_app/account/auth_page_in_app.dart';
@@ -20,7 +19,7 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/account/firestore_service.dart'; // Import your FirestoreService
-import 'package:flutter_local_notifications/flutter_local_notifications.dart'; // Import for local notifications
+// Import for local notifications
 
 // Background message handler
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -146,7 +145,7 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   final GlobalKey _connectDeviceShowcaseKey = GlobalKey();
 
   // Add a flag to indicate if the showcase has started
-  bool _showcaseStarted = false;
+  final bool _showcaseStarted = false;
 
   // Add Firebase Messaging instance
   late FirebaseMessaging _messaging;
@@ -334,7 +333,7 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   spreadRadius: 1,
                   blurRadius: 10,
                 ),

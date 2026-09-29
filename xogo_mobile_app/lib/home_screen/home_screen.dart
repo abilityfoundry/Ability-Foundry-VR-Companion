@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/home_screen/caretaker_tasks_list.dart';
 import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
-import 'package:xogo_mobile_app/home_screen/home_screen_cards.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen_header.dart';
 
 class HomeScreen extends StatelessWidget {

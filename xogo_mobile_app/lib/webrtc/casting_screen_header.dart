@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 import 'package:xogo_mobile_app/game_data.dart';
-import 'package:xogo_mobile_app/home_screen/connected_card.dart';
-import 'package:xogo_mobile_app/popup_icon_button.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/webrtc/game_setting_button.dart';
 import 'package:xogo_mobile_app/webrtc/switch_profile_button_new.dart';
@@ -79,7 +76,7 @@ class CastingScreenHeader extends StatelessWidget {
                   boxShadow: isConnectedOrConnecting
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
+                            color: Colors.black.withValues(alpha: 0.2),
                             spreadRadius: 2,
                             blurRadius: 5,
                             offset: Offset(0, 3),

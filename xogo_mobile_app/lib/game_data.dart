@@ -1,12 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
@@ -26,7 +21,7 @@ class GameData extends ChangeNotifier {
   String? selectedDeviceName;
   String? get selectedDevice => _selectedDevice;
   bool needKeyboard;
-  String RTCoffer;
+  String rtcOffer;
   ConnectionTriState _connectionStatus = ConnectionTriState.idle;
   ConnectionTriState get connectionStatus => _connectionStatus;
 
@@ -68,7 +63,7 @@ class GameData extends ChangeNotifier {
       "Yar",
       "Eehc"
     ],
-    this.RTCoffer = '',
+    this.rtcOffer = '',
     this.currentProfile = "Ray",
     this.needKeyboard = true,
         this.todoList = const [
@@ -87,20 +82,20 @@ class GameData extends ChangeNotifier {
     ],
     Map<String, Map<String, String>>? defaultBindings,
     Map<String, Map<String, String>>? currentBindings,
-  })  : this.defaultBindings = defaultBindings ??
+  })  : defaultBindings = defaultBindings ??
             {
               "Game 1": {"Jump": "Space", "Fire": "Ctrl"},
               "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
               "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
             },
-        this.currentBindings = currentBindings ??
+        currentBindings = currentBindings ??
             {
               "Game 1": {"Jump": "A", "Fire": "D"},
               "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
               "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
             } {
     // Ensure todoList is mutable
-   this.todoList = List<Map<String, String>>.from(todoList);
+   todoList = List<Map<String, String>>.from(todoList);
    _loadData();
 
   }
@@ -232,8 +227,8 @@ class GameData extends ChangeNotifier {
       var command = map['MessageType'];
       switch (command) {
         // case 'Offer':
-        //   // RTCoffer = map['Value'];
-        //   // print(map['Value']);
+        //   // rtcOffer = map['Value'];
+        //   // debugPrint(map['Value']);
         //   break; // Break added here
         case 'GameData':
           updateGameData(map['GameData']);
@@ -245,7 +240,7 @@ class GameData extends ChangeNotifier {
           editingTodoListTask(map['Value']);
           break; // Break added here
         default:
-          print(
+          debugPrint(
               'Unknown message type: $command'); // Handle unknown message types
           break; // Break added here
       }
@@ -254,65 +249,65 @@ class GameData extends ChangeNotifier {
   }
 
   void updateGameData(Map<String, dynamic> map) {
-    print(map);
+    debugPrint('$map');
     if (map.containsKey('Games') && map['Games'] is List) {
       List<String> newGames = List<String>.from(map['Games']);
       if (!listEquals(newGames, games)) {
         games = newGames;
-        print("Updated games with GameData: $games");
+        debugPrint("Updated games with GameData: $games");
       } else {
-        print("Game list didn't change");
+        debugPrint("Game list didn't change");
       }
     } else {
-      print("Games key is missing or is not a List.");
+      debugPrint("Games key is missing or is not a List.");
     }
 
     if (map.containsKey('NeedKeyboard') && map['NeedKeyboard'] is bool) {
       bool newNeedKeyboard = map['NeedKeyboard'];
       if (newNeedKeyboard != needKeyboard) {
         needKeyboard = newNeedKeyboard;
-        print("Updated keyboard need: $needKeyboard");
+        debugPrint("Updated keyboard need: $needKeyboard");
       } else {
-        print("Keyboard need didn't change");
+        debugPrint("Keyboard need didn't change");
       }
     } else {
-      print("Need for keyboard is missing or is not a bool.");
+      debugPrint("Need for keyboard is missing or is not a bool.");
     }
 
     if (map.containsKey('CurrentPlaying') && map['CurrentPlaying'] is String) {
       String newCurrentPlaying = map['CurrentPlaying'];
       if (newCurrentPlaying != currentPlaying) {
         currentPlaying = newCurrentPlaying;
-        print("Updated current playing game: $currentPlaying");
+        debugPrint("Updated current playing game: $currentPlaying");
       } else {
-        print("Current playing game didn't change");
+        debugPrint("Current playing game didn't change");
       }
     } else {
-      print("CurrentPlaying key is missing or is not a String.");
+      debugPrint("CurrentPlaying key is missing or is not a String.");
     }
 
     if (map.containsKey('Profiles') && map['Profiles'] is List) {
       List<String> newProfiles = List<String>.from(map['Profiles']);
       if (!listEquals(newProfiles, profiles)) {
         profiles = newProfiles;
-        print("Updated profiles: $profiles");
+        debugPrint("Updated profiles: $profiles");
       } else {
-        print("Profiles list didn't change");
+        debugPrint("Profiles list didn't change");
       }
     } else {
-      print("Profiles key is missing or is not a List.");
+      debugPrint("Profiles key is missing or is not a List.");
     }
 
     // if (map.containsKey('TodoList') && map['TodoList'] is List) {
     //   List<String> newTodoList = List<String>.from(map['TodoList']);
     //   if (!listEquals(newTodoList, todoList)) {
     //     todoList = newTodoList;
-    //     print("Updated todoList: $todoList");
+    //     debugPrint("Updated todoList: $todoList");
     //   } else {
-    //     print("todoList list didn't change");
+    //     debugPrint("todoList list didn't change");
     //   }
     // } else {
-    //   print("todoList key is missing or is not a List.");
+    //   debugPrint("todoList key is missing or is not a List.");
     // }
 
     if (map.containsKey('CurrentProfiles') &&
@@ -320,12 +315,12 @@ class GameData extends ChangeNotifier {
       String newCurrentProfiles = map['CurrentProfiles'];
       if (newCurrentProfiles != currentProfile) {
         currentProfile = newCurrentProfiles;
-        print("Updated current profile: $currentProfile");
+        debugPrint("Updated current profile: $currentProfile");
       } else {
-        print("Current profile didn't change");
+        debugPrint("Current profile didn't change");
       }
     } else {
-      print("CurrentProfiles key is missing or is not a String.");
+      debugPrint("CurrentProfiles key is missing or is not a String.");
     }
 
     if (map.containsKey('Controls') && map['Controls'] is List) {
@@ -334,24 +329,24 @@ class GameData extends ChangeNotifier {
           .toList();
       if (!listEquals(newControls, controls)) {
         controls = newControls;
-        print("Updated controls: $controls");
+        debugPrint("Updated controls: $controls");
       } else {
-        print("Controls didn't change");
+        debugPrint("Controls didn't change");
       }
     } else {
-      print("Controls key is missing or is not a List.");
+      debugPrint("Controls key is missing or is not a List.");
     }
 
     if (map.containsKey('Timer') && map['Timer'] is int) {
       try {
         int receivedTime = map['Timer'];
         startTimer(receivedTime);
-        print("Timer started from: $receivedTime seconds");
+        debugPrint("Timer started from: $receivedTime seconds");
       } catch (e) {
-        print("Failed to parse timer value from map");
+        debugPrint("Failed to parse timer value from map");
       }
     } else {
-      print("Timer key is missing or is not a int.");
+      debugPrint("Timer key is missing or is not a int.");
     }
   }
 

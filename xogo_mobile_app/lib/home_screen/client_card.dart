@@ -9,8 +9,7 @@ class ClientCard extends StatefulWidget {
   final String clientId;
   final String clientEmail;
 
-  const ClientCard({Key? key, required this.clientId, required this.clientEmail})
-      : super(key: key);
+  const ClientCard({super.key, required this.clientId, required this.clientEmail});
 
   @override
   _ClientCardState createState() => _ClientCardState();
@@ -36,7 +35,7 @@ class _ClientCardState extends State<ClientCard> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               spreadRadius: 2,
               blurRadius: 5,
               offset: Offset(0, 3),
@@ -439,7 +438,7 @@ class _ClientCardState extends State<ClientCard> {
                             _showCompletedTasks = value;
                           });
                         },
-                        activeColor: Colors.blue,
+                        activeThumbColor: Colors.blue,
                       ),
                     ),
                   ),
@@ -492,7 +491,6 @@ class _ClientCardState extends State<ClientCard> {
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
-              child: Text('Delete'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
               ),
@@ -505,6 +503,7 @@ class _ClientCardState extends State<ClientCard> {
                   print('Error deleting tasks: $e');
                 }
               },
+              child: Text('Delete'),
             ),
           ],
         );

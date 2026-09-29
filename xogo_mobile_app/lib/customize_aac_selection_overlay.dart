@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class CustomizeAACSelectionOverlay extends StatelessWidget {
   final OverlayEntry overlayEntry;
 
-  CustomizeAACSelectionOverlay({required this.overlayEntry});
+  const CustomizeAACSelectionOverlay({super.key, required this.overlayEntry});
 
   @override
   Widget build(BuildContext context) {

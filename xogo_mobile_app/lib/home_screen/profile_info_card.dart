@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:showcaseview/showcaseview.dart';
-import 'package:xogo_mobile_app/aac_screen/switch_profile_button.dart';
-import 'package:xogo_mobile_app/home_screen/device_selection_screen.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -28,7 +25,7 @@ class ProfileInfoCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 spreadRadius: 2,
                 blurRadius: 5,
                 offset: Offset(0, 3),
@@ -181,13 +178,6 @@ class ProfileInfoCard extends StatelessWidget {
                     ),
                     ElevatedButton(
                       onPressed: () => onItemTapped(1),
-                      child: Text(
-                        'Preview',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                       style: ElevatedButton.styleFrom(
                         padding:
                             EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -196,6 +186,13 @@ class ProfileInfoCard extends StatelessWidget {
                         ),
                         backgroundColor: Colors.blue,
                         foregroundColor: Colors.white,
+                      ),
+                      child: Text(
+                        'Preview',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],

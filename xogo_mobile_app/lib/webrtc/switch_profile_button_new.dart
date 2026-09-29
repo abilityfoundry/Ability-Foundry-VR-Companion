@@ -5,10 +5,10 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
 class SwitchProfileButtonNew extends StatefulWidget {
-  const SwitchProfileButtonNew({Key? key}) : super(key: key);
+  const SwitchProfileButtonNew({super.key});
 
   @override
-  _SwitchProfileButtonNewState createState() => _SwitchProfileButtonNewState();
+  State<SwitchProfileButtonNew> createState() => _SwitchProfileButtonNewState();
 }
 
 class _SwitchProfileButtonNewState extends State<SwitchProfileButtonNew> {

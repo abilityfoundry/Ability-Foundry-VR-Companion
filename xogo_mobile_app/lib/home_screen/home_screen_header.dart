@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 class HomeScreenHeader extends StatelessWidget {
   const HomeScreenHeader({
@@ -29,18 +28,25 @@ class HomeScreenHeader extends StatelessWidget {
             'assets/images/Xogo-Logo-New-Colors.png',
             width: 100,
           ),
-          Row(
-            children: [
-              Text(
-                'Hi, $userName',
-                style: const TextStyle(color: Colors.black, fontSize: 18),
-              ),
-              const SizedBox(width: 10),
-              IconButton(
-                icon: const Icon(Icons.menu, color: Colors.black),
-                onPressed: () => onItemTapped(2),
-              ),
-            ],
+          const SizedBox(width: 10),
+          Flexible(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    'Hi, $userName',
+                    style: const TextStyle(color: Colors.black, fontSize: 18),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                IconButton(
+                  icon: const Icon(Icons.menu, color: Colors.black),
+                  onPressed: () => onItemTapped(2),
+                ),
+              ],
+            ),
           ),
         ],
       ),

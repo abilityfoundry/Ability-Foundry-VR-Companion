@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:flutter/src/widgets/framework.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
@@ -49,11 +49,11 @@ class TcpClientHelper {
         try {
           return await Socket.connect(address, port);
         } on SocketException catch (e) {
-          print("Retry on failure to connect to socket because $e. ");
+          debugPrint("Retry on failure to connect to socket because $e. ");
           error = e;
           await Future.delayed(Duration(seconds: reconnectDelay));
         } catch (e) {
-          print("Unexpected error $e");
+          debugPrint("Unexpected error $e");
           rethrow;
         }
       }
@@ -62,8 +62,8 @@ class TcpClientHelper {
     }
 
     var socket = await tryConnect();
-    print("My socket: ${socket.address}/${socket.port}");
-    print('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
+    debugPrint("My socket: ${socket.address}/${socket.port}");
+    debugPrint('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
     gameData.updateConnectStatus(ConnectionTriState.connected);
 
     socket.listen(
@@ -109,7 +109,7 @@ class TcpClientHelper {
         var parsedMessage = jsonDecode(messageString) as Map<String, dynamic>;
         onDataReceived(parsedMessage);
       } catch (e) {
-        print("Error parsing incoming data: $e");
+        debugPrint("Error parsing incoming data: $e");
       }
 
       offset += 4 + messageLength;
@@ -128,9 +128,9 @@ class TcpClientHelper {
     }
   }
 
-  void errorHandler(error, StackTrace trace) {
+  void errorHandler(Object error, StackTrace trace) {
     //if (_isDisposing) return;
-    print("Error: $error");
+    debugPrint("Error: $error");
     gameData.updateConnectStatus(ConnectionTriState.idle);
 
     // Close and clean up the socket
@@ -142,7 +142,7 @@ class TcpClientHelper {
 
   void doneHandler() {
     //if (_isDisposing) return;
-    print("Connection has been terminated.");
+    debugPrint("Connection has been terminated.");
     gameData.updateConnectStatus(ConnectionTriState.idle);
 
     // Close and clean up the socket
@@ -156,23 +156,23 @@ class TcpClientHelper {
     if (_isReconnecting || _address == null || _context == null) return;
     _isReconnecting = true;
 
-    print("Attempting to reconnect...");
+    debugPrint("Attempting to reconnect...");
     gameData.updateConnectStatus(ConnectionTriState.connecting);
 
     for (int attempt = 0; attempt < maxReconnectCount; attempt++) {
       try {
         await _connect(_address!, _port, _context!);
-        print("Reconnected successfully.");
+        debugPrint("Reconnected successfully.");
         gameData.updateConnectStatus(ConnectionTriState.connected);
         _isReconnecting = false;
         return;
       } catch (e) {
-        print("Reconnection attempt $attempt failed: $e");
+        debugPrint("Reconnection attempt $attempt failed: $e");
         await Future.delayed(Duration(seconds: reconnectDelay));
       }
     }
 
-    print("Failed to reconnect after $maxReconnectCount attempts.");
+    debugPrint("Failed to reconnect after $maxReconnectCount attempts.");
     gameData.updateConnectStatus(ConnectionTriState.idle);
     _isReconnecting = false;
   }
@@ -181,9 +181,9 @@ class TcpClientHelper {
     try {
       final delimitedMessage = '$message\n';
       _socket!.write(delimitedMessage);
-      print('TCP server sent message: $delimitedMessage');
+      debugPrint('TCP server sent message: $delimitedMessage');
     } catch (e) {
-      print("Error sending message: $e , $message");
+      debugPrint("Error sending message: $e , $message");
     }
   }
 
@@ -267,10 +267,10 @@ class TcpClientHelper {
     String command = jsonEncode(
         {"command": "control_action", "game": game, "control": control});
     try {
-      _socket!.write(command + "\n");
-      print("Command sent: $command");
+      _socket!.write("$command\n");
+      debugPrint("Command sent: $command");
     } catch (e) {
-      print("Error sending control command: $e");
+      debugPrint("Error sending control command: $e");
     }
   }
 
