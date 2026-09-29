@@ -40,7 +40,7 @@ class LocalNotificationService {
 
     // Initialize the plugin
     await _flutterLocalNotificationsPlugin.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: onSelectNotification,
     );
   }
@@ -67,10 +67,10 @@ class LocalNotificationService {
       );
 
       await _flutterLocalNotificationsPlugin.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        notificationDetails,
+        id: notification.hashCode,
+        title: notification.title,
+        body: notification.body,
+        notificationDetails: notificationDetails,
         payload: message.data['taskId'], // Pass additional data if needed
       );
     }

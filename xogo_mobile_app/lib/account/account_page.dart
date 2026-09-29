@@ -332,7 +332,7 @@ class _AccountPageState extends State<AccountPage> {
                 children: [
                   const Row(
                     children: [
-                      Icon(
+                      FaIcon(
                         FontAwesomeIcons.heart,
                         color: Colors.black54,
                       ),
