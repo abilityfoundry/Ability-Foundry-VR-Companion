@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/theme/app_theme.dart';
 import 'package:xogo_mobile_app/account/account_page.dart';
 import 'package:xogo_mobile_app/account/auth_gate_in_app.dart';
 import 'package:xogo_mobile_app/account/forgot_password_page.dart';
@@ -10,9 +11,9 @@ class AuthPageInApp extends StatelessWidget {
  @override
  Widget build(BuildContext context) {
    return MaterialApp(
-     theme: ThemeData(
-       primarySwatch: Colors.blue,
-     ),
+     theme: AaTheme.light(),
+     darkTheme: AaTheme.dark(),
+     themeMode: ThemeMode.system,
      home: const AuthGateInApp(),
      routes: {
         '/sign-in': (context) => const SignInPageInApp(),

@@ -1,6 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:xogo_mobile_app/account/firestore_service.dart';
+import 'package:xogo_mobile_app/api/api_client.dart';
+import 'package:xogo_mobile_app/api/caretaker_api.dart';
+import 'package:xogo_mobile_app/api/models.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
 
 class AddTaskBottomSheet extends StatefulWidget {
@@ -15,9 +16,53 @@ class AddTaskBottomSheet extends StatefulWidget {
 class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
   final TextEditingController _tasksController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
-  final FirestoreService firestoreService = FirestoreService();
 
-  String _selectedCategory = 'Food and Drink';
+  String _selectedCategory = 'food_and_drink';
+  bool _isSaving = false;
+
+  Future<void> _createTask() async {
+    final String text = _tasksController.text.trim();
+    if (text.isEmpty || _isSaving) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+    final NavigatorState navigator = Navigator.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    try {
+      await CaretakerApi.instance.createTask(
+        widget.clientId,
+        category: _selectedCategory,
+        text: text,
+        details: _notesController.text.trim(),
+      );
+      navigator.pop(true);
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Check your internet connection, then try again.'),
+      ));
+    }
+    if (mounted) {
+      setState(() {
+        _isSaving = false;
+      });
+    }
+  }
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'food_and_drink':
+        return Icons.fastfood;
+      case 'personal_care':
+        return Icons.sanitizer;
+      default:
+        return Icons.more_horiz;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,21 +143,19 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                               _selectedCategory = newValue!;
                             });
                           },
-                          items: <String>['Food and Drink', 'Personal Care']
-                              .map<DropdownMenuItem<String>>((String value) {
+                          items: taskCategories.entries
+                              .map<DropdownMenuItem<String>>((entry) {
                             return DropdownMenuItem<String>(
-                              value: value,
+                              value: entry.key,
                               child: Row(
                                 children: [
                                   Icon(
-                                    value == 'Food and Drink'
-                                        ? Icons.fastfood
-                                        : Icons.sanitizer,
+                                    _categoryIcon(entry.key),
                                     size: 20,
                                     color: Colors.grey,
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(value),
+                                  Text(entry.value),
                                 ],
                               ),
                             );
@@ -138,6 +181,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                         const SizedBox(height: 8),
                         TextField(
                           controller: _tasksController,
+                          maxLength: 200,
                           decoration: InputDecoration(
                             border: InputBorder.none,
                             filled: true,
@@ -162,6 +206,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
                             fillColor: Colors.grey[100],
                           ),
                           maxLines: 3,
+                          maxLength: 500,
                         ),
                       ],
                     ),
@@ -173,26 +218,7 @@ class _AddTaskBottomSheetState extends State<AddTaskBottomSheet> {
             // Create Task Button
             Center(
               child: ElevatedButton(
-                onPressed: () async {
-                  if (_tasksController.text.isNotEmpty) {
-                    // Check if the user is logged in to add the task to Firestore
-                    if (FirebaseAuth.instance.currentUser != null) {
-                      await firestoreService.addTaskForClient(
-                        widget.clientId,
-                        _selectedCategory,
-                        _tasksController.text,
-                        _notesController.text,
-                      );
-                    }
-
-                    // Clear the text fields
-                    _tasksController.clear();
-                    _notesController.clear();
-
-                    // Close the bottom sheet
-                    Navigator.of(context).pop();
-                  }
-                },
+                onPressed: _isSaving ? null : _createTask,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: xogoBlue,
                   foregroundColor: Colors.white,

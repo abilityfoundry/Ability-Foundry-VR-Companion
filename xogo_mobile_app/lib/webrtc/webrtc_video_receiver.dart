@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:provider/provider.dart';
+import 'package:xogo_mobile_app/theme/app_theme.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -239,40 +241,34 @@ class _WebRTCVideoReceiverState extends State<WebRTCVideoReceiver> {
   @override
   Widget build(BuildContext context) {
     gameData = Provider.of<GameData>(context);
+    final bool live = gameData!.connectionStatus == ConnectionTriState.connected && _hasStream;
 
-    return Column(
-      children: [
-        SizedBox(
-          width: 400,
-          height: 250,
-          child: Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child:
-                  gameData!.connectionStatus == ConnectionTriState.connected &&
-                          _hasStream
-                      ? RTCVideoView(
-                          _remoteRenderer,
-                          objectFit:
-                              RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
-                        )
-                      : Container(
-                          color: Colors.grey,
-                          child: const Center(
-                            child: Text(
-                              'No Signal',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-            ),
-          ),
-        ),
-      ],
+    return AspectRatio(
+      aspectRatio: 16 / 10,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: live
+            ? RTCVideoView(
+                _remoteRenderer,
+                objectFit: RTCVideoViewObjectFit.RTCVideoViewObjectFitCover,
+              )
+            : Container(
+                color: AaColors.navy,
+                child: const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CupertinoIcons.video_camera, size: 36, color: Color(0x99FFFFFF)),
+                      SizedBox(height: 8),
+                      Text(
+                        'No Signal',
+                        style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 17, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     );
   }
 }

@@ -38,6 +38,16 @@ class LocalNotificationService {
         .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
         ?.createNotificationChannel(channel);
 
+    // The API sends a Player's requests on this channel
+    await _flutterLocalNotificationsPlugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(const AndroidNotificationChannel(
+          'requests',
+          'Player Requests',
+          description: 'Requests from the Players you support.',
+          importance: Importance.max,
+        ));
+
     // Initialize the plugin
     await _flutterLocalNotificationsPlugin.initialize(
       settings: initSettings,

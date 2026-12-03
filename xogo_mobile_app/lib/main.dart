@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:showcaseview/showcaseview.dart';
@@ -11,14 +12,15 @@ import 'package:xogo_mobile_app/account/auth_page_in_app.dart';
 import 'package:xogo_mobile_app/account/forgot_password_page.dart';
 import 'package:xogo_mobile_app/account/sign_in_page.dart';
 import 'package:xogo_mobile_app/account/sign_up_page.dart';
-import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:xogo_mobile_app/theme/app_theme.dart';
 import 'package:xogo_mobile_app/home_screen/home_screen.dart';
 import 'package:xogo_mobile_app/webrtc/casting_screen.dart';
 import 'package:xogo_mobile_app/account/firebase_options.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
-import 'package:xogo_mobile_app/account/firestore_service.dart'; // Import your FirestoreService
+import 'package:xogo_mobile_app/account/push_registration.dart';
+import 'package:xogo_mobile_app/api/caretaker_api.dart';
 // Import for local notifications
 
 // Background message handler
@@ -110,18 +112,17 @@ class _GameDataAndTcpClientProviderState
         Provider<TcpClientHelper>.value(value: tcpClient),
       ],
       child: MaterialApp(
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          scaffoldBackgroundColor: Colors.white,
-          fontFamily: 'Arial',
-        ),
+        theme: AaTheme.light(),
+        darkTheme: AaTheme.dark(),
+        themeMode: ThemeMode.system,
         home: const AuthGate(),
         routes: {
           '/sign-in': (context) => const SignInPage(),
           '/sign-up': (context) => const SignUpPage(),
           '/forgot-password': (context) => const ForgotPasswordPage(),
           '/account': (context) => const AccountPage(),
-          '/home': (context) => const MainScreenContainer(),
+          // Through the gate, so nobody reaches the app before sign-up is finished.
+          '/home': (context) => const AuthGate(),
         },
       ),
     );
@@ -164,8 +165,8 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
     // Request notification permissions
     _requestPermission();
 
-    // Get the token and save it to Firestore
-    _getToken();
+    // Tell the API where to send this Caretaker's notifications
+    PushRegistration.instance.start();
 
     // Initialize message handlers
     _initMessageHandlers();
@@ -224,32 +225,13 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
     );
   }
 
-  // Get the token and save it to Firestore
-  void _getToken() async {
-    print("Called getToken");
-    try {
-      String? token = await _messaging.getToken();
-      print('FCM Token: $token');
-      if (token != null) {
-        await FirestoreService().saveTokenToFirestore(token);
-      }
-    } catch (e) {
-      print('Error getting FCM token: $e');
-    }
-
-    // Handle token refresh
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      print("Token refreshed: $newToken");
-      await FirestoreService().saveTokenToFirestore(newToken);
-    });
-  }
-
   // Initialize message handlers
   void _initMessageHandlers() {
     // Handle foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print('Received a message while in the foreground!');
       print('Message data: ${message.data}');
+      _reloadTasksFor(message);
       if (message.notification != null) {
         print('Message also contained a notification: ${message.notification}');
         // Display the notification using LocalNotificationService
@@ -280,24 +262,17 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
   // Handle messages and navigate accordingly
   void _handleMessage(RemoteMessage message) {
     print('Handling a message: ${message.messageId}');
-    String? taskId = message.data['taskId'];
-    String? clientId = message.data['clientId'];
+    _reloadTasksFor(message);
+    if (message.data['kind'] == 'task_created') {
+      // The Home tab lists every Player's tasks.
+      onItemTapped(0);
+    }
+  }
 
-    if (taskId != null && clientId != null) {
-      print("Implement navigation logic here");
-      // Implement navigation logic here
-      // For example, navigate to the task details screen
-      // Navigator.pushNamed(context, '/task-details', arguments: {
-      //   'taskId': taskId,
-      //   'clientId': clientId,
-      // });
-
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-            builder: (context) => MainScreenContainer(),),
-        (route) => false, // This removes all previous routes
-      );
+  // A new request arrived, so anything showing tasks is out of date
+  void _reloadTasksFor(RemoteMessage message) {
+    if (message.data['kind'] == 'task_created') {
+      CaretakerApi.instance.tasksChanged.value++;
     }
   }
 
@@ -320,64 +295,33 @@ class _MainScreenContainerState extends State<MainScreenContainer> {
       // }
 
       return Scaffold(
-          resizeToAvoidBottomInset: false,
-          body: Center(
-            child: _widgetOptions.elementAt(_selectedIndex),
-          ),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20.0),
-                topRight: Radius.circular(20.0),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  spreadRadius: 1,
-                  blurRadius: 10,
-                ),
-              ],
+        resizeToAvoidBottomInset: false,
+        body: _widgetOptions.elementAt(_selectedIndex),
+        bottomNavigationBar: CupertinoTabBar(
+          currentIndex: _selectedIndex,
+          onTap: onItemTapped,
+          activeColor: AaColors.accent.resolveFrom(context),
+          inactiveColor: AaColors.secondaryLabel.resolveFrom(context),
+          backgroundColor: AaColors.surface.resolveFrom(context).withValues(alpha: 0.94),
+          items: const <BottomNavigationBarItem>[
+            BottomNavigationBarItem(
+              icon: Icon(CupertinoIcons.house),
+              activeIcon: Icon(CupertinoIcons.house_fill),
+              label: 'Home',
             ),
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-              ),
-              child: BottomNavigationBar(
-                backgroundColor: const Color.fromARGB(247, 255, 255, 255),
-                items: const <BottomNavigationBarItem>[
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.house_outlined),
-                    label: 'Home',
-                  ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.sports_esports_outlined),
-                    label: 'Play',
-                  ),
-                  // BottomNavigationBarItem(
-                  //   icon: Icon(Icons.workspaces_outlined),
-                  //   label: 'AAC',
-                  // ),
-                  BottomNavigationBarItem(
-                    icon: Icon(Icons.account_circle_outlined),
-                    label: 'Account',
-                  ),
-                ],
-                currentIndex: _selectedIndex,
-                selectedItemColor: xogoBlue,
-                unselectedItemColor: const Color.fromARGB(255, 125, 123, 123),
-                onTap: onItemTapped,
-                type: BottomNavigationBarType.fixed,
-                showSelectedLabels: true,
-                showUnselectedLabels: true,
-                selectedLabelStyle:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                unselectedLabelStyle:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              ),
+            BottomNavigationBarItem(
+              icon: Icon(CupertinoIcons.gamecontroller),
+              activeIcon: Icon(CupertinoIcons.gamecontroller_fill),
+              label: 'Play',
             ),
-          ));
+            BottomNavigationBarItem(
+              icon: Icon(CupertinoIcons.person_crop_circle),
+              activeIcon: Icon(CupertinoIcons.person_crop_circle_fill),
+              label: 'Account',
+            ),
+          ],
+        ),
+      );
     });
   }
 }

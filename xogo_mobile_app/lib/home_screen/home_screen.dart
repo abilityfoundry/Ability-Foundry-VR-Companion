@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/home_screen/caretaker_tasks_list.dart';
-import 'package:xogo_mobile_app/home_screen/gradient_background.dart';
-import 'package:xogo_mobile_app/home_screen/home_screen_header.dart';
+import 'package:xogo_mobile_app/local_remote_test.dart';
+import 'package:xogo_mobile_app/theme/aa_widgets.dart';
+import 'package:xogo_mobile_app/theme/app_theme.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onItemTapped,
@@ -18,83 +19,58 @@ class HomeScreen extends StatelessWidget {
   final GlobalKey connectDeviceShowcaseKey;
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final GlobalKey<CaretakerTasksListState> _tasks = GlobalKey<CaretakerTasksListState>();
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          const GradientBackground(),
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 40, left: 10, right: 10),
-                child: HomeScreenHeader(
-                  showcaseKey: showcaseKey,
-                  onItemTapped: onItemTapped,
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: StreamBuilder<User?>(
-                    stream: FirebaseAuth.instance.authStateChanges(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      if (snapshot.hasData) {
-                        // User is logged in
-                        return const CaretakerTasksList();
-                      } else {
-                        // User is not logged in
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Image.asset(
-                                'assets/images/nothing-todo.png',
-                                width: 200,
-                              ),
-                              const Text(
-                                'Login to view the tasks',
-                                style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold),
-                              ),
-                              const SizedBox(height: 16),
-                              ElevatedButton(
-                                onPressed: () {
-                                  onItemTapped(2);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: xogoBlue,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 12,
-                                  ),
-                                ),
-                                child: const Text(
-                                  "Login or Sign Up",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ],
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        final User? user = snapshot.data;
+        final bool signedIn = user != null && !kLocalRemoteTest;
+        return AaPage(
+          title: 'Home',
+          leading: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Image.asset('assets/images/ability_arcade_logo.png', height: 26),
           ),
-        ],
-      ),
+          trailing: CupertinoButton(
+            padding: EdgeInsets.zero,
+            onPressed: () => widget.onItemTapped(2),
+            child: Icon(CupertinoIcons.person_crop_circle,
+                size: 28, color: AaColors.accent.resolveFrom(context)),
+          ),
+          onRefresh: signedIn ? () => _tasks.currentState?.reload() ?? Future.value() : null,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Text(
+                'Hi, ${user?.email ?? 'Please Sign In'}',
+                style: TextStyle(fontSize: 15, color: AaColors.secondaryLabel.resolveFrom(context)),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (snapshot.connectionState == ConnectionState.waiting)
+              const Padding(
+                padding: EdgeInsets.all(40),
+                child: Center(child: CupertinoActivityIndicator()),
+              )
+            else if (signedIn)
+              CaretakerTasksList(key: _tasks)
+            else
+              AaEmptyState(
+                image: Image.asset('assets/images/nothing-todo.png', width: 180),
+                message: 'Login to view the tasks',
+                actionLabel: 'Login or Sign Up',
+                onAction: () => widget.onItemTapped(2),
+              ),
+          ],
+        );
+      },
     );
   }
 }

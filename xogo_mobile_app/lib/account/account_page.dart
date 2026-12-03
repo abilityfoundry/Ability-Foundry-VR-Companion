@@ -1,14 +1,16 @@
-import 'dart:convert';
-import 'dart:io';
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:xogo_mobile_app/account/push_registration.dart';
+import 'package:xogo_mobile_app/api/api_client.dart';
+import 'package:xogo_mobile_app/api/avatar_view.dart';
+import 'package:xogo_mobile_app/api/caretaker_api.dart';
+import 'package:xogo_mobile_app/api/models.dart';
+import 'package:xogo_mobile_app/theme/aa_widgets.dart';
+import 'package:xogo_mobile_app/theme/app_theme.dart';
 import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/account/subscribed_client_list.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class AccountPage extends StatefulWidget {
   const AccountPage({super.key});
@@ -21,26 +23,9 @@ class _AccountPageState extends State<AccountPage> {
   final _auth = FirebaseAuth.instance;
   User? user;
 
-  // Firestore instance
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
   // Caretaker data variables
-  String? avatarUrl;
+  Avatar? avatar;
   String? nickname;
-
-  // Shared BoxDecoration for containers
-  final BoxDecoration _containerDecoration = BoxDecoration(
-    color: Colors.white,
-    borderRadius: BorderRadius.circular(20),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.black.withValues(alpha: 0.1),
-        spreadRadius: 2,
-        blurRadius: 5,
-        offset: const Offset(0, 3),
-      ),
-    ],
-  );
 
   @override
   void initState() {
@@ -54,80 +39,16 @@ class _AccountPageState extends State<AccountPage> {
   // Fetch caretaker data
   void _fetchCaretakerData() async {
     try {
-      DocumentSnapshot caretakerDoc = await _firestore
-          .collection('caretaker_accounts')
-          .doc(user!.uid)
-          .get();
-
-      if (caretakerDoc.exists) {
-        var data = caretakerDoc.data() as Map<String, dynamic>;
-
-        setState(() {
-          avatarUrl = data['avatar_url'] ?? '';
-          nickname = data['nickname'] ?? '';
-        });
-      } else {
-        // Document does not exist, initialize it
-        await _firestore
-            .collection('caretaker_accounts')
-            .doc(user!.uid)
-            .set({'email': user!.email});
-        setState(() {
-          avatarUrl = '';
-          nickname = '';
-        });
+      final Account account = await CaretakerApi.instance.getAccount();
+      if (!mounted) {
+        return;
       }
+      setState(() {
+        avatar = account.avatar;
+        nickname = account.displayName;
+      });
     } catch (e) {
       print('Error fetching caretaker data: $e');
-    }
-  }
-
-  // Update caretaker data
-  void _updateCaretakerData(Map<String, dynamic> data) async {
-    try {
-      await _firestore
-          .collection('caretaker_accounts')
-          .doc(user!.uid)
-          .set(data, SetOptions(merge: true));
-    } catch (e) {
-      print('Error updating caretaker data: $e');
-    }
-  }
-
-  // Edit nickname
-  void _editNickname() async {
-    String? updatedNickname = await showDialog<String>(
-      context: context,
-      builder: (BuildContext context) {
-        TextEditingController nicknameController =
-            TextEditingController(text: nickname);
-
-        return AlertDialog(
-          title: Text('Edit Display Name'),
-          content: TextField(
-            controller: nicknameController,
-            decoration: InputDecoration(hintText: 'Enter display name'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, null),
-              child: Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () =>
-                  Navigator.pop(context, nicknameController.text.trim()),
-              child: Text('Save'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (updatedNickname != null && updatedNickname.isNotEmpty) {
-      setState(() {
-        nickname = updatedNickname;
-      });
-      _updateCaretakerData({'nickname': updatedNickname});
     }
   }
 
@@ -137,34 +58,11 @@ class _AccountPageState extends State<AccountPage> {
 
   if (pickedFile != null) {
     try {
-      // Read the file as bytes
-      File file = File(pickedFile.path);
-      List<int> imageBytes = await file.readAsBytes();
-      String base64Image = base64Encode(imageBytes);
-
-      // Call the Cloud Function
-      final HttpsCallable changeClientAvatar =
-          FirebaseFunctions.instance.httpsCallable('changeAvatar');
-
-      final result = await changeClientAvatar.call(<String, dynamic>{
-        'clientUid': user!.uid,
-        'base64Image': base64Image,
-      });
-
-      String downloadUrl = result.data['avatarUrl'];
-
-      // Check if the URL already contains query parameters
-      String updatedAvatarUrl;
-      if (downloadUrl.contains('?')) {
-        updatedAvatarUrl =
-            '$downloadUrl&t=${DateTime.now().millisecondsSinceEpoch}';
-      } else {
-        updatedAvatarUrl =
-            '$downloadUrl?t=${DateTime.now().millisecondsSinceEpoch}';
-      }
+      final Avatar? updated = await CaretakerApi.instance
+          .setMyAvatarPhoto(await pickedFile.readAsBytes());
 
       setState(() {
-        avatarUrl = updatedAvatarUrl;
+        avatar = updated;
       });
 
       print('Avatar updated successfully.');
@@ -186,6 +84,7 @@ class _AccountPageState extends State<AccountPage> {
     final confirm = await _showConfirmationDialog(
         'Sign Out', 'Are you sure you want to sign out?');
     if (confirm) {
+      await PushRegistration.instance.stop();
       await _auth.signOut();
       Navigator.pushReplacementNamed(context, '/sign-in');
     }
@@ -197,8 +96,16 @@ class _AccountPageState extends State<AccountPage> {
         'Are you sure you want to delete your account? This action cannot be undone.');
     if (confirm) {
       try {
-        await user?.delete();
+        // The API removes the account's data and its sign-in together.
+        await PushRegistration.instance.stop();
+        await ApiClient.instance.idToken(forceRefresh: true);
+        await CaretakerApi.instance.deleteAccount();
+        await _auth.signOut();
         Navigator.pushReplacementNamed(context, '/sign-in');
+      } on ApiException catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to delete account: ${e.toString()}')),
@@ -209,18 +116,19 @@ class _AccountPageState extends State<AccountPage> {
 
   // Confirmation dialog
   Future<bool> _showConfirmationDialog(String title, String message) async {
-    return await showDialog<bool>(
+    return await showCupertinoDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (dialogContext) => CupertinoAlertDialog(
             title: Text(title),
             content: Text(message),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
+              CupertinoDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: const Text('Cancel'),
               ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
+              CupertinoDialogAction(
+                isDestructiveAction: true,
+                onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: const Text('Confirm'),
               ),
             ],
@@ -231,188 +139,79 @@ class _AccountPageState extends State<AccountPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: xogoBlue,
-        title: const Text(
-          'Account',
-          style: TextStyle(
-              fontSize: 25, fontWeight: FontWeight.bold, color: Colors.white),
-        ),
-        centerTitle: true,
-      ),
-      backgroundColor: Colors.white, // Set Scaffold background color to white
-      body: SingleChildScrollView(
-        // Add scrolling if needed
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+    return AaPage(
+      title: 'Account',
+      children: [
+        AaSection(
           children: [
-            // Profile avatar and information
-            // User profile section
-            SizedBox(
-              height: 14,
-            ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Avatar
-                GestureDetector(
-                  onTap: _changeAvatar,
-                  child: CircleAvatar(
-                    radius: 40,
-                    backgroundImage: avatarUrl != null && avatarUrl!.isNotEmpty
-                        ? NetworkImage(avatarUrl!)
-                        : null,
-                    backgroundColor: Colors.blue,
-                    child: avatarUrl == null || avatarUrl!.isEmpty
-                        ? Icon(
-                            Icons.person,
-                            size: 50,
-                            color: Colors.white,
-                          )
-                        : null,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: _changeAvatar,
+                    child: AvatarView(avatar: avatar, radius: 32),
                   ),
-                ),
-                const SizedBox(width: 16),
-                // Nickname and Email
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GestureDetector(
-                        onTap: _editNickname,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                nickname != null && nickname!.isNotEmpty
-                                    ? nickname!
-                                    : 'Set Nickname',
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (nickname != null && nickname!.isNotEmpty)
+                          Text(
+                            nickname!,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: AaColors.label.resolveFrom(context),
                             ),
-                            const SizedBox(width: 8),
-                            const Icon(
-                              Icons.edit,
-                              size: 18,
-                            ),
-                          ],
+                          ),
+                        const SizedBox(height: 2),
+                        Text(
+                          user?.email ?? 'Email Address',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: AaColors.secondaryLabel.resolveFrom(context),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        user?.email ?? 'Email Address',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: Color.fromARGB(255, 103, 103, 103),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 30),
-
-            // ConnectedCard
-            const ConnectedCard(),
-            const SizedBox(height: 16),
-            // Subscribed Clients button
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: _containerDecoration,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      FaIcon(
-                        FontAwesomeIcons.heart,
-                        color: Colors.black54,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Connections',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon:
-                        const Icon(Icons.chevron_right, color: Colors.black54),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                const SubscribedClientsList()),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            // Sign Out button
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: _containerDecoration,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.logout, color: Colors.black54),
-                      SizedBox(width: 8),
-                      Text(
-                        'Sign out',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon:
-                        const Icon(Icons.chevron_right, color: Colors.black54),
-                    onPressed: _signOut,
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Delete Account button
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: _containerDecoration,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.delete, color: Colors.red),
-                      SizedBox(width: 8),
-                      Text(
-                        'Delete Account',
-                        style: TextStyle(fontSize: 16, color: Colors.red),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.chevron_right, color: Colors.red),
-                    onPressed: _deleteAccount,
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
           ],
         ),
-      ),
+        const AaSection(children: [ConnectedCard()]),
+        AaSection(
+          children: [
+            AaRow(
+              leading: const AaIconTile(CupertinoIcons.heart),
+              title: 'Connections',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  CupertinoPageRoute(builder: (context) => const SubscribedClientsList()),
+                );
+              },
+            ),
+            AaRow(
+              leading: const AaIconTile(CupertinoIcons.square_arrow_right),
+              title: 'Sign out',
+              onTap: _signOut,
+            ),
+          ],
+        ),
+        AaSection(
+          children: [
+            AaRow(
+              title: 'Delete Account',
+              destructive: true,
+              onTap: _deleteAccount,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

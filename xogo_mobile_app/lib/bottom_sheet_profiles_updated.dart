@@ -1,7 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:xogo_mobile_app/account/firestore_service.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
@@ -17,7 +16,6 @@ class BottomSheetProfilesUpdated extends StatefulWidget {
 
 class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
   final TextEditingController _searchController = TextEditingController();
-  final FirestoreService _firestoreService =  FirestoreService();
   
   List<String> profiles = [];
   List<String> filteredProfiles = [];
@@ -126,7 +124,6 @@ class _BottomSheetProfilesState extends State<BottomSheetProfilesUpdated> {
                     filteredProfiles.add(newProfileController.text);
                     
                   });
-                  _firestoreService.addProfile(newProfileController.text);
                   Navigator.of(context).pop();  // Close the dialog
                 }
               },

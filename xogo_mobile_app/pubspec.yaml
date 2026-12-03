@@ -48,15 +48,17 @@ dependencies:
 
   shared_preferences: ^2.3.2
   showcaseview: ^5.1.0
-  cloud_functions: ^6.5.0
-  
+
+  # Firebase is only sign-in and the push channel; all data goes through the API.
   firebase_core: ^4.15.0
   firebase_auth: ^6.7.0
   firebase_messaging: ^16.7.0
-  cloud_firestore: ^6.10.0
+
+  http: ^1.2.2
+  uuid: ^4.5.1
+  flutter_svg: ^2.0.10+1
 
   image_picker: ^1.1.2
-  firebase_storage: ^13.6.0
   font_awesome_flutter: ^11.0.0
 
   # firebase_core: 3.4.0
@@ -84,20 +86,20 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/xogo-x.png"
+  image_path: "assets/images/ability_arcade_icon.png"
   min_sdk_android: 21 # android min sdk min:16, default 21
   web:
     generate: true
-    image_path: "assets/images/xogo-x.png"
+    image_path: "assets/images/ability_arcade_icon.png"
     background_color: "#hexcode"
     theme_color: "#hexcode"
   windows:
     generate: true
-    image_path: "assets/images/xogo-x.png"
+    image_path: "assets/images/ability_arcade_icon.png"
     icon_size: 48 # min:48, max:256, default: 48
   macos:
     generate: true
-    image_path: "assets/images/xogo-x.png"
+    image_path: "assets/images/ability_arcade_icon.png"
   remove_alpha_ios: true
 # The following section is specific to Flutter packages.
 flutter:
@@ -109,10 +111,10 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/xogo-logo.png
     - assets/images/profile.png
-    - assets/images/Xogo-Logo-New-Colors.png
+    - assets/images/ability_arcade_logo.png
     - assets/images/nothing-todo.png
+    - assets/images/avatars/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

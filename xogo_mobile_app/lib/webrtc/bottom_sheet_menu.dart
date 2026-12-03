@@ -1,100 +1,87 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
+/// The game menu: pause, recenter, exit, as an iOS action sheet.
 class BottomSheetMenu extends StatelessWidget {
   const BottomSheetMenu({super.key});
 
-  @override
-  Widget build(BuildContext context) {
+  static void show(BuildContext context) {
     final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
-    return CupertinoButton(
-      child: const Icon(CupertinoIcons.bars, color: Colors.black,),
-      onPressed: () {
-        showCupertinoModalPopup<void>(
-          context: context,
-          builder: (BuildContext context) {
-            return Container(
-              height: 400,
-              color: CupertinoColors.systemBackground.resolveFrom(context),
-              child: Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20.0),
-                    child: Material(
-                      child: Text(
-                        'Game Menu',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 500,
-                    height: 330,
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildButton(
-                            context: context,
-                            text: 'Pause',
-                            color: Color.fromARGB(255, 244, 177, 8),
-                            onPressed: () {
-                              tcpClient.sendPauseCommand();
-                              Navigator.pop(context);
-                            },
-                          ),
-                          _buildButton(
-                            context: context,
-                            text: 'Recenter',
-                            color: Color.fromARGB(255, 29, 225, 29),
-                            onPressed: () {
-                              tcpClient.sendRecenterCommand();
-                              Navigator.pop(context);
-                            },
-                          ),
-                          _buildButton(
-                            context: context,
-                            text: 'Exit',
-                            color: Color.fromARGB(255, 255, 50, 50),
-                            onPressed: () {
-                              tcpClient.sendExitCommand();
-                              Navigator.pop(context);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+    showCupertinoModalPopup<void>(
+      context: context,
+      builder: (BuildContext sheetContext) {
+        return CupertinoActionSheet(
+          title: const Text('Game Menu'),
+          actions: [
+            CupertinoActionSheetAction(
+              onPressed: () {
+                tcpClient.sendPauseCommand();
+                Navigator.pop(sheetContext);
+              },
+              child: const Text('Pause'),
+            ),
+            CupertinoActionSheetAction(
+              onPressed: () {
+                tcpClient.sendRecenterCommand();
+                Navigator.pop(sheetContext);
+              },
+              child: const Text('Recenter'),
+            ),
+            CupertinoActionSheetAction(
+              isDestructiveAction: true,
+              onPressed: () {
+                tcpClient.sendExitCommand();
+                Navigator.pop(sheetContext);
+              },
+              child: const Text('Exit'),
+            ),
+          ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(sheetContext),
+            child: const Text('Cancel'),
+          ),
         );
       },
     );
   }
 
-  Widget _buildButton({
-    required BuildContext context,
-    required String text,
-    required Color color,
-    required VoidCallback onPressed,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      child: SizedBox(
-        width: double.infinity,
-        child: CupertinoButton(
-          color: color,
-          onPressed: onPressed,
-          child: Text(
-            text,
-            style: TextStyle(color: CupertinoColors.white, ),
-          ),
+  @override
+  Widget build(BuildContext context) {
+    return _VideoOverlayButton(
+      icon: CupertinoIcons.ellipsis,
+      onPressed: () => show(context),
+    );
+  }
+}
+
+/// A round, dimmed button drawn over the live video.
+class _VideoOverlayButton extends StatelessWidget {
+  const _VideoOverlayButton({required this.icon, required this.onPressed});
+
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(36, 36),
+      onPressed: onPressed,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: const Color(0x66000000),
+          shape: BoxShape.circle,
         ),
+        child: Icon(icon, size: 20, color: const Color(0xFFFFFFFF)),
       ),
     );
   }
+}
+
+/// The same overlay style, for the keyboard button.
+class VideoOverlayButton extends _VideoOverlayButton {
+  const VideoOverlayButton({required super.icon, required super.onPressed});
 }

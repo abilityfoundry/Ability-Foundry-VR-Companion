@@ -3,7 +3,6 @@ import 'package:xogo_mobile_app/account/account_page.dart';
 import 'package:xogo_mobile_app/account/forgot_password_page.dart';
 import 'package:xogo_mobile_app/account/sign_in_page.dart';
 import 'package:xogo_mobile_app/account/sign_up_page.dart';
-import 'package:xogo_mobile_app/main.dart';
 import 'auth_gate.dart';
 
 class AuthPage extends StatelessWidget {
@@ -20,7 +19,7 @@ class AuthPage extends StatelessWidget {
         '/sign-up': (context) => const SignUpPage(),
         '/forgot-password': (context) => const ForgotPasswordPage(),
         '/account': (context) => const AccountPage(),
-        '/home': (context) => const MainScreenContainer(), 
+        '/home': (context) => const AuthGate(),
       },
    );
     

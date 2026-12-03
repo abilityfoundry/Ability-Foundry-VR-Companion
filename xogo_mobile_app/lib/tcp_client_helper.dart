@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:xogo_mobile_app/api/caretaker_api.dart';
+import 'package:xogo_mobile_app/local_remote_test.dart';
 import 'package:xogo_mobile_app/game_data.dart';
 
 class TcpClientHelper {
@@ -64,6 +66,21 @@ class TcpClientHelper {
     var socket = await tryConnect();
     debugPrint("My socket: ${socket.address}/${socket.port}");
     debugPrint('Connected to: ${socket.remoteAddress.address}:${socket.remotePort}');
+
+    // The headset takes no commands, and sends nothing, until it has checked
+    // this ticket with the API.
+    final String ticket;
+    try {
+      ticket = kLocalRemoteTest
+          ? kLocalRemoteTestTicket
+          : await CaretakerApi.instance.createRemoteTicket();
+    } catch (e) {
+      debugPrint("Couldn't get a remote ticket: $e");
+      socket.destroy();
+      gameData.updateConnectStatus(ConnectionTriState.idle);
+      rethrow;
+    }
+    socket.write('${jsonEncode({"command": "hello", "ticket": ticket})}\n');
     gameData.updateConnectStatus(ConnectionTriState.connected);
 
     socket.listen(

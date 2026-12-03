@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_functions/cloud_functions.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:xogo_mobile_app/api/api_client.dart';
+import 'package:xogo_mobile_app/api/caretaker_api.dart';
 
 class SubscribeTextField extends StatefulWidget {
   const SubscribeTextField({super.key});
@@ -17,9 +16,6 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
   bool _isSubscribing = false;
   String _errorMessage = '';
   String _statusMessage = '';
-
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override
   void initState() {
@@ -38,10 +34,6 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
     _emailController.dispose();
     _focusNode.dispose();
     super.dispose();
-  }
-
-  void _unfocusTextField() {
-    FocusScope.of(context).unfocus();
   }
 
   Future<void> _subscribe() async {
@@ -71,38 +63,22 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
     });
 
     try {
-      // Check if email exists in client_accounts collection
-      bool emailExists = await _checkEmailExists(email);
-
-      if (!emailExists) {
-        setState(() {
-          _errorMessage = 'Email not found in client accounts.';
-          _isSubscribing = false;
-        });
-        return;
-      }
-
-      // Check if the subscription already exists
-      bool subscriptionExists = await _checkSubscriptionExists(email);
-      if (subscriptionExists) {
-        setState(() {
-          _errorMessage = 'Subscription already exists for this client.';
-          _isSubscribing = false;
-        });
-        return;
-      }
-
-      // Call the subscribeRequest Cloud Function
-      await _callSubscribeRequestFunction(email);
+      await CaretakerApi.instance.requestPlayerLink(email);
 
       setState(() {
         _isSubscribing = false;
-        _statusMessage = 'Subscription request sent successfully.';
+        _statusMessage =
+            'Request sent. They will appear here once they approve it.';
         _emailController.clear();
       });
-    } catch (error) {
+    } on ApiException catch (error) {
       setState(() {
-        _errorMessage = 'An error occurred: $error';
+        _errorMessage = error.message;
+        _isSubscribing = false;
+      });
+    } catch (_) {
+      setState(() {
+        _errorMessage = 'Check your internet connection, then try again.';
         _isSubscribing = false;
       });
     }
@@ -111,77 +87,6 @@ class _SubscribeTextFieldState extends State<SubscribeTextField> {
   bool _validateEmail(String email) {
     // Simple email validation
     return RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(email);
-  }
-
-  Future<bool> _checkEmailExists(String email) async {
-    try {
-      QuerySnapshot snapshot = await _firestore
-          .collection('client_accounts')
-          .where('email', isEqualTo: email)
-          .limit(1)
-          .get();
-
-      return snapshot.docs.isNotEmpty;
-    } catch (error) {
-      print('Error checking email existence: $error');
-      rethrow;
-    }
-  }
-
-  Future<bool> _checkSubscriptionExists(String email) async {
-    try {
-      // Get the current user (caretaker)
-      User? user = _auth.currentUser;
-
-      // Get client ID from client_accounts collection
-      QuerySnapshot clientSnapshot = await _firestore
-          .collection('client_accounts')
-          .where('email', isEqualTo: email)
-          .limit(1)
-          .get();
-
-      if (clientSnapshot.docs.isEmpty) {
-        return false; // Client not found
-      }
-
-      String clientId = clientSnapshot.docs.first.id;
-
-      // Check if the subscription already exists
-      QuerySnapshot subscriptionSnapshot = await _firestore
-          .collection('subscriptions')
-          .where('caretaker_id', isEqualTo: user!.uid)
-          .where('client_id', isEqualTo: clientId)
-          .limit(1)
-          .get();
-
-      return subscriptionSnapshot.docs.isNotEmpty;
-    } catch (error) {
-      print('Error checking subscription existence: $error');
-      rethrow;
-    }
-  }
-
-  Future<void> _callSubscribeRequestFunction(String email) async {
-    try {
-      final callable = FirebaseFunctions.instance.httpsCallable(
-        'subscribeRequest',
-        options: HttpsCallableOptions(
-          timeout: Duration(seconds: 30),
-        ),
-      );
-
-      await callable.call(<String, dynamic>{
-        'email': email,
-      });
-    } on FirebaseFunctionsException catch (error) {
-      print('Cloud Function returned an error: ${error.code}');
-      print('Message: ${error.message}');
-      print('Details: ${error.details}');
-      rethrow;
-    } catch (error) {
-      print('Error calling subscribeRequest function: $error');
-      rethrow;
-    }
   }
 
   @override
