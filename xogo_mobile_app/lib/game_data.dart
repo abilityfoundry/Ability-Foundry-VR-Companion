@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
@@ -47,11 +46,6 @@ class GameData extends ChangeNotifier {
   String currentProfile;
   Map<String, Map<String, String>> defaultBindings;
   Map<String, Map<String, String>> currentBindings;
-  List<Map<String, String>> todoList;
-
-  List<Map<String, String>>_completedTodoList = [];
-
-  List<Map<String, String>> get completedTodoList => _completedTodoList;
   int? _timerInSeconds;
   Timer? _timer;
 
@@ -71,20 +65,6 @@ class GameData extends ChangeNotifier {
     this.rtcOffer = '',
     this.currentProfile = "Ray",
     this.needKeyboard = true,
-        this.todoList = const [
-      {
-        'task': 'Task1',
-        'category': 'Work',
-        'notes': 'Complete by Monday',
-        'creationTime': '09/19 08:00 AM'
-      },
-      {
-        'task': 'Task2',
-        'category': 'Personal',
-        'notes': 'Buy groceries',
-        'creationTime': '09/19 10:00 AM'
-      },
-    ],
     Map<String, Map<String, String>>? defaultBindings,
     Map<String, Map<String, String>>? currentBindings,
   })  : defaultBindings = defaultBindings ??
@@ -98,12 +78,7 @@ class GameData extends ChangeNotifier {
               "Game 1": {"Jump": "A", "Fire": "D"},
               "Game 2": {"Stop": "Arrow Left", "Rain": "Arrow Right"},
               "Game 3": {"Jump": "Space", "Fire": "LMB", "Crouch": "Ctrl"}
-            } {
-    // Ensure todoList is mutable
-   todoList = List<Map<String, String>>.from(todoList);
-   _loadData();
-
-  }
+            } {}
 
   void addDevice(String ipAddress, String deviceName) {
     // Check if the device is already in the list to avoid duplicates
@@ -145,43 +120,6 @@ class GameData extends ChangeNotifier {
 
   void selectProfile(String profile) {
     currentProfile = profile;
-    notifyListeners();
-  }
-
-    void addTodoItem(Map<String, String> item) {
-    todoList.add(item);
-    // localNotificationService.showLocalNotification(
-    //   'New Task Added!',
-    //   item['task'] ?? 'Unnamed Task',
-    // );
-    _saveData(); // Save updated list to SharedPreferences
-    notifyListeners();
-  }
-
-  void completeTodoItem(int index) {
-    final completedTask = todoList.removeAt(index);
-    _completedTodoList.add(completedTask);
-    _saveData(); // Save updated lists to SharedPreferences
-    notifyListeners();
-  }
-
-  void removeTodoItem(int index) {
-    todoList.removeAt(index);
-    _saveData(); // Save updated list to SharedPreferences
-    notifyListeners();
-  }
-
-  void removeCompletedTodoItem(int index) {
-    _completedTodoList.removeAt(index);
-    _saveData(); // Save updated list to SharedPreferences
-    notifyListeners();
-  }
-
-  void editingTodoListTask(String task) {
-    // localNotificationService.showLocalNotification(
-    //   'Editing a new task...!',
-    //   task,
-    // );
     notifyListeners();
   }
 
@@ -237,12 +175,6 @@ class GameData extends ChangeNotifier {
         //   break; // Break added here
         case 'GameData':
           updateGameData(map['GameData']);
-          break; // Break added here
-        case 'AddTodoListTask':
-          addTodoItem(map['Value']);
-          break; // Break added here
-        case 'EditingTodoListTask':
-          editingTodoListTask(map['Value']);
           break; // Break added here
         default:
           debugPrint(
@@ -303,17 +235,6 @@ class GameData extends ChangeNotifier {
       debugPrint("Profiles key is missing or is not a List.");
     }
 
-    // if (map.containsKey('TodoList') && map['TodoList'] is List) {
-    //   List<String> newTodoList = List<String>.from(map['TodoList']);
-    //   if (!listEquals(newTodoList, todoList)) {
-    //     todoList = newTodoList;
-    //     debugPrint("Updated todoList: $todoList");
-    //   } else {
-    //     debugPrint("todoList list didn't change");
-    //   }
-    // } else {
-    //   debugPrint("todoList key is missing or is not a List.");
-    // }
 
     if (map.containsKey('CurrentProfiles') &&
         map['CurrentProfiles'] is String) {
@@ -393,31 +314,6 @@ class GameData extends ChangeNotifier {
     _timer?.cancel();
     _timer = null;
     _timerInSeconds = null; // Reset to display `--`
-    notifyListeners();
-  }
-
-  void _saveData() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString('todoList', jsonEncode(todoList));
-    await prefs.setString('completedTodoList', jsonEncode(_completedTodoList));
-  }
-
-  // Load todoList and completedTodoList from SharedPreferences
-  void _loadData() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? savedTodoList = prefs.getString('todoList');
-    String? savedCompletedTodoList = prefs.getString('completedTodoList');
-
-    if (savedTodoList != null) {
-      todoList = List<Map<String, String>>.from(
-          jsonDecode(savedTodoList).map((item) => Map<String, String>.from(item)));
-    }
-
-    if (savedCompletedTodoList != null) {
-      _completedTodoList = List<Map<String, String>>.from(
-          jsonDecode(savedCompletedTodoList).map((item) => Map<String, String>.from(item)));
-    }
-
     notifyListeners();
   }
 
