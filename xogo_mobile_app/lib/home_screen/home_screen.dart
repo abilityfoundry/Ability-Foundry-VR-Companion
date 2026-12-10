@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
           title: 'Home',
           leading: Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Image.asset('assets/images/ability_arcade_logo.png', height: 26),
+            child: const AaLogo(height: 26),
           ),
           trailing: CupertinoButton(
             padding: EdgeInsets.zero,

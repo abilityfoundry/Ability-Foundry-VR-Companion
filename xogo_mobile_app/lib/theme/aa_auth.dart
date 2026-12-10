@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:xogo_mobile_app/theme/aa_widgets.dart';
 import 'package:xogo_mobile_app/theme/app_theme.dart';
 
 /// The frame shared by sign-in, sign-up and password reset: the logo, a large
@@ -37,7 +38,7 @@ class AaAuthScaffold extends StatelessWidget {
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Image.asset('assets/images/ability_arcade_logo.png', height: 40),
+                child: const AaLogo(height: 40),
               ),
               const SizedBox(height: 32),
               Text(

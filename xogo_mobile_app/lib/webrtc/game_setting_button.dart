@@ -49,10 +49,12 @@ class GameSettingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final GameData gameData = Provider.of<GameData>(context);
     return AaPillButton(
       label: 'Game setting',
       icon: CupertinoIcons.square_grid_2x2,
-      onPressed: () => showPicker(context),
+      // The player has to finish calibrating first.
+      onPressed: gameData.canSwitchGame ? () => showPicker(context) : null,
     );
   }
 }

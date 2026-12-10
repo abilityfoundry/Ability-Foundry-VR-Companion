@@ -7,7 +7,6 @@ import 'package:xogo_mobile_app/home_screen/connected_card.dart';
 import 'package:xogo_mobile_app/home_screen/device_selection_screen.dart';
 import 'package:xogo_mobile_app/keyboard_icon_button.dart';
 import 'package:xogo_mobile_app/theme/aa_widgets.dart';
-import 'package:xogo_mobile_app/theme/app_theme.dart';
 import 'package:xogo_mobile_app/webrtc/bottom_sheet_menu.dart';
 import 'package:xogo_mobile_app/webrtc/game_control_area_updated.dart';
 import 'package:xogo_mobile_app/webrtc/game_setting_button.dart';
@@ -39,11 +38,13 @@ class CastingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final GameData gameData = Provider.of<GameData>(context);
     final ConnectionTriState status = gameData.connectionStatus;
-    final bool connected =
-        status == ConnectionTriState.connected || status == ConnectionTriState.connecting;
+    final bool connected = status == ConnectionTriState.connected ||
+        status == ConnectionTriState.connecting;
 
     return AaPage(
       title: 'VR Preview',
+      // The video and every control should fit without scrolling.
+      largeTitle: false,
       children: [
         if (connected) ...[
           AaSection(
@@ -53,7 +54,7 @@ class CastingScreen extends StatelessWidget {
                   radius: 20,
                   backgroundImage: AssetImage('assets/images/profile.png'),
                 ),
-                title: gameData.currentProfile,
+                title: gameData.currentProfile.isEmpty ? 'Guest Player' : gameData.currentProfile,
                 trailing: const SwitchProfileButtonNew(),
               ),
               AaRow(
@@ -71,7 +72,10 @@ class CastingScreen extends StatelessWidget {
               children: [
                 WebRTCVideoReceiver(key: _videoKey),
                 const Positioned(top: 10, left: 10, child: BottomSheetMenu()),
-                const Positioned(top: 10, right: 10, child: KeyboardIconButton()),
+                // Only when the game asks for typing; otherwise it would do nothing.
+                if (gameData.needKeyboard)
+                  const Positioned(
+                      top: 10, right: 10, child: KeyboardIconButton()),
               ],
             ),
           ),

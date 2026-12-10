@@ -5,7 +5,8 @@ import 'package:xogo_mobile_app/theme/app_theme.dart';
 /// The building blocks every screen is made of, so screens look alike and a
 /// change of style happens here once.
 
-/// A screen with an iOS large title that shrinks into the bar as it scrolls.
+/// A screen with an iOS large title that shrinks into the bar as it scrolls,
+/// or, with [largeTitle] off, a standard bar for screens that need the room.
 class AaPage extends StatelessWidget {
   const AaPage({
     super.key,
@@ -14,9 +15,11 @@ class AaPage extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onRefresh,
+    this.largeTitle = true,
   });
 
   final String title;
+  final bool largeTitle;
   final List<Widget> children;
   final Widget? leading;
   final Widget? trailing;
@@ -28,16 +31,29 @@ class AaPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: canvas,
       body: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics()),
         slivers: [
-          CupertinoSliverNavigationBar(
-            largeTitle: Text(title),
-            leading: leading,
-            trailing: trailing,
-            backgroundColor: canvas.withValues(alpha: 0.92),
-            border: null,
-          ),
-          if (onRefresh != null) CupertinoSliverRefreshControl(onRefresh: onRefresh),
+          if (largeTitle)
+            CupertinoSliverNavigationBar(
+              largeTitle: Text(title),
+              leading: leading,
+              trailing: trailing,
+              backgroundColor: canvas.withValues(alpha: 0.92),
+              border: null,
+            )
+          else
+            PinnedHeaderSliver(
+              child: CupertinoNavigationBar(
+                middle: Text(title),
+                leading: leading,
+                trailing: trailing,
+                backgroundColor: canvas.withValues(alpha: 0.92),
+                border: null,
+              ),
+            ),
+          if (onRefresh != null)
+            CupertinoSliverRefreshControl(onRefresh: onRefresh),
           SliverSafeArea(
             top: false,
             sliver: SliverPadding(
@@ -53,7 +69,8 @@ class AaPage extends StatelessWidget {
 
 /// A rounded group of rows on the canvas, with an optional caption above.
 class AaSection extends StatelessWidget {
-  const AaSection({super.key, this.header, required this.children, this.footer});
+  const AaSection(
+      {super.key, this.header, required this.children, this.footer});
 
   final String? header;
   final String? footer;
@@ -67,7 +84,8 @@ class AaSection extends StatelessWidget {
       if (i < children.length - 1) {
         rows.add(Padding(
           padding: const EdgeInsets.only(left: 16),
-          child: Container(height: 0.5, color: AaColors.separator.resolveFrom(context)),
+          child: Container(
+              height: 0.5, color: AaColors.separator.resolveFrom(context)),
         ));
       }
     }
@@ -81,7 +99,9 @@ class AaSection extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 6),
               child: Text(
                 header!,
-                style: TextStyle(fontSize: 13, color: AaColors.secondaryLabel.resolveFrom(context)),
+                style: TextStyle(
+                    fontSize: 13,
+                    color: AaColors.secondaryLabel.resolveFrom(context)),
               ),
             ),
           ClipRRect(
@@ -96,7 +116,9 @@ class AaSection extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               child: Text(
                 footer!,
-                style: TextStyle(fontSize: 13, color: AaColors.secondaryLabel.resolveFrom(context)),
+                style: TextStyle(
+                    fontSize: 13,
+                    color: AaColors.secondaryLabel.resolveFrom(context)),
               ),
             ),
         ],
@@ -145,7 +167,8 @@ class AaRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontSize: 17, color: titleColor)),
+                    Text(title,
+                        style: TextStyle(fontSize: 17, color: titleColor)),
                     if (subtitle != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
@@ -153,7 +176,8 @@ class AaRow extends StatelessWidget {
                           subtitle!,
                           style: TextStyle(
                             fontSize: 14,
-                            color: subtitleColor ?? AaColors.secondaryLabel.resolveFrom(context),
+                            color: subtitleColor ??
+                                AaColors.secondaryLabel.resolveFrom(context),
                           ),
                         ),
                       ),
@@ -163,7 +187,8 @@ class AaRow extends StatelessWidget {
               if (trailing != null) trailing!,
               if (onTap != null && trailing == null && !destructive)
                 Icon(CupertinoIcons.chevron_right,
-                    size: 16, color: AaColors.secondaryLabel.resolveFrom(context)),
+                    size: 16,
+                    color: AaColors.secondaryLabel.resolveFrom(context)),
             ],
           ),
         ),
@@ -213,9 +238,12 @@ class AaButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color accent = AaColors.accent.resolveFrom(context);
-    final Color background = filled ? accent : AaColors.accentTint.resolveFrom(context);
+    final Color background =
+        filled ? accent : AaColors.accentTint.resolveFrom(context);
     final Color foreground = filled
-        ? (CupertinoTheme.brightnessOf(context) == Brightness.dark ? AaColors.navy : Colors.white)
+        ? (CupertinoTheme.brightnessOf(context) == Brightness.dark
+            ? AaColors.navy
+            : Colors.white)
         : accent;
     return SizedBox(
       width: double.infinity,
@@ -227,12 +255,18 @@ class AaButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 20, color: foreground), const SizedBox(width: 8)],
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: foreground),
+              const SizedBox(width: 8)
+            ],
             Flexible(
               child: Text(
                 label,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: foreground),
+                style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: foreground),
               ),
             ),
           ],
@@ -284,7 +318,9 @@ class AaEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 17, color: AaColors.secondaryLabel.resolveFrom(context)),
+            style: TextStyle(
+                fontSize: 17,
+                color: AaColors.secondaryLabel.resolveFrom(context)),
           ),
           if (actionLabel != null) ...[
             const SizedBox(height: 20),
@@ -343,7 +379,8 @@ Future<void> showAaPickerSheet({
                           subtitle: item == selected ? selectedNote : null,
                           trailing: item == selected
                               ? Icon(CupertinoIcons.checkmark_alt,
-                                  color: AaColors.accent.resolveFrom(sheetContext))
+                                  color:
+                                      AaColors.accent.resolveFrom(sheetContext))
                               : const SizedBox.shrink(),
                           onTap: item == selected
                               ? null
@@ -366,7 +403,8 @@ Future<void> showAaPickerSheet({
 
 /// A small tinted capsule button, for a row's own action.
 class AaPillButton extends StatelessWidget {
-  const AaPillButton({super.key, required this.label, required this.onPressed, this.icon});
+  const AaPillButton(
+      {super.key, required this.label, required this.onPressed, this.icon});
 
   final String label;
   final VoidCallback? onPressed;
@@ -384,10 +422,31 @@ class AaPillButton extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 16, color: accent), const SizedBox(width: 6)],
-          Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: accent)),
+          if (icon != null) ...[
+            Icon(icon, size: 16, color: accent),
+            const SizedBox(width: 6)
+          ],
+          Text(label,
+              style: TextStyle(
+                  fontSize: 15, fontWeight: FontWeight.w600, color: accent)),
         ],
       ),
+    );
+  }
+}
+
+/// The Ability Arcade logo: navy lettering in light mode, white in dark mode.
+class AaLogo extends StatelessWidget {
+  const AaLogo({super.key, required this.height});
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    return Image.asset(
+      dark ? 'assets/images/ability_arcade_logo_light.png' : 'assets/images/ability_arcade_logo.png',
+      height: height,
     );
   }
 }

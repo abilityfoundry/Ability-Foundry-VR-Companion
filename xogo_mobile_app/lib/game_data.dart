@@ -6,6 +6,9 @@ import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 
+/// One button the game asks the app to show.
+typedef RemoteControl = ({String key, String label});
+
 enum ConnectionTriState {
   idle,
   connecting,
@@ -31,7 +34,14 @@ class GameData extends ChangeNotifier {
   }
 
   List<String> games;
-  List<List<String>> controls;
+
+  /// The buttons the game wants shown now: [key] is what is sent back, [label]
+  /// the name on the button. The game resends them when its screen changes.
+  List<RemoteControl> currentControls = const [];
+
+  /// False while the player is calibrating: leaving would leave them with no
+  /// controls, so the game cannot be switched.
+  bool canSwitchGame = true;
   String currentPlaying;
   List<String> profiles;
   String currentProfile;
@@ -47,11 +57,6 @@ class GameData extends ChangeNotifier {
 
   GameData({
     this.games = const ["Game 1", "Game 2", "Game 3"],
-    this.controls = const [
-      ["Jump", "Fire"],
-      ["Stop", "Rain", "Fly"],
-      ["Jump", "Fire", "Crouch"]
-    ],
     this.currentPlaying = "Game 2",
     this.profiles = const [
       "Ray",
@@ -323,18 +328,18 @@ class GameData extends ChangeNotifier {
       debugPrint("CurrentProfiles key is missing or is not a String.");
     }
 
-    if (map.containsKey('Controls') && map['Controls'] is List) {
-      List<List<String>> newControls = (map['Controls'] as List)
-          .map<List<String>>((control) => List<String>.from(control['Keys']))
+    if (map['CurrentControls'] is List) {
+      final List<RemoteControl> newControls = (map['CurrentControls'] as List)
+          .map<RemoteControl>((c) => (key: c['Key'] as String, label: c['Label'] as String))
           .toList();
-      if (!listEquals(newControls, controls)) {
-        controls = newControls;
-        debugPrint("Updated controls: $controls");
-      } else {
-        debugPrint("Controls didn't change");
+      if (!listEquals(newControls, currentControls)) {
+        currentControls = newControls;
+        debugPrint("Updated controls: $currentControls");
       }
-    } else {
-      debugPrint("Controls key is missing or is not a List.");
+    }
+
+    if (map['CanSwitchGame'] is bool) {
+      canSwitchGame = map['CanSwitchGame'] as bool;
     }
 
     if (map.containsKey('Timer') && map['Timer'] is int) {

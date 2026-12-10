@@ -26,7 +26,8 @@ class _SwitchProfileButtonNewState extends State<SwitchProfileButtonNew> {
       builder: (BuildContext context) {
         return CupertinoAlertDialog(
           title: Text('Confirm Profile Switch'),
-          content: Text('Are you sure you want to switch to profile "$profile"?'),
+          content:
+              Text('Are you sure you want to switch to profile "$profile"?'),
           actions: <Widget>[
             CupertinoDialogAction(
               child: Text('Cancel'),
@@ -55,12 +56,16 @@ class _SwitchProfileButtonNewState extends State<SwitchProfileButtonNew> {
     return AaPillButton(
       label: 'Switch',
       icon: CupertinoIcons.person_2,
-      onPressed: () => showAaPickerSheet(
-        context: context,
-        items: gameData.profiles,
-        selected: gameData.currentProfile,
-        onPick: (profile) => _confirmProfileSwitch(context, profile, tcpClient),
-      ),
+      // With no profiles the sheet would open empty.
+      onPressed: gameData.profiles.isEmpty
+          ? null
+          : () => showAaPickerSheet(
+                context: context,
+                items: gameData.profiles,
+                selected: gameData.currentProfile,
+                onPick: (profile) =>
+                    _confirmProfileSwitch(context, profile, tcpClient),
+              ),
     );
   }
 }

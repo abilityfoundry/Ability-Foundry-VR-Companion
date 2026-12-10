@@ -5,9 +5,9 @@ import 'package:xogo_mobile_app/game_data.dart';
 import 'package:xogo_mobile_app/tcp_client_helper.dart';
 import 'package:xogo_mobile_app/theme/app_theme.dart';
 
-/// The current game's controls, as large buttons that are easy to hit with one
-/// hand. The game names its controls; the one that acts (confirm, hit, rain) is
-/// filled, moves are tinted.
+/// The buttons the game asks for right now, as large buttons that are easy to
+/// hit with one hand. The game names them and renames them as its screen
+/// changes; the ones that act (Select, Hit) are filled, moves are tinted.
 class GameControlAreaUpdated extends StatelessWidget {
   const GameControlAreaUpdated({super.key});
 
@@ -20,17 +20,14 @@ class GameControlAreaUpdated extends StatelessWidget {
     'Start/Pause Cloud': CupertinoIcons.playpause,
   };
 
-  static const Set<String> _actions = {'Select', 'Hit', 'Rain'};
+  // Keys that act rather than move; they are filled.
+  static const Set<String> _actions = {'Select', 'Hit'};
 
   @override
   Widget build(BuildContext context) {
     final gameData = Provider.of<GameData>(context);
     final tcpClient = Provider.of<TcpClientHelper>(context, listen: false);
-    final int gameIndex = gameData.games.indexOf(gameData.currentPlaying);
-    if (gameIndex < 0 || gameIndex >= gameData.controls.length) {
-      return const SizedBox.shrink();
-    }
-    final List<String> controls = gameData.controls[gameIndex];
+    final List<RemoteControl> controls = gameData.currentControls;
     if (controls.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -40,20 +37,25 @@ class GameControlAreaUpdated extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           const double gap = 10;
-          final int perRow = controls.length >= 3 ? 3 : controls.length;
-          final double width = (constraints.maxWidth - gap * (perRow - 1)) / perRow;
+          // Up to four in one row; five or more wrap three to a row.
+          final int perRow = controls.length <= 4 ? controls.length : 3;
+          final double width =
+              (constraints.maxWidth - gap * (perRow - 1)) / perRow;
           return Wrap(
             spacing: gap,
             runSpacing: gap,
             children: [
-              for (final String control in controls)
+              for (final RemoteControl control in controls)
                 SizedBox(
                   width: width,
                   child: _ControlButton(
-                    label: control,
-                    icon: _icons[control] ?? CupertinoIcons.circle,
-                    filled: _actions.contains(control),
-                    onPressed: () => tcpClient.sendControlCommand(gameData.currentPlaying, control),
+                    label: control.label,
+                    icon: _icons[control.label] ??
+                        _icons[control.key] ??
+                        CupertinoIcons.circle,
+                    filled: _actions.contains(control.key),
+                    onPressed: () => tcpClient.sendControlCommand(
+                        gameData.currentPlaying, control.key),
                   ),
                 ),
             ],
@@ -81,7 +83,9 @@ class _ControlButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color accent = AaColors.accent.resolveFrom(context);
     final Color foreground = filled
-        ? (CupertinoTheme.brightnessOf(context) == Brightness.dark ? AaColors.navy : Colors.white)
+        ? (CupertinoTheme.brightnessOf(context) == Brightness.dark
+            ? AaColors.navy
+            : Colors.white)
         : accent;
     return CupertinoButton(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
@@ -93,11 +97,22 @@ class _ControlButton extends StatelessWidget {
         children: [
           Icon(icon, size: 28, color: foreground),
           const SizedBox(height: 6),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: foreground),
+          // A long name such as "Start/Pause Cloud" shrinks to fit rather than
+          // being cut off.
+          // The fixed height keeps a shrunk label's button as tall as the rest.
+          SizedBox(
+            height: 20,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: foreground),
+              ),
+            ),
           ),
         ],
       ),

@@ -113,6 +113,7 @@ flutter:
   assets:
     - assets/images/profile.png
     - assets/images/ability_arcade_logo.png
+    - assets/images/ability_arcade_logo_light.png
     - assets/images/nothing-todo.png
     - assets/images/avatars/
 
