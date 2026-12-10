@@ -54,6 +54,13 @@ class CaretakerApi {
     await _api.delete('/v1/caretaker/players/${_seg(playerId)}');
   }
 
+  /// A linked Player's sessions and finished levels, for the progress charts.
+  Future<PlayerProgress> getPlayerProgress(String playerId) async {
+    return PlayerProgress.fromJson(
+        await _api.get('/v1/caretaker/players/${_seg(playerId)}/progress')
+            as Map<String, dynamic>);
+  }
+
   /// A Player's tasks, newest first. [done] picks finished or open ones.
   Future<List<CareTask>> listPlayerTasks(
     String playerId, {

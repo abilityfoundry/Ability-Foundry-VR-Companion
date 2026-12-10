@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:xogo_mobile_app/custom_keyboard.dart';
 import 'package:xogo_mobile_app/local_notification_service.dart';

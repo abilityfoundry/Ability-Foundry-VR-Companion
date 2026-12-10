@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:xogo_mobile_app/api/api_client.dart';
@@ -5,6 +6,7 @@ import 'package:xogo_mobile_app/api/avatar_view.dart';
 import 'package:xogo_mobile_app/api/caretaker_api.dart';
 import 'package:xogo_mobile_app/api/models.dart';
 import 'package:xogo_mobile_app/env/colors.dart';
+import 'package:xogo_mobile_app/home_screen/player_progress_screen.dart';
 
 /// A linked Player's details. The API stores no birth date, gender or notes,
 /// and a Player's name is theirs to change, so only the photo is editable here.
@@ -128,6 +130,38 @@ class _ClientInfoBottomSheetState extends State<ClientInfoBottomSheet> {
               ),
             ),
             const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  final NavigatorState navigator = Navigator.of(context);
+                  navigator.pop();
+                  navigator.push(CupertinoPageRoute(
+                    builder: (context) =>
+                        PlayerProgressScreen(player: widget.player),
+                  ));
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: xogoBlue, width: 2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
+                ),
+                child: const Text(
+                  'Progress',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: xogoBlue,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
